@@ -91,7 +91,9 @@ html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip}
    nav-linked section shares the same fixed header and the same problem.
    96px comfortably clears the header's ~72px at rest, across its own
    responsive padding range. */
-section[id]{scroll-margin-top:6rem}
+/* .form[id] joins them: the mobile nav's "Appointment" targets the form
+   itself, not its section, so it needs the same header clearance. */
+section[id],.form[id]{scroll-margin-top:6rem}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{
   margin:0;overflow-x:clip;
@@ -131,8 +133,12 @@ body{
 .aop.is-on{opacity:1}
 
 /* The layer is z-index:0, so everything the reader reads has to sit above
-   it. These three are transparent, so the gold still shows through. */
-main,.foot{position:relative;z-index:1}
+   it. These are transparent, so the gold still shows through.
+   .hero--page covers subpages: their content sits directly in body (no
+   <main>), so without this it's an unpositioned element and paints below
+   the fixed .aop layer regardless of DOM order — the spade shows over
+   the text instead of under it. */
+main,.foot,.hero--page{position:relative;z-index:1}
 
 img,svg{display:block;max-width:100%}
 h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0}
