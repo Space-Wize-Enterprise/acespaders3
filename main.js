@@ -404,7 +404,30 @@
       if (state) { var f = panel.querySelector('a'); if (f) f.focus(); }
     }
 
+    /* The groups inside the panel. Tapping a label opens its list rather
+       than navigating — the parent page has its own row inside instead.
+       Only one open at a time: the panel is a single scroll of large
+       display type, and two expanded groups push the rest off-screen. */
+    var toggles = [].slice.call(panel.querySelectorAll('[data-mtoggle]'));
+    function openGroup(t, state) {
+      t.setAttribute('aria-expanded', String(state));
+      var sub = document.getElementById(t.getAttribute('aria-controls'));
+      if (sub) sub.hidden = !state;
+    }
+    toggles.forEach(function (t) {
+      t.addEventListener('click', function () {
+        var next = t.getAttribute('aria-expanded') !== 'true';
+        toggles.forEach(function (o) { openGroup(o, o === t && next); });
+      });
+    });
+    function collapseGroups() {
+      toggles.forEach(function (t) { openGroup(t, false); });
+    }
+
     btn.addEventListener('click', function () {
+      /* Reset on every open so the panel always starts from the same
+         state rather than however it was left last time. */
+      collapseGroups();
       open(btn.getAttribute('aria-expanded') !== 'true');
     });
     panel.addEventListener('click', function (e) {
@@ -631,6 +654,76 @@
     });
   }
 
+  /* ── COPY TO CLIPBOARD ─────────────────────────────────────────
+     The direct address in the appointment tray. A button rather than
+     a mailto: the point is to put the address on the clipboard, which
+     handing off to a mail client does not do. The footer's mailto is
+     still there on every page for people who want that instead.
+
+     Bound off [data-copy] rather than a class so the address lives in
+     the markup on both pages and this stays generic.                */
+  function copyEmail() {
+    var buttons = [].slice.call(document.querySelectorAll('[data-copy]'));
+    if (!buttons.length) return;
+
+    var toast = document.createElement('div');
+    toast.className = 'toast';
+    /* status/polite, not alert/assertive: this confirms something the
+       reader just did on purpose, so it should wait its turn rather
+       than interrupt whatever a screen reader is mid-sentence on. */
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toast);
+
+    var timer = 0;
+    function say(msg, ok) {
+      toast.textContent = msg;
+      toast.classList.toggle('is-bad', !ok);
+      toast.classList.add('is-on');
+      clearTimeout(timer);
+      timer = setTimeout(function () { toast.classList.remove('is-on'); }, 2000);
+    }
+
+    /* writeText() needs a secure context, which rules it out on file://
+       and plain http — and the README tells people to open the folder
+       both ways for local work. This is the pre-Clipboard-API path. */
+    function legacyCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      /* Parked off-screen, not hidden: display:none and visibility:hidden
+         are both unselectable, so the copy would quietly do nothing. */
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function fallback(text) {
+      var ok = legacyCopy(text);
+      say(ok ? 'Copied' : 'Copy failed', ok);
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = btn.getAttribute('data-copy');
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(
+            function () { say('Copied', true); },
+            /* Permission can still be refused on a secure origin, so the
+               rejection path retries the old way before giving up. */
+            function () { fallback(text); }
+          );
+        } else {
+          fallback(text);
+        }
+      });
+    });
+  }
+
   /* ── boot ──────────────────────────────────────────────────── */
   function init() {
     var y = document.querySelector('[data-year]');
@@ -645,6 +738,7 @@
     navState();
     mobileMenu();
     applicationForm();
+    copyEmail();
   }
 
   if (document.readyState === 'loading') {

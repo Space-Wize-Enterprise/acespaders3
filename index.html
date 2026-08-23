@@ -51,8 +51,23 @@
     <nav class="nav" aria-label="Primary">
       <ul class="nav__list" data-nav>
         <li><a href="#about">About</a></li>
-        <li><a href="mastermind-membership.html">Mastermind</a></li>
-        <li><a href="group-activities.html">Activities</a></li>
+        <!-- The parent stays a real link: the dropdown is an addition to
+             it, not a replacement, so Mastermind/Activities themselves are
+             still one click away. -->
+        <li class="nav__item nav__item--sub">
+          <a href="mastermind-membership.html">Mastermind</a>
+          <ul class="nav__sub">
+            <li><a href="mastermind-application.html">Apply</a></li>
+          </ul>
+        </li>
+        <li class="nav__item nav__item--sub">
+          <a href="group-activities.html">Activities</a>
+          <ul class="nav__sub">
+            <li><a href="aces-poker-night.html">Aces Poker Night</a></li>
+            <li><a href="aces-running-group.html">Aces Running Group</a></li>
+            <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
+          </ul>
+        </li>
         <li><a href="contact.html">Contact</a></li>
       </ul>
     </nav>
@@ -70,8 +85,27 @@
   <nav aria-label="Mobile">
     <ul>
       <li><a href="#about">About</a></li>
-      <li><a href="mastermind-membership.html">Mastermind</a></li>
-      <li><a href="group-activities.html">Activities</a></li>
+      <!-- Tapping the label opens the group instead of navigating, so the
+           parent page needs a row of its own inside — otherwise Membership
+           and Activities become unreachable from the mobile menu. -->
+      <li class="mnav__group">
+        <button class="mnav__toggle" type="button" aria-expanded="false"
+                aria-controls="msub-mastermind" data-mtoggle>Mastermind</button>
+        <ul class="mnav__sub" id="msub-mastermind" hidden>
+          <li><a href="mastermind-membership.html">Membership</a></li>
+          <li><a href="mastermind-application.html">Apply</a></li>
+        </ul>
+      </li>
+      <li class="mnav__group">
+        <button class="mnav__toggle" type="button" aria-expanded="false"
+                aria-controls="msub-activities" data-mtoggle>Activities</button>
+        <ul class="mnav__sub" id="msub-activities" hidden>
+          <li><a href="group-activities.html">Ace’s Group Activities</a></li>
+          <li><a href="aces-poker-night.html">Aces Poker Night</a></li>
+          <li><a href="aces-running-group.html">Aces Running Group</a></li>
+          <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
+        </ul>
+      </li>
       <li><a href="contact.html">Contact</a></li>
     </ul>
   </nav>
@@ -372,7 +406,7 @@
       <h2 class="h2" id="cta-h">Meetings are by<br>Appointment Only</h2>
       
       <dl class="cta__meta">
-        <div><dt>Direct</dt><dd><a href="mailto:info@acespaders.com">info@acespaders.com</a></dd></div>
+        <div><dt>Direct</dt><dd><button class="copy" type="button" data-copy="info@acespaders.com">info@acespaders.com</button></dd></div>
         <div><dt>Office</dt><dd>1281 Hornby St · Vancouver, BC V6Z 0G8</dd></div>
         <div><dt>Reply time</dt><dd>Two business days</dd></div>
       </dl>
