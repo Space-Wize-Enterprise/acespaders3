@@ -345,11 +345,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 }
 .mnav[hidden]{display:none}
 .mnav ul{display:grid;gap:.35rem}
-.mnav a{
+/* :not(.mnav__cta) so the panel's button keeps being a button. Without it
+   this rule outranks .btn on specificity and hands the CTA the display
+   face at 2.4rem, which overflows the panel's width. */
+.mnav a:not(.mnav__cta){
   display:block;padding:.7rem 0;border-bottom:1px solid var(--line-dark);
   font:400 clamp(1.6rem,7vw,2.4rem)/1.1 var(--f-display);letter-spacing:-.02em;
 }
-.mnav__cta{width:100%;white-space:nowrap;font-size:.75rem}
+.mnav__cta{width:100%}
 
 /* ═══ 2. HERO ═════════════════════════════════════════════════ */
 .hero{position:relative;background:var(--ink-900)}
@@ -1431,7 +1434,10 @@ button,input,select,textarea{font:inherit;color:inherit}
   .stats{grid-template-columns:repeat(2,1fr);gap:var(--sp-4) var(--sp-3)}
   .tiers{grid-template-columns:1fr}
   .about__grid{grid-template-columns:1fr}
-  .portrait{max-width:26rem}
+  /* margin-top:0 — the 12.13rem offset aligns the portrait with the copy
+     column beside it, and there is no column beside it here. Stacked, it
+     was just a dead band of black under the activities plaque. */
+  .portrait{max-width:26rem;margin-top:0}
   .also__head{grid-template-columns:1fr}
   .cta__grid{grid-template-columns:1fr}
   .foot__grid{grid-template-columns:1fr 1fr}
