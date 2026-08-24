@@ -1326,6 +1326,11 @@ button,input,select,textarea{font:inherit;color:inherit}
   .cta__grid--shot-first > .cta__copy{grid-row:2}
 }
 
+/* contact.html opens straight onto this section — no hero to absorb the
+   fixed header's height the way every other page has. Matches the top
+   padding .hero__content uses for exactly the same reason. */
+.cta--standalone{padding-top:clamp(7.5rem,10vw,9rem)}
+
 /* contact.html — the standalone form. Single column: the head tray sits
    above the form rather than beside it, since there is no second column
    of page content to balance against. */
