@@ -35,7 +35,15 @@
 
     <nav class="nav" aria-label="Primary">
       <ul class="nav__list" data-nav>
-        <li><a href="index.html#about">About</a></li>
+        <li class="nav__item nav__item--sub">
+          <a href="index.html#about">About</a>
+          <ul class="nav__sub">
+            <li><a href="meetings.html">Meetings</a></li>
+            <li><a href="commitments.html">Commitments</a></li>
+            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+          </ul>
+        </li>
         <li class="nav__item nav__item--sub">
           <a href="mastermind-membership.html">Mastermind</a>
           <ul class="nav__sub">
@@ -66,7 +74,17 @@
 <div class="mnav" id="mobile-nav" hidden data-mnav>
   <nav aria-label="Mobile">
     <ul>
-      <li><a href="index.html#about">About</a></li>
+      <li class="mnav__group">
+        <button class="mnav__toggle" type="button" aria-expanded="false"
+                aria-controls="msub-about" data-mtoggle>About</button>
+        <ul class="mnav__sub" id="msub-about" hidden>
+          <li><a href="index.html#about">About Ace</a></li>
+          <li><a href="meetings.html">Meetings</a></li>
+          <li><a href="commitments.html">Commitments</a></li>
+          <li><a href="public-speaking.html">Public Speaking</a></li>
+          <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+        </ul>
+      </li>
       <li class="mnav__group">
         <button class="mnav__toggle" type="button" aria-expanded="false"
                 aria-controls="msub-mastermind" data-mtoggle>Mastermind</button>

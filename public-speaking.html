@@ -35,7 +35,15 @@
 
     <nav class="nav" aria-label="Primary">
       <ul class="nav__list" data-nav>
-        <li><a href="index.html#about">About</a></li>
+        <li class="nav__item nav__item--sub">
+          <a href="index.html#about">About</a>
+          <ul class="nav__sub">
+            <li><a href="meetings.html">Meetings</a></li>
+            <li><a href="commitments.html">Commitments</a></li>
+            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+          </ul>
+        </li>
         <li class="nav__item nav__item--sub">
           <a href="mastermind-membership.html">Mastermind</a>
           <ul class="nav__sub">
@@ -66,7 +74,17 @@
 <div class="mnav" id="mobile-nav" hidden data-mnav>
   <nav aria-label="Mobile">
     <ul>
-      <li><a href="index.html#about">About</a></li>
+      <li class="mnav__group">
+        <button class="mnav__toggle" type="button" aria-expanded="false"
+                aria-controls="msub-about" data-mtoggle>About</button>
+        <ul class="mnav__sub" id="msub-about" hidden>
+          <li><a href="index.html#about">About Ace</a></li>
+          <li><a href="meetings.html">Meetings</a></li>
+          <li><a href="commitments.html">Commitments</a></li>
+          <li><a href="public-speaking.html">Public Speaking</a></li>
+          <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+        </ul>
+      </li>
       <li class="mnav__group">
         <button class="mnav__toggle" type="button" aria-expanded="false"
                 aria-controls="msub-mastermind" data-mtoggle>Mastermind</button>
@@ -100,6 +118,15 @@
       <h1 class="hero__h1">
         <span class="hero__line">Public Speaking</span>
       </h1>
+
+      <!-- Left out of the orbit-ring hover selector in styles.css, same
+           reasoning as the Cybertruck reel: the scene answers to drag
+           and scroll directly, a gold ring chasing its border on top of
+           that would be a second, competing hover response. -->
+      <div class="stage3d" data-stage3d aria-label="A small interactive stage. Drag to look around the front, scroll or pinch to zoom.">
+        <p class="stage3d__hint" data-stage3d-hint>Loading…</p>
+      </div>
+      <hr class="stage3d__rule">
 
       <p class="hero__sub">Ace is available for keynotes and talks focused on resilience, personal development, and the practical benefits of networking. He can also speak on nearly any topic required when he is given some preparation time, and information on the topic.</p>
       <p class="hero__sub">He is selective about what he takes on and prefers situations where he is aligned with the message so that he can ensure it lands with the room.</p>

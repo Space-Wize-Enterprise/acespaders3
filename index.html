@@ -50,7 +50,15 @@
 
     <nav class="nav" aria-label="Primary">
       <ul class="nav__list" data-nav>
-        <li><a href="#about">About</a></li>
+        <li class="nav__item nav__item--sub">
+          <a href="#about">About</a>
+          <ul class="nav__sub">
+            <li><a href="meetings.html">Meetings</a></li>
+            <li><a href="commitments.html">Commitments</a></li>
+            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+          </ul>
+        </li>
         <!-- The parent stays a real link: the dropdown is an addition to
              it, not a replacement, so Mastermind/Activities themselves are
              still one click away. -->
@@ -84,7 +92,17 @@
 <div class="mnav" id="mobile-nav" hidden data-mnav>
   <nav aria-label="Mobile">
     <ul>
-      <li><a href="#about">About</a></li>
+      <li class="mnav__group">
+        <button class="mnav__toggle" type="button" aria-expanded="false"
+                aria-controls="msub-about" data-mtoggle>About</button>
+        <ul class="mnav__sub" id="msub-about" hidden>
+          <li><a href="#about">About Ace</a></li>
+          <li><a href="meetings.html">Meetings</a></li>
+          <li><a href="commitments.html">Commitments</a></li>
+          <li><a href="public-speaking.html">Public Speaking</a></li>
+          <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+        </ul>
+      </li>
       <!-- Tapping the label opens the group instead of navigating, so the
            parent page needs a row of its own inside — otherwise Membership
            and Activities become unreachable from the mobile menu. -->

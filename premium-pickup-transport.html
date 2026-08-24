@@ -32,7 +32,15 @@
 
     <nav class="nav" aria-label="Primary">
       <ul class="nav__list" data-nav>
-        <li><a href="index.html#about">About</a></li>
+        <li class="nav__item nav__item--sub">
+          <a href="index.html#about">About</a>
+          <ul class="nav__sub">
+            <li><a href="meetings.html">Meetings</a></li>
+            <li><a href="commitments.html">Commitments</a></li>
+            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+          </ul>
+        </li>
         <li class="nav__item nav__item--sub">
           <a href="mastermind-membership.html">Mastermind</a>
           <ul class="nav__sub">
@@ -63,7 +71,17 @@
 <div class="mnav" id="mobile-nav" hidden data-mnav>
   <nav aria-label="Mobile">
     <ul>
-      <li><a href="index.html#about">About</a></li>
+      <li class="mnav__group">
+        <button class="mnav__toggle" type="button" aria-expanded="false"
+                aria-controls="msub-about" data-mtoggle>About</button>
+        <ul class="mnav__sub" id="msub-about" hidden>
+          <li><a href="index.html#about">About Ace</a></li>
+          <li><a href="meetings.html">Meetings</a></li>
+          <li><a href="commitments.html">Commitments</a></li>
+          <li><a href="public-speaking.html">Public Speaking</a></li>
+          <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+        </ul>
+      </li>
       <li class="mnav__group">
         <button class="mnav__toggle" type="button" aria-expanded="false"
                 aria-controls="msub-mastermind" data-mtoggle>Mastermind</button>
@@ -101,6 +119,17 @@
         <span class="hero__line">Premium Pickup &amp; Transport</span>
       </h1>
 
+      <!-- Crawls at a fraction of speed at rest, eases up to full speed on
+           hover — see main.js. Left out of the orbit-ring hover selector
+           in styles.css on purpose: the speed change already reads as
+           the hover response, a second gold ring chasing the edge at the
+           same time would compete with it rather than add to it. -->
+      <div class="cyberreel" data-cyberreel>
+        <video class="cyberreel__video" src="assets/video/cybertruck-loop.mp4"
+               muted loop playsinline preload="auto" aria-hidden="true"></video>
+      </div>
+      <hr class="cyberreel__rule">
+
       <p class="hero__sub">Ace offers premium pickup and transport in his Cybertruck for situations where a standard rideshare feels too casual, unreliable, or lacking in presence. Ace arrives on time, with discretion, and in a vehicle and manner that matches the importance of the occasion.</p>
 
       <p class="hero__sub">This can be for airport transfers, client or investor meetings, events, time-sensitive deliveries, or any movement where the vehicle and driver need to feel intentional. When required, Ace will adjust his presentation to fit the setting so the arrival carries the right weight. (Formal, Business Casual, Street Nice, or Comfy Casual.)</p>
@@ -111,11 +140,26 @@
         <li>Others can book it as a paid engagement</li>
       </ul>
 
+      <h2 class="hero__h3">Paid Engagement Structure</h2>
+      <p class="hero__sub">Local and Lower Mainland bookings are charged at $200 per hour with a firm 3-hour minimum of $600. Even if the actual time used is less than three hours, the full minimum applies.</p>
+      <p class="hero__sub">Preferred longer local engagements (4-6 hours) continue at $200/hr, or can be booked as a fixed 6-hour package of $1,100. Longer local days are quoted accordingly.</p>
+      <p class="hero__sub">Long-distance travel and overnight stays are available at a higher rate to properly cover time, vehicle, accommodations, and meals. These are quoted individually based on the itinerary.</p>
+
+      <h2 class="hero__h3">Availability Note</h2>
+      <p class="hero__sub">Ace hosts regular monthly Mastermind meetings on the 2nd Tuesday and 3rd Saturday, plus group activities on the 2nd Saturday (Running Group) and 3rd Wednesday (Poker Night). Transport bookings must work around these commitments.</p>
+      <p class="hero__sub">Bookings that support attendance at these events (pickup before, attendance, and return after) are welcome and can be arranged.</p>
+
+      <h2 class="hero__h3">How to Book</h2>
+      <p class="hero__sub">Because availability is limited and bookings are handled personally, there is no online calendar.</p>
+      <p class="hero__sub">To inquire or request a booking, use the Contact form and include your preferred date(s), approximate times, pickup/drop-off locations, and any relevant details about the occasion. Ace’s Assistant will respond to confirm availability and provide a clear quote.</p>
+      <p class="hero__sub">A $200 deposit is required to secure the booking. The remaining balance is due upon pickup.</p>
+      <p class="hero__sub">All rates are in CAD and exclude GST. Clear terms on timing, cancellation, and what is included are provided at booking.</p>
+
       <div class="hero__cta">
-        <a class="btn btn--gold" href="index.html#contact">Book Ace’s Cybertruck</a>
+        <a class="btn btn--gold" href="contact.html">Book Ace’s Cybertruck</a>
       </div>
 
-      
+      <p class="hero__sub">Click here for more information on</p>
       <div class="hero__cta">
         <a class="btn btn--ghost" href="mastermind-membership.html">Invested Aces Mastermind</a>
       </div>

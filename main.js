@@ -724,6 +724,389 @@
     });
   }
 
+  /* ── CYBERTRUCK REEL (premium-pickup-transport.html only) ─────────
+     Still at rest, on the clip's first frame. Plays at full speed only
+     while the cursor is actually over it, and stops the instant it
+     leaves — the reel is something the reader triggers, not ambient
+     background motion running whether they're looking or not. */
+  function cyberReel() {
+    var el = document.querySelector('[data-cyberreel]');
+    if (!el) return;
+    var video = el.querySelector('video');
+    if (!video) return;
+
+    video.addEventListener('loadeddata', function () {
+      video.classList.add('is-ready');
+    }, { once: true });
+
+    el.addEventListener('pointerenter', function () {
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {});
+    });
+    el.addEventListener('pointerleave', function () {
+      video.pause();
+      video.currentTime = 0;   // rests on the same first frame every time, not wherever it happened to stop
+    });
+  }
+
+  /* ── STAGE 3D VIEWER (public-speaking.html only) ──────────────────
+     A small stage — riser, podium, backdrop, one spotlight — viewed
+     from the audience side only. No auto-rotate: unlike the Cybertruck
+     reel this isn't meant to showcase itself while idle, it's meant to
+     sit still until the reader leans in. */
+  function stage3D() {
+    var el = document.querySelector('[data-stage3d]');
+    if (!el) return;
+    var hint = el.querySelector('[data-stage3d-hint]');
+
+    import('https://unpkg.com/three@0.160.0/build/three.module.js').then(function (THREE) {
+      var GOLD = 0xD9A441;
+
+      /* Canvas-drawn materials rather than photo textures — no image file
+         to source, license, or vet, and at this size and poly count a
+         painted surface reads as intentional where a stretched photo
+         would just look low-res. */
+      function tex(w, h, draw) {
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        draw(c.getContext('2d'), w, h);
+        var t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace;
+        return t;
+      }
+
+      var woodTex = tex(256, 256, function (ctx, w, h) {
+        ctx.fillStyle = '#20160e'; ctx.fillRect(0, 0, w, h);
+        for (var i = 0; i < 14; i++) {
+          var y = (i / 14) * h;
+          ctx.fillStyle = 'rgba(0,0,0,' + (0.08 + Math.random() * 0.1) + ')';
+          ctx.fillRect(0, y, w, h / 14);
+          ctx.strokeStyle = 'rgba(200,150,90,.05)';
+          ctx.beginPath();
+          for (var x = 0; x < w; x += 6) ctx.lineTo(x, y + Math.random() * 3);
+          ctx.stroke();
+        }
+      });
+      woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping;
+      woodTex.repeat.set(3, 2);
+
+      var fabricTex = tex(128, 128, function (ctx, w, h) {
+        ctx.fillStyle = '#120e0a'; ctx.fillRect(0, 0, w, h);
+        for (var x = 0; x < w; x += 5) {
+          var shade = 0.03 + Math.random() * 0.05;
+          ctx.fillStyle = 'rgba(255,255,255,' + shade + ')';
+          ctx.fillRect(x, 0, 2, h);
+        }
+      });
+      fabricTex.wrapS = fabricTex.wrapT = THREE.RepeatWrapping;
+      fabricTex.repeat.set(10, 4);
+
+      var floorTex = tex(256, 256, function (ctx, w, h) {
+        /* Lighter than it was — the riser lost its edge trace (see
+           below), so with the lights already dimmed for brightness it
+           needs to read as a floor on its own rather than blend into
+           the dark behind it. */
+        ctx.fillStyle = '#2c261e'; ctx.fillRect(0, 0, w, h);
+        var cell = 32;
+        for (var y = 0; y < h; y += cell) {
+          for (var x = 0; x < w; x += cell) {
+            ctx.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.05) + ')';
+            ctx.fillRect(x, y, cell - 1, cell - 1);
+          }
+        }
+      });
+      floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+      floorTex.repeat.set(8, 5);
+
+      /* The sign board's face — the one place text and the brand mark
+         actually belong in this scene, rather than painted flat onto
+         every surface. Font draws once immediately (fine on the
+         fallback face) and again once the real webfont is confirmed
+         loaded, so it doesn't stay stuck on the fallback if that lands
+         after this first paint. */
+      function drawBoard(ctx, w, h) {
+        ctx.fillStyle = '#EFE6D6'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#D9A441'; ctx.lineWidth = 14;
+        ctx.strokeRect(7, 7, w - 14, h - 14);
+        ctx.fillStyle = '#D9A441';
+        ctx.save();
+        ctx.translate(w / 2, h * 0.4);
+        ctx.beginPath();
+        ctx.moveTo(0, -60);
+        ctx.bezierCurveTo(-70, 40, -110, 90, -60, 130);
+        ctx.bezierCurveTo(-30, 150, -10, 120, 0, 90);
+        ctx.bezierCurveTo(10, 120, 30, 150, 60, 130);
+        ctx.bezierCurveTo(110, 90, 70, 40, 0, -60);
+        ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = '#221b12';
+        ctx.textAlign = 'center';
+        ctx.font = '700 46px "Archivo Black", sans-serif';
+        ctx.fillText('ACE SPADERS', w / 2, h * 0.72);
+        ctx.font = '600 24px "Instrument Sans", sans-serif';
+        ctx.fillStyle = '#6b5f4c';
+        ctx.fillText('PUBLIC SPEAKING', w / 2, h * 0.8);
+      }
+      var boardCanvas = document.createElement('canvas');
+      boardCanvas.width = 512; boardCanvas.height = 640;
+      drawBoard(boardCanvas.getContext('2d'), 512, 640);
+      var boardTex = new THREE.CanvasTexture(boardCanvas);
+      boardTex.colorSpace = THREE.SRGBColorSpace;
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          drawBoard(boardCanvas.getContext('2d'), 512, 640);
+          boardTex.needsUpdate = true;
+        });
+      }
+
+      var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      el.appendChild(renderer.domElement);
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
+
+      /* Dim ambient with everything else riding on one gold spot — a
+         stage before the show starts, not a fully lit room. */
+      scene.add(new THREE.HemisphereLight(0x554530, 0x0a0806, 0.4));
+
+      /* Ground, wider than the riser so the stage doesn't sit in a void
+         once the camera pulls back on zoom-out. */
+      var ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(14, 10),
+        new THREE.MeshStandardMaterial({ color: 0x080705, metalness: 0, roughness: 1 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.251;
+      scene.add(ground);
+
+      /* Riser. */
+      var riser = new THREE.Mesh(
+        new THREE.BoxGeometry(5, 0.25, 3),
+        new THREE.MeshStandardMaterial({ map: floorTex, color: 0xffffff, metalness: 0.1, roughness: 0.75, flatShading: true })
+      );
+      riser.position.y = -0.125;
+      scene.add(riser);
+      /* No edge trace here — at 5×3 units it's the biggest outline in the
+         scene, and LineBasicMaterial ignores scene lighting entirely.
+         Once the lights came down for brightness, the riser itself went
+         dark enough to disappear while this stayed lit, and a glowing
+         rectangle with no visible box under it read as a bug, not trim. */
+
+      /* Backdrop panel, standing behind the podium. */
+      var backdrop = new THREE.Mesh(
+        new THREE.BoxGeometry(5.4, 2.6, 0.08),
+        new THREE.MeshStandardMaterial({ map: fabricTex, color: 0xffffff, metalness: 0.05, roughness: 0.85, flatShading: true })
+      );
+      backdrop.position.set(0, 1.3, -1.34);
+      scene.add(backdrop);
+      scene.add(new THREE.LineSegments(
+        new THREE.EdgesGeometry(backdrop.geometry),
+        new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.12 })
+      ));
+
+      /* Podium: one extruded profile (height × depth), extruded along X
+         for width — same technique as the Cybertruck body, a slanted
+         front reading face rather than a plain box read as a lectern
+         immediately at this scale. */
+      var profile = new THREE.Shape();
+      profile.moveTo(0, 0);
+      profile.lineTo(0.15, 1.05);
+      profile.lineTo(0.35, 1.15);
+      profile.lineTo(0.35, 0);
+      profile.closePath();
+      var podiumGeo = new THREE.ExtrudeGeometry(profile, { depth: 0.9, bevelEnabled: false, curveSegments: 1 });
+      /* rotateY(90°) maps local x→z and z→-x, so the un-rotated profile's
+         depth (x: 0…0.35) lands on z: -0.35…0, and the extrude's own
+         width (z: 0…0.9) lands on x: 0…0.9 — neither centred, both
+         still sitting off from the origin they were built against.
+         Re-centre width on x and pull the front face out to a sensible
+         distance from the backdrop on z, in one pass. */
+      podiumGeo.rotateY(Math.PI / 2);
+      podiumGeo.translate(-0.45, 0, 0.3);
+      var podium = new THREE.Mesh(podiumGeo, new THREE.MeshStandardMaterial({
+        map: woodTex, color: 0x8a6a4a, metalness: 0.15, roughness: 0.55, flatShading: true,
+      }));
+
+      /* Mic, angled up off the reading surface. */
+      var mic = new THREE.Group();
+      var micMat = new THREE.MeshStandardMaterial({ color: 0x0d0d0d, metalness: 0.5, roughness: 0.4 });
+      var micStem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.42, 10), micMat);
+      mic.add(micStem);
+      var micHead = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), micMat);
+      micHead.position.y = 0.23;
+      mic.add(micHead);
+      mic.rotation.z = -0.35;
+      mic.position.set(0, 1.28, 0.12);   // just behind the reading surface's front edge (local z ≈0.15)
+
+      /* Off-centre and turned in toward the audience, rather than square
+         to the backdrop — one group so the podium, its mic, and its
+         edge trace all move and turn together instead of needing their
+         positions recomputed by hand for the new spot. */
+      var podiumGroup = new THREE.Group();
+      podiumGroup.add(podium, mic, new THREE.LineSegments(
+        new THREE.EdgesGeometry(podiumGeo, 20),
+        new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.2 })
+      ));
+      podiumGroup.position.set(1.3, 0, 0);
+      podiumGroup.rotation.y = -0.4;
+      scene.add(podiumGroup);
+
+      /* Sign board on a stand, dead centre — the frame gets the same
+         wood-ish colour as the podium, but the front face is a distinct
+         material so the branded texture only has to cover that one
+         BoxGeometry face rather than fight the extrude's UVs the way it
+         would have on the podium. */
+      var BOARD_Z = -0.5;
+      var plainMat = new THREE.MeshStandardMaterial({ color: 0x1a140d, metalness: 0.1, roughness: 0.7, flatShading: true });
+      var boardMat = new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.5, metalness: 0 });
+      var board = new THREE.Mesh(
+        new THREE.BoxGeometry(0.95, 1.2, 0.035),
+        [plainMat, plainMat, plainMat, plainMat, boardMat, plainMat]   // box face order: +x -x +y -y +z -z
+      );
+      board.position.set(0, 1.35, BOARD_Z);
+      scene.add(board);
+      scene.add(new THREE.LineSegments(
+        new THREE.EdgesGeometry(board.geometry),
+        new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.18 })
+      ));
+
+      var poleMat = new THREE.MeshStandardMaterial({ color: 0x18140f, metalness: 0.5, roughness: 0.45 });
+      var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.75, 10), poleMat);
+      pole.position.set(0, 0.375, BOARD_Z);
+      scene.add(pole);
+      var base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.04, 16), poleMat);
+      base.position.set(0, 0.02, BOARD_Z);
+      scene.add(base);
+
+      /* Three soft top lights — left, centre, right — rather than one
+         saturated key. Kept far enough apart (targets at the same x as
+         their own fixture, not pulled in toward centre) and the cone
+         narrow enough that each stays a distinct soft pool instead of
+         all three overlapping into one indistinguishable wash — the
+         earlier pass spread them too little and too wide to read as
+         three of anything. No visible cone geometry: real soft wash
+         light isn't a visible shaft to begin with, only its falloff on
+         what it's hitting. */
+      var TOP_LIGHT = 0xFFF6EA;
+      [-1.6, 0, 1.6].forEach(function (x) {
+        var spotPos = new THREE.Vector3(x, 3.0, BOARD_Z + 2.2);
+        var litPos = new THREE.Vector3(x, 0.85, BOARD_Z - 0.05);
+        var soft = new THREE.SpotLight(TOP_LIGHT, 42, 9, 0.4, 0.8, 1.3);
+        soft.position.copy(spotPos);
+        soft.target.position.copy(litPos);
+        scene.add(soft, soft.target);
+      });
+
+      /* Contact shadows — same soft radial-gradient disc as the
+         Cybertruck reel, for the same reason: a real shadow map costs
+         far more than this scene needs for the effect. One under the
+         lit board-and-stand, a fainter one under the podium so it
+         doesn't read as floating just because it's outside the spot. */
+      function shadowDisc(radius, opacity, x, z) {
+        var c = document.createElement('canvas');
+        c.width = c.height = 128;
+        var sctx = c.getContext('2d');
+        var grad = sctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+        grad.addColorStop(0, 'rgba(0,0,0,' + opacity + ')');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        sctx.fillStyle = grad;
+        sctx.fillRect(0, 0, 128, 128);
+        var disc = new THREE.Mesh(
+          new THREE.CircleGeometry(radius, 32),
+          new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })
+        );
+        disc.rotation.x = -Math.PI / 2;
+        disc.position.set(x, 0.002, z);
+        scene.add(disc);
+      }
+      shadowDisc(0.85, 0.6, 0, BOARD_Z);
+      shadowDisc(0.95, 0.4, 1.3, 0);
+
+      /* Orbit, constrained to the audience side only — there is nothing
+         behind the backdrop worth seeing, so theta never gets far
+         enough round to find it. Zoom is a separate radius lerp driven
+         by wheel or pinch, eased the same way the reel's speed was. */
+      var target = new THREE.Vector3(0.5, 1.05, -0.15);   // between the centre board and the podium off to its right
+      var spherical = new THREE.Spherical(5.2, 1.3, 0);
+      var MIN_PHI = 1.05, MAX_PHI = 1.48, MIN_THETA = -0.6, MAX_THETA = 0.6;
+      var MIN_R = 1.9, MAX_R = 7;
+      var zoomTarget = spherical.radius;
+      var dragging = false, lastX = 0, lastY = 0;
+      var pinchDist = 0;
+
+      function apply() {
+        spherical.phi = Math.max(MIN_PHI, Math.min(MAX_PHI, spherical.phi));
+        spherical.theta = Math.max(MIN_THETA, Math.min(MAX_THETA, spherical.theta));
+        spherical.radius += (zoomTarget - spherical.radius) * 0.12;
+        camera.position.setFromSpherical(spherical).add(target);
+        camera.lookAt(target);
+      }
+      apply();
+
+      var dom = renderer.domElement;
+      function pointerDist(a, b) {
+        return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      }
+      var active = [];
+      dom.addEventListener('pointerdown', function (e) {
+        active.push(e);
+        dom.setPointerCapture(e.pointerId);
+        el.classList.add('is-interacted');
+        if (active.length === 1) { dragging = true; lastX = e.clientX; lastY = e.clientY; }
+        else if (active.length === 2) { dragging = false; pinchDist = pointerDist(active[0], active[1]); }
+      });
+      dom.addEventListener('pointermove', function (e) {
+        var i = active.findIndex(function (p) { return p.pointerId === e.pointerId; });
+        if (i === -1) return;
+        active[i] = e;
+        if (active.length === 2) {
+          var d = pointerDist(active[0], active[1]);
+          zoomTarget = Math.max(MIN_R, Math.min(MAX_R, zoomTarget - (d - pinchDist) * 0.015));
+          pinchDist = d;
+          return;
+        }
+        if (!dragging) return;
+        spherical.theta -= (e.clientX - lastX) * 0.006;
+        spherical.phi -= (e.clientY - lastY) * 0.006;
+        lastX = e.clientX; lastY = e.clientY;
+      });
+      function release(e) {
+        active = active.filter(function (p) { return p.pointerId !== e.pointerId; });
+        dragging = active.length === 1;
+        if (dragging) { lastX = active[0].clientX; lastY = active[0].clientY; }
+      }
+      dom.addEventListener('pointerup', release);
+      dom.addEventListener('pointercancel', release);
+      dom.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        zoomTarget = Math.max(MIN_R, Math.min(MAX_R, zoomTarget + e.deltaY * 0.006));
+      }, { passive: false });
+
+      function size() {
+        var w = el.clientWidth, h = el.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+      size();
+      if ('ResizeObserver' in window) new ResizeObserver(size).observe(el);
+      else window.addEventListener('resize', size);
+
+      renderer.setAnimationLoop(function () {
+        apply();
+        renderer.render(scene, camera);
+      });
+
+      el.classList.add('is-ready');
+      if (hint) hint.textContent = 'Drag · scroll to zoom';
+    }).catch(function (err) {
+      console.warn('Stage viewer unavailable:', err);
+      el.style.display = 'none';
+    });
+  }
+
   /* ── boot ──────────────────────────────────────────────────── */
   function init() {
     var y = document.querySelector('[data-year]');
@@ -739,6 +1122,8 @@
     mobileMenu();
     applicationForm();
     copyEmail();
+    cyberReel();
+    stage3D();
   }
 
   if (document.readyState === 'loading') {
