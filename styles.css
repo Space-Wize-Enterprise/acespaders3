@@ -134,11 +134,13 @@ body{
 
 /* The layer is z-index:0, so everything the reader reads has to sit above
    it. These are transparent, so the gold still shows through.
-   .hero--page covers subpages: their content sits directly in body (no
-   <main>), so without this it's an unpositioned element and paints below
-   the fixed .aop layer regardless of DOM order — the spade shows over
-   the text instead of under it. */
-main,.foot,.hero--page{position:relative;z-index:1}
+
+   body>section rather than a list of page classes: only index.html wraps
+   its content in <main>. Every other page drops sections straight into
+   the body, and an unpositioned element paints below the fixed .aop
+   regardless of DOM order — the spade crawls over the text instead of
+   under it. Matching on structure covers each new page automatically. */
+main,.foot,body>section{position:relative;z-index:1}
 
 img,svg{display:block;max-width:100%}
 h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0}
@@ -1592,6 +1594,14 @@ button,input,select,textarea{font:inherit;color:inherit}
    everything past the first fold. This wins on source order (after the
    cinematic block) and puts the stage back in normal flow. */
 .hero--page .hero__stage{position:static;height:auto;min-height:100svh;overflow:visible}
+/* Transparent so the page-wide spade reveal reaches these pages at all.
+   A subpage is nothing but its hero, and .hero's ink-900 plus the stage's
+   gradient are both opaque and both sit above .aop — between them they
+   covered the layer for the whole scroll, which is why the reveal worked
+   on the homepage (transparent sections under <main>) and nowhere else.
+   Dropping them leaves the body's ink-900 as the ground, the same ground
+   the homepage sections reveal against. */
+.hero--page,.hero--page .hero__stage{background:transparent}
 /* No fixed header on these, so the home hero's 9rem top pad is dead space. */
 .hero--page .hero__content{padding-top:clamp(4.5rem,11vh,7rem)}
 /* Service names run longer than the home headline and are not hand-broken. */
