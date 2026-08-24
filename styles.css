@@ -566,6 +566,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 }
 .hero__list li+li{margin-top:.35rem}
 .hero__list li::before{content:"—";position:absolute;left:0;color:var(--gold)}
+/* Numbered variant, for lists where the order is part of the meaning
+   rather than a set of equal items — Commitments' "How It Works" steps.
+   A CSS counter rather than the browser's own list-marker because the
+   reset at the top of this file sets list-style:none on every ol. */
+.hero__list--num{counter-reset:step}
+.hero__list--num li{padding-left:1.7em;counter-increment:step}
+.hero__list--num li::before{content:counter(step) "."}
 .hero--page .hero__list{max-width:62ch}
 /* Group Activities links each item in its "currently available" list
    straight to that activity's own page. */
