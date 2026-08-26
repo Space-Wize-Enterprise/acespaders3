@@ -122,36 +122,64 @@
       <p class="hero__sub">The Invested Aces Mastermind is a private, application-only group for people who want consistent proximity to Ace and a vetted circle of others who take their own progress seriously. Members receive access to monthly Mastermind meetings, Ace’s group activities, and increasing levels of direct engagement with Ace depending on the tier they choose.</p>
       <p class="hero__sub">Membership runs for 12 months and is renewable. Membership fees can be paid monthly or annually. All tiers require an application and approval.</p>
 
-      <h2 class="hero__h3">$1,000 / month</h2>
-      <p class="hero__sub"><strong>Member Benefits:</strong></p>
-      <ul class="hero__list">
-        <li>Access to one of the two monthly Mastermind meetings</li>
-        <li>Complimentary access to Ace’s Group Activities (first-priority RSVP for Poker Night)</li>
-      </ul>
-      <br>
-      <p class="hero__sub"><strong>Best for:</strong> People who primarily want to be part of the network, attend group activities, and take part in one Mastermind meeting each month.</p>
+      <!-- Same tray-and-cards pattern as "Three Ways Forward" on the
+           homepage: a .tiers tray holding three .tier articles, with the
+           middle one flagged .tier--lead so the trio reads light / dark /
+           light. Benefits and "Best for" become rows of the .spec list
+           rather than loose headings and bullets. -->
+      <div class="tiers">
+        <article class="tier">
+          <header class="tier__top">
+            <h3 class="tier__name">$1,000 / month</h3>
+          </header>
+          <dl class="spec">
+            <div><dt>Member benefits</dt><dd>
+              <ul class="tier__benefits">
+                <li>Access to one of the two monthly Mastermind meetings</li>
+                <li>Complimentary access to Ace’s Group Activities (first-priority RSVP for Poker Night)</li>
+              </ul>
+            </dd></div>
+            <div><dt>Best for</dt><dd>People who primarily want to be part of the network, attend group activities, and take part in one Mastermind meeting each month.</dd></div>
+          </dl>
+          <a class="btn btn--outline tier__cta" href="mastermind-application.html">Apply Now</a>
+        </article>
 
-      <h2 class="hero__h3">$2,000 / month</h2>
-      <p class="hero__sub"><strong>Member Benefits:</strong></p>
-      <ul class="hero__list">
-        <li>All $1000 benefits, plus</li>
-        <li>Access to one or both monthly Mastermind meetings</li>
-        <li>Up to two one-on-one meetings with Ace per month (typically 1 hour each, longer at Ace’s discretion - does not carry over if availability fills up)</li>
-        <li>Complimentary Premium Pickup & Transport once per month (Lower Mainland only, maximum 3 hours, single-day use). Additional time is billed at the $175/hour Member rate. Terms and conditions apply for additional distance or frequency.
-</li>
-        <li>One-on-one meetings and transport requests are scheduled through Ace’s Assistant</li>
-      </ul>
-        <br>
-      <p class="hero__sub"><strong>Best for:</strong> People who want regular group access plus consistent direct time with Ace.</p>
+        <article class="tier tier--lead">
+          <header class="tier__top">
+            <h3 class="tier__name">$2,000 / month</h3>
+          </header>
+          <dl class="spec">
+            <div><dt>Member benefits</dt><dd>
+              <ul class="tier__benefits">
+                <li>All $1000 benefits, plus</li>
+                <li>Access to one or both monthly Mastermind meetings</li>
+                <li>Up to two one-on-one meetings with Ace per month (typically 1 hour each, longer at Ace’s discretion - does not carry over if availability fills up)</li>
+                <li>Complimentary Premium Pickup &amp; Transport once per month (Lower Mainland only, maximum 3 hours, single-day use). Additional time is billed at the $175/hour Member rate. Terms and conditions apply for additional distance or frequency.</li>
+                <li>One-on-one meetings and transport requests are scheduled through Ace’s Assistant</li>
+              </ul>
+            </dd></div>
+            <div><dt>Best for</dt><dd>People who want regular group access plus consistent direct time with Ace.</dd></div>
+          </dl>
+          <a class="btn btn--gold tier__cta" href="mastermind-application.html">Apply Now</a>
+        </article>
 
-      <h2 class="hero__h3">$4,000 / month</h2>
-      <ul class="hero__list">
-        <li>All $2000 benefits, plus</li>
-        <li>Up to two on-site visits per month to the member’s place of business for assessments or requested support (does carry over if availability fills up)</li>
-        <li>First priority when scheduling one-on-ones and on-site visits</li>
-      </ul>
-        <br>
-      <p class="hero__sub"><strong>Best for:</strong> People who want the highest level of direct access and practical, on-the-ground support from Ace.</p>
+        <article class="tier">
+          <header class="tier__top">
+            <h3 class="tier__name">$4,000 / month</h3>
+          </header>
+          <dl class="spec">
+            <div><dt>Member benefits</dt><dd>
+              <ul class="tier__benefits">
+                <li>All $2000 benefits, plus</li>
+                <li>Up to two on-site visits per month to the member’s place of business for assessments or requested support (does carry over if availability fills up)</li>
+                <li>First priority when scheduling one-on-ones and on-site visits</li>
+              </ul>
+            </dd></div>
+            <div><dt>Best for</dt><dd>People who want the highest level of direct access and practical, on-the-ground support from Ace.</dd></div>
+          </dl>
+          <a class="btn btn--outline tier__cta" href="mastermind-application.html">Apply Now</a>
+        </article>
+      </div>
 
       <h2 class="hero__h3">Mastermind Meeting Details</h2>
       <ul class="hero__list">
@@ -166,12 +194,20 @@
       <p class="hero__sub">Full attendance and RSVP expectations are outlined in the Ace Community Code of Conduct.</p>
 
       <h2 class="hero__h3">Application Process</h2>
-      <ul class="hero__list">
-        <li>Submit an application.</li>
-        <li>Pay the $200 application fee (this covers a 1-hour meeting with Ace).</li>
-        <li>Attend the meeting so Ace can determine fit.</li>
-        <li>If approved, the $200 is credited toward your first month’s membership. If not approved, the fee is non-refundable.</li>
-      </ul>
+      <!-- Same numbered-column pattern as "Four steps / No Surprises" on
+           the homepage. The short titles are pulled from the wording of
+           each step's own sentence — the pattern needs a heading per
+           column, and the source copy is sentences only. -->
+      <ol class="steps">
+        <li class="step"><p class="step__n">01</p><h3 class="step__t">Submit</h3>
+          <p>Submit an application.</p></li>
+        <li class="step"><p class="step__n">02</p><h3 class="step__t">Application Fee</h3>
+          <p>Pay the $200 application fee (this covers a 1-hour meeting with Ace).</p></li>
+        <li class="step"><p class="step__n">03</p><h3 class="step__t">The Meeting</h3>
+          <p>Attend the meeting so Ace can determine fit.</p></li>
+        <li class="step"><p class="step__n">04</p><h3 class="step__t">Approval</h3>
+          <p>If approved, the $200 is credited toward your first month’s membership. If not approved, the fee is non-refundable.</p></li>
+      </ol>
       <p class="hero__sub">Approval typically takes 2-5 days, depending on meeting scheduling.</p>
       <p class="hero__sub">All approved members will sign a membership agreement and be sent the Ace Community Code of Conduct to acknowledge before starting.</p>
 

@@ -852,6 +852,21 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 .tier__cta{margin-top:auto}
 
+/* A bulleted list inside a .spec value — the membership tiers list several
+   benefits per row where the homepage cards carry a single sentence. Uses
+   the same em-dash marker as .hero__list so the two lists match, but takes
+   its colour from the dd it sits in rather than a fixed one: these cards
+   are cream, except .tier--lead which is dark. */
+.tier__benefits li{position:relative;padding-left:1.1em;line-height:1.5}
+.tier__benefits li+li{margin-top:.4rem}
+.tier__benefits li::before{content:"—";position:absolute;left:0;opacity:.65}
+
+/* The tray and the step columns both come from homepage sections that
+   supply their own vertical rhythm. Dropped into a subpage's flowing hero
+   copy they have none, so they sit flush against the paragraph above. */
+.hero__content .tiers,
+.hero__content .steps{margin-top:var(--sp-4)}
+
 /* Closing line inside the tray, under the three cards. Spans the row or it
    would drop into column one and read as a fourth card. */
 .formats__foot{
