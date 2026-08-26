@@ -218,7 +218,7 @@ button,input,select,textarea{font:inherit;color:inherit}
    buttons it started on, plus trays, cards, boxes and framed images.
    One selector list so the arcs stay identical everywhere. */
 .btn,
-.tier,.quote,.tiers,.quotes,.form,.cta__copy,.cta__shot,
+.tier,.quote,.tiers,.quotes,.form,.cta__copy,.cta__shot,.tiernotes,
 .alsotile,.plaque,.portrait{
   position:relative;isolation:isolate;--orbit-glow:var(--gold-hi);
 }
@@ -230,7 +230,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 .btn::after,
 .tier::after,.quote::after,.tiers::after,.quotes::after,.form::after,
-.cta__copy::after,.cta__shot::after,.alsotile::after,.plaque::after,
+.cta__copy::after,.cta__shot::after,.tiernotes::after,
+.alsotile::after,.plaque::after,
 .portrait::after{
   content:"";position:absolute;inset:0;border-radius:inherit;
   pointer-events:none;padding:2px;
@@ -867,6 +868,25 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hero__content .tiers,
 .hero__content .steps{margin-top:var(--sp-4)}
 
+/* Notes under the tiers tray: the scheduling line plus the * and **
+   footnotes the tier bullets point at. Framed like the tray above it so
+   the two read as one unit, and carries the same orbit ring and hover
+   lift as every other panel on the site — it takes the dialled-back tray
+   halo rather than the card dose, since at panel width the stronger one
+   reads as a lit rectangle instead of depth.
+
+   Deliberately NOT set smaller or dimmer than the body copy. These are
+   terms that bind a paying member, and shrinking them into fine print
+   would work against the reader at exactly the moment they need to
+   take it in. */
+.tiernotes{
+  margin-top:var(--sp-3);
+  background:var(--ink-900);border:1px solid var(--line-dark);
+  padding:clamp(1.25rem,2.5vw,1.75rem);
+}
+.tiernotes p{color:var(--on-dark);max-width:80ch}
+.tiernotes p + p{margin-top:var(--sp-2)}
+
 /* Closing line inside the tray, under the three cards. Spans the row or it
    would drop into column one and read as a fourth card. */
 .formats__foot{
@@ -1078,7 +1098,7 @@ button,input,select,textarea{font:inherit;color:inherit}
      Four Steps is deliberately left out — those items are a numbered
      sequence to read down, not cards to interact with individually. */
   .tier,.quote,.portrait,
-  .tiers,.quotes,.form,.cta__copy,.cta__shot,
+  .tiers,.quotes,.form,.cta__copy,.cta__shot,.tiernotes,
   .alsotile,.plaque,
   .btn,
   .nav__list a,.foot__grid a,.tlink,.cta__meta a,.cta__meta .copy{
@@ -1103,6 +1123,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
   .tier:hover,.quote:hover,.portrait:hover,
   .tiers:hover,.quotes:hover,.form:hover,.cta__copy:hover,.cta__shot:hover,
+  .tiernotes:hover,
   .alsotile:hover,.plaque:hover,
   .btn:hover,
   .nav__list a:hover,.foot__grid a:hover,.tlink:hover,
@@ -1119,7 +1140,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   /* Trays are large, so the halo is dialled back and spread wider — the
      card dose at panel size reads as a lit rectangle rather than depth.
      They lift on the same 6px as everything else. */
-  .tiers:hover,.quotes:hover,.form:hover,.cta__copy:hover{
+  .tiers:hover,.quotes:hover,.form:hover,.cta__copy:hover,.tiernotes:hover{
     border-color:rgba(217,164,65,.45);
     box-shadow:0 0 0 1px rgba(217,164,65,.30),
                0 0 40px -6px rgba(217,164,65,.30),
@@ -1141,6 +1162,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){
   .tier:hover,.quote:hover,.portrait:hover,
   .tiers:hover,.quotes:hover,.form:hover,.cta__copy:hover,.cta__shot:hover,
+  .tiernotes:hover,
   .alsotile:hover,.plaque:hover,
   .btn:hover,
   .nav__list a:hover,.foot__grid a:hover,.tlink:hover,
