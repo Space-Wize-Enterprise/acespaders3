@@ -219,7 +219,7 @@ button,input,select,textarea{font:inherit;color:inherit}
    One selector list so the arcs stay identical everywhere. */
 .btn,
 .tier,.quote,.tiers,.quotes,.form,.cta__copy,.cta__shot,.tiernotes,
-.alsotile,.plaque,.portrait,.circle__band{
+.alsotile,.plaque,.portrait{
   position:relative;isolation:isolate;--orbit-glow:var(--gold-hi);
 }
 /* gold on gold is invisible — the filled button gets a pale arc instead */
@@ -232,7 +232,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tier::after,.quote::after,.tiers::after,.quotes::after,.form::after,
 .cta__copy::after,.cta__shot::after,.tiernotes::after,
 .alsotile::after,.plaque::after,
-.portrait::after,.circle__band::after{
+.portrait::after{
   content:"";position:absolute;inset:0;border-radius:inherit;
   pointer-events:none;padding:2px;
   background:conic-gradient(from var(--orbit-a),
@@ -538,18 +538,6 @@ button,input,select,textarea{font:inherit;color:inherit}
   opacity:var(--o1);transform:translate3d(0,var(--y1),0);
   color:var(--gold);margin-bottom:var(--sp-4);
 }
-/* Names the offer and the person before the headline gets to be oblique.
-   The rule is a decorative <i>, not a ::before, so the label can be read
-   as one string by a screen reader without a stray glyph in front of it. */
-.hero__eyebrow{
-  display:flex;align-items:center;gap:.7rem;
-  margin-bottom:var(--sp-3);
-  font-family:var(--f-util);font-variation-settings:"wdth" 112;
-  font-size:var(--fs-label);font-weight:600;letter-spacing:.17em;text-transform:uppercase;
-  color:var(--gold);
-  opacity:var(--o1);transform:translate3d(0,var(--y1),0);
-}
-.hero__eyebrow i{display:block;width:2rem;height:1px;background:currentColor;flex:none}
 .hero__h1{
   font:400 var(--fs-hero)/.92 var(--f-display);
   letter-spacing:-.035em;max-width:16ch;margin-bottom:var(--sp-4);
@@ -614,24 +602,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   font:400 clamp(1.3rem,2vw,1.7rem)/1.15 var(--f-display);
   color:var(--on-dark);margin:var(--sp-4) 0 var(--sp-2);
 }
-/* A quiet divider for pages that carry two distinct bodies of copy under
-   one title (Advisory, which absorbed the Commitments terms). The reset
-   strips <hr>'s default border, so it needs one drawn back on. */
-.hero__rule{
-  border:0;border-top:1px solid var(--line-dark);
-  margin:var(--sp-5) 0 0;max-width:80ch;
-}
 .hero__cta{
   display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-4);
-  opacity:var(--o4);transform:translate3d(0,var(--y4),0);
-}
-/* The terms that qualify the buttons above, on the same beat so they arrive
-   together rather than as a separate afterthought. */
-.hero__micro{
-  margin-top:var(--sp-3);
-  font-family:var(--f-util);font-variation-settings:"wdth" 112;
-  font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;
-  color:var(--on-dark-mute);
   opacity:var(--o4);transform:translate3d(0,var(--y4),0);
 }
 /* Home hero only: half the original clamp(4rem,9vh,7rem). Together with
@@ -808,9 +780,6 @@ button,input,select,textarea{font:inherit;color:inherit}
   /* ~6px wider than .wrap allows, without moving --maxw for the whole page */
   margin-inline:-3px;
 }
-/* Two-up variant — the Meetings page offers a pair, not a trio, and three
-   columns holding two cards leaves a hole on the right. */
-.tiers--2{grid-template-columns:repeat(2,1fr)}
 /* The two outer tiers are cream cards on the black section; .tier--lead below
    stays dark, so the trio reads light / dark / light. */
 .tier{
@@ -937,76 +906,6 @@ button,input,select,textarea{font:inherit;color:inherit}
   font-size:var(--fs-lead);color:var(--on-dark-mute);
   max-width:56ch;margin-inline:auto;
 }
-
-/* The step label above each card's name. Not .tier__flag — that is a solid
-   gold chip, and three of them across the row would shout over the names
-   they introduce. This is the same utility label as .spec dt, sitting at
-   the top of the card instead of inside it. */
-.tier__step{
-  font-family:var(--f-util);font-variation-settings:"wdth" 112;
-  font-size:var(--fs-label);font-weight:600;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--gold-on-paper);margin-bottom:.9rem;
-}
-.tier--lead .tier__step{color:var(--gold)}
-
-/* ═══ 5b. THE CIRCLE — INVESTED ACES ══════════════════════════
-   The single gold surface on an otherwise black page, so the Mastermind
-   reads as its own thing rather than a fourth pricing card. Everything
-   inside is dark ink on gold — the inverse of the rest of the site — so
-   the colours are set locally instead of taken from the dark tokens. */
-.circle{background:transparent;padding-block:clamp(2rem,4vw,3.5rem)}
-.circle__band{
-  display:grid;
-  grid-template-columns:auto 1.6fr 1fr;
-  gap:clamp(1.5rem,3vw,2.5rem);
-  align-items:center;
-  background:linear-gradient(115deg,#F0BC52,#FFE0A0 50%,#E1A035);
-  border:1px solid #FFDF95;
-  padding:clamp(2rem,4vw,3.25rem) clamp(1.75rem,3.5vw,2.75rem);
-  box-shadow:0 20px 45px rgba(0,0,0,.5);
-  color:#1B1409;
-  /* pale gold on gold is invisible; same reasoning as .tier:not(.tier--lead) */
-  --orbit-glow:#8A5C10;
-}
-.circle__mark{color:#B9862A;line-height:0}
-.circle__mark svg{width:clamp(3.5rem,7vw,6rem);height:auto;fill:currentColor;
-  filter:drop-shadow(0 3px 1px rgba(255,233,185,.5))}
-
-.circle__eyebrow{
-  font-family:var(--f-util);font-variation-settings:"wdth" 112;
-  font-size:var(--fs-label);font-weight:600;letter-spacing:.14em;text-transform:uppercase;
-  color:#5F4118;margin-bottom:var(--sp-2);
-}
-.circle__h{
-  font:400 clamp(2rem,4vw,3.4rem)/1.02 var(--f-display);
-  letter-spacing:-.02em;color:#1B1409;margin-bottom:var(--sp-2);
-}
-.circle__copy p{color:#503615;max-width:46ch}
-
-.circle__schedule dt{
-  font-family:var(--f-util);font-variation-settings:"wdth" 112;
-  font-size:var(--fs-label);font-weight:600;letter-spacing:.1em;text-transform:uppercase;
-  color:#6B4A1C;
-}
-.circle__schedule dd{margin:.2rem 0 0;font-weight:600;color:#1B1409}
-.circle__schedule dd + dt{margin-top:var(--sp-3)}
-/* The rule is on the wrapper, not the list, so it runs the full height of
-   the column including the link beneath it. */
-.circle__side{border-left:1px solid #9B7332;padding-left:clamp(1.25rem,2.5vw,1.75rem)}
-
-/* Underlined rather than a button: two gold buttons on a gold ground would
-   have to be drawn in some other colour to be seen at all. */
-.circle__link{
-  display:inline-block;margin-top:var(--sp-3);
-  font-family:var(--f-util);font-variation-settings:"wdth" 112;
-  font-size:var(--fs-sm);font-weight:600;
-  color:#281B0A;border-bottom:1px solid rgba(40,27,10,.45);padding-bottom:.3rem;
-  transition:border-color var(--t-fast) var(--ease);
-}
-.circle__link:hover{border-bottom-color:#281B0A}
-/* The schedule and its link share one wrapper so the band stays a single
-   row of three columns — align-items:center then has one row to centre,
-   and the column rule runs past the list to the link below it. */
 
 /* ═══ 6. PROCESS ══════════════════════════════════════════════ */
 /* Pulled up: #formats above is black too, so the usual full section gap
@@ -1200,7 +1099,7 @@ button,input,select,textarea{font:inherit;color:inherit}
      sequence to read down, not cards to interact with individually. */
   .tier,.quote,.portrait,
   .tiers,.quotes,.form,.cta__copy,.cta__shot,.tiernotes,
-  .alsotile,.plaque,.circle__band,
+  .alsotile,.plaque,
   .btn,
   .nav__list a,.foot__grid a,.tlink,.cta__meta a,.cta__meta .copy{
     transition:transform var(--t-mid) var(--ease),
@@ -1225,7 +1124,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   .tier:hover,.quote:hover,.portrait:hover,
   .tiers:hover,.quotes:hover,.form:hover,.cta__copy:hover,.cta__shot:hover,
   .tiernotes:hover,
-  .alsotile:hover,.plaque:hover,.circle__band:hover,
+  .alsotile:hover,.plaque:hover,
   .btn:hover,
   .nav__list a:hover,.foot__grid a:hover,.tlink:hover,
   .cta__meta a:hover,.cta__meta .copy:hover{
@@ -1264,7 +1163,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   .tier:hover,.quote:hover,.portrait:hover,
   .tiers:hover,.quotes:hover,.form:hover,.cta__copy:hover,.cta__shot:hover,
   .tiernotes:hover,
-  .alsotile:hover,.plaque:hover,.circle__band:hover,
+  .alsotile:hover,.plaque:hover,
   .btn:hover,
   .nav__list a:hover,.foot__grid a:hover,.tlink:hover,
   .cta__meta a:hover,.cta__meta .copy:hover{
@@ -1680,10 +1579,6 @@ button,input,select,textarea{font:inherit;color:inherit}
   .quotes{grid-template-columns:1fr;gap:var(--sp-2)}
   .quote{max-width:none}
   .terms{grid-template-columns:1fr;gap:var(--sp-3)}
-  /* Drop the schedule column first — the headline and its link are what
-     the band is for, and two columns keep them side by side longer. */
-  .circle__band{grid-template-columns:auto 1fr}
-  .circle__side{display:none}
 }
 
 /* Four children: two tracks give a clean 2x2 instead of a 3-then-1 row. */
@@ -1702,10 +1597,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 
   .stats{grid-template-columns:repeat(2,1fr);gap:var(--sp-4) var(--sp-3)}
   .tiers{grid-template-columns:1fr}
-  /* The spade is decoration; at one column it would push the headline
-     down a full screen before it is read. */
-  .circle__band{grid-template-columns:1fr}
-  .circle__mark{display:none}
   .about__grid{grid-template-columns:1fr}
   /* margin-top:0 — the 12.13rem offset aligns the portrait with the copy
      column beside it, and there is no column beside it here. Stacked, it

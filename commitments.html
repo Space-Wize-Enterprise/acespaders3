@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="assets/icons/favicon-192.png">
-<title>On-Site Assignments — Ace Spaders</title>
+<title>Commitments — Ace Spaders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="companion.css">
+<script async src="https://js.stripe.com/v3/buy-button.js"></script>
 <script>document.documentElement.classList.replace('no-js','js');</script>
 </head>
 <body>
@@ -34,10 +34,12 @@
     <nav class="nav" aria-label="Primary">
       <ul class="nav__list" data-nav>
         <li class="nav__item nav__item--sub">
-          <a href="advisory.html">Advisory</a>
+          <a href="index.html#about">About</a>
           <ul class="nav__sub">
             <li><a href="meetings.html">Meetings</a></li>
-            <li><a href="scout.html">On-Site Assignments</a></li>
+            <li><a href="commitments.html">Commitments</a></li>
+            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
           </ul>
         </li>
         <li class="nav__item nav__item--sub">
@@ -52,13 +54,6 @@
             <li><a href="aces-poker-night.html">Aces Poker Night</a></li>
             <li><a href="aces-running-group.html">Aces Running Group</a></li>
             <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
-          </ul>
-        </li>
-        <li class="nav__item nav__item--sub">
-          <a href="index.html#about">About</a>
-          <ul class="nav__sub">
-            <li><a href="public-speaking.html">Public Speaking</a></li>
-            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
           </ul>
         </li>
         <li><a href="contact.html">Contact</a></li>
@@ -79,11 +74,13 @@
     <ul>
       <li class="mnav__group">
         <button class="mnav__toggle" type="button" aria-expanded="false"
-                aria-controls="msub-advisory" data-mtoggle>Advisory</button>
-        <ul class="mnav__sub" id="msub-advisory" hidden>
-          <li><a href="advisory.html">Private Advisory</a></li>
+                aria-controls="msub-about" data-mtoggle>About</button>
+        <ul class="mnav__sub" id="msub-about" hidden>
+          <li><a href="index.html#about">About Ace</a></li>
           <li><a href="meetings.html">Meetings</a></li>
-          <li><a href="scout.html">On-Site Assignments</a></li>
+          <li><a href="commitments.html">Commitments</a></li>
+          <li><a href="public-speaking.html">Public Speaking</a></li>
+          <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
         </ul>
       </li>
       <li class="mnav__group">
@@ -104,15 +101,6 @@
           <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
         </ul>
       </li>
-      <li class="mnav__group">
-        <button class="mnav__toggle" type="button" aria-expanded="false"
-                aria-controls="msub-about" data-mtoggle>About</button>
-        <ul class="mnav__sub" id="msub-about" hidden>
-          <li><a href="index.html#about">About Ace</a></li>
-          <li><a href="public-speaking.html">Public Speaking</a></li>
-          <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
-        </ul>
-      </li>
       <li><a href="contact.html">Contact</a></li>
     </ul>
   </nav>
@@ -122,40 +110,58 @@
 <!-- The home hero, exactly: same stage, same spotlight, same type ramp. No
      [data-hero], so heroChoreography() stays unbound — see styles.css.
      One white title line, no gold second line. -->
-<section class="hero hero--page" aria-label="On-Site Assignments">
+<section class="hero hero--page" aria-label="Commitments">
   <div class="hero__stage">
 
     <div class="hero__content">
       <a class="hero__back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg> Back</a>
 
       <h1 class="hero__h1">
-        <span class="hero__line">On-Site Assignments</span>
+        <span class="hero__line">Commitments</span>
       </h1>
 
-      <p class="hero__sub">A practical second perspective on premises, locations, and opportunities — grounded in what can be observed in person. Some things need a closer look before you commit time, attention, or money to them.</p>
+      <p class="hero__sub">A Commitment is a private, one-on-one working relationship with Ace for a minimum of 90 days. It is designed for people who want consistent access to Ace’s time, insight, and support without the group setting of the <a href="mastermind-membership.html">Invested Aces Mastermind</a> or <a href="group-activities.html">Ace’s Group Activities</a>.</p>
 
-      <p class="hero__sub">Assignments are quoted before work begins, priced around the locations, travel, investigation, and reporting involved. Expenses and any limits are agreed in advance.</p>
+      <p class="hero__sub">The exact scope is built around what you need. It can include advisory, strategy, project oversight-style input, on-site visits, <a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a>, and other forms of direct support, depending on what is agreed.</p>
 
-      <h2 class="hero__h3">Typical Scope</h2>
+      <h2 class="hero__h3">Minimum Structure</h2>
       <ul class="hero__list">
-        <li>Clarify the decision and what you need to understand</li>
-        <li>Visit agreed locations and document relevant observations</li>
-        <li>Identify practical concerns, questions, and potential opportunities</li>
-        <li>Talk through the findings and provide an agreed written or visual recap</li>
+        <li>Three 2-hour Meetings per month</li>
+        <li>Two 1-hour calls per month for on-the-spot input or insights</li>
       </ul>
 
-      <p class="hero__sub">Observational work does not replace a licensed survey, appraisal, engineering assessment, legal advice, or investment advice.</p>
+      <p class="hero__sub">Unused Meetings and on-the-spot calls do not carry over to the following month.</p>
+      <p class="hero__sub">This is the baseline. Anything beyond these minimums (or a different mix of time and support) is discussed and quoted separately.</p>
 
-      <h2 class="hero__h3">Experience on the Ground</h2>
-      <ul class="hero__list">
-        <li><strong>Japan · April 2024.</strong> A week-long private assignment visiting Tokyo, Nagano, and Kyoto to examine potential locations for a property development opportunity and discuss associated risks.</li>
-        <li><strong>British Columbia.</strong> Property visits, observations along a property boundary, drone imagery, and lease-space searches with and for a business owner.</li>
-      </ul>
+      <h2 class="hero__h3">Pricing</h2>
+      <p class="hero__sub">The minimum Commitment is $1,000 per month for 3 months.</p>
+      <p class="hero__sub">Final pricing is based on the scope of access and support you request. You will be quoted a flat monthly rate for the agreed scope. Any requests that fall outside the signed agreement are billed additionally.</p>
 
-      <p class="hero__sub">These examples describe the work undertaken. Private client details and financial outcomes are not disclosed.</p>
+      <h2 class="hero__h3">How It Works</h2>
+      <!-- An ordered list rather than the unordered ones used elsewhere:
+           these are sequential steps and the numbering carries meaning.
+           See the .hero__list--num modifier in styles.css. -->
+      <ol class="hero__list hero__list--num">
+        <li>Pay the $200 deposit to secure an initial Meeting.</li>
+        <li>Ace’s Assistant will send you a short set of questions.</li>
+        <li>Once answered, a 60-Minute Meeting with Ace is scheduled (it may run longer at his discretion).</li>
+        <li>If you both decide to move forward into a Commitment within the following month, the $200 is credited toward your first month. If not, it is non-refundable.</li>
+        <li>Scope, frequency, and pricing are finalized in a signed agreement.</li>
+      </ol>
+
+      <p class="hero__sub">Ongoing Meetings and requests are scheduled through Ace’s Assistant (or directly with Ace when appropriate).</p>
+
+      <h2 class="hero__h3">Important Notes</h2>
+      <p class="hero__sub">Commitments do not include access to Mastermind Meetings or Group Activities (though you may hold both a Commitment and a Mastermind Membership at the same time).</p>
+      <p class="hero__sub">No refunds. Cancelling does not release you from the payment obligations in the agreement.</p>
+      <p class="hero__sub">At the end of the 90 days the Commitment is renewable, and the scope and rate can be adjusted by mutual agreement.</p>
 
       <div class="hero__cta">
-        <a class="btn btn--gold" href="contact.html">Describe Your Assignment</a>
+        <stripe-buy-button
+          buy-button-id="buy_btn_1U7nHOIy2nfF4ECQTF7LGwZk"
+          publishable-key="pk_live_51PHBn7Iy2nfF4ECQnWYPr9qgNjIa4gjXzTDU3Dmn8n8ZvRnx1F6yPyizbZ2dYhJ9BvRr2WUvmbkuH5ZYUNT95m0I00RnsDOK14"
+        >
+        </stripe-buy-button>
       </div>
 
       <a class="hero__back hero__back--bottom" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg> Back</a>
@@ -181,8 +187,6 @@
         <nav class="foot__nav" aria-label="The work">
           <p class="foot__h">The work</p>
           <ul>
-            <li><a href="advisory.html">Private Advisory</a></li>
-            <li><a href="meetings.html">Meetings</a></li>
             <li><a href="mastermind-membership.html">The Invested Aces Mastermind</a></li>
             <li><a href="group-activities.html">Ace’s Group Activities</a></li>
           </ul>
@@ -200,7 +204,6 @@
         <nav class="foot__nav" aria-label="Also available">
           <p class="foot__h">Also available</p>
           <ul>
-            <li><a href="scout.html">On-Site Assignments</a></li>
             <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
             <li><a href="public-speaking.html">Public Speaking</a></li>
           </ul>
@@ -220,7 +223,7 @@
         <nav class="foot__nav" aria-label="Start">
           <p class="foot__h">Start</p>
           <ul>
-             <li><a href="mastermind-application.html">Apply to the Mastermind</a></li>
+            <li><a href="index.html#contact">Apply to the Mastermind</a></li>
             <li><a href="index.html#contact">Book an Assessment Call</a></li>
             <li><a href="mailto:info@acespaders.com">info@acespaders.com</a></li>
           </ul>
@@ -236,7 +239,7 @@
         <nav class="foot__nav foot__nav--stacked" aria-label="Location">
           <p class="foot__h">Location</p>
           <ul>
-            <li><a href="contact.html">1281 Hornby St, Vancouver, BC</a><span class="foot__addr-note">By appointment only</span></li>
+            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=1281+Hornby+St%2C+Vancouver%2C+BC+V6Z+0G8" target="_blank" rel="noopener noreferrer">1281 Hornby St, Vancouver, BC</a><span class="foot__addr-note">By appointment only</span></li>
           </ul>
         </nav>
       </div>
@@ -249,12 +252,5 @@
 </footer>
 
 <script src="main.js" defer></script>
-<!-- Little Ace. knowledge and physics have to be parsed before
-     companion.js runs, and all three are deferred so none of them
-     block the page. -->
-<script src="knowledge.js" defer></script>
-<script src="physics.js" defer></script>
-<script src="companion.js" defer></script>
 </body>
 </html>
-
