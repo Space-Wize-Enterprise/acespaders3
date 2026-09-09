@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="companion.css">
 <script async src="https://js.stripe.com/v3/buy-button.js"></script>
 <script>document.documentElement.classList.replace('no-js','js');</script>
 </head>
@@ -34,12 +35,10 @@
     <nav class="nav" aria-label="Primary">
       <ul class="nav__list" data-nav>
         <li class="nav__item nav__item--sub">
-          <a href="index.html#about">About</a>
+          <a href="advisory.html">Advisory</a>
           <ul class="nav__sub">
             <li><a href="meetings.html">Meetings</a></li>
-            <li><a href="commitments.html">Commitments</a></li>
-            <li><a href="public-speaking.html">Public Speaking</a></li>
-            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+            <li><a href="scout.html">On-Site Assignments</a></li>
           </ul>
         </li>
         <li class="nav__item nav__item--sub">
@@ -54,6 +53,13 @@
             <li><a href="aces-poker-night.html">Aces Poker Night</a></li>
             <li><a href="aces-running-group.html">Aces Running Group</a></li>
             <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
+          </ul>
+        </li>
+        <li class="nav__item nav__item--sub">
+          <a href="index.html#about">About</a>
+          <ul class="nav__sub">
+            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
           </ul>
         </li>
         <li><a href="contact.html">Contact</a></li>
@@ -74,13 +80,11 @@
     <ul>
       <li class="mnav__group">
         <button class="mnav__toggle" type="button" aria-expanded="false"
-                aria-controls="msub-about" data-mtoggle>About</button>
-        <ul class="mnav__sub" id="msub-about" hidden>
-          <li><a href="index.html#about">About Ace</a></li>
+                aria-controls="msub-advisory" data-mtoggle>Advisory</button>
+        <ul class="mnav__sub" id="msub-advisory" hidden>
+          <li><a href="advisory.html">Private Advisory</a></li>
           <li><a href="meetings.html">Meetings</a></li>
-          <li><a href="commitments.html">Commitments</a></li>
-          <li><a href="public-speaking.html">Public Speaking</a></li>
-          <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+          <li><a href="scout.html">On-Site Assignments</a></li>
         </ul>
       </li>
       <li class="mnav__group">
@@ -99,6 +103,15 @@
           <li><a href="aces-poker-night.html">Aces Poker Night</a></li>
           <li><a href="aces-running-group.html">Aces Running Group</a></li>
           <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
+        </ul>
+      </li>
+      <li class="mnav__group">
+        <button class="mnav__toggle" type="button" aria-expanded="false"
+                aria-controls="msub-about" data-mtoggle>About</button>
+        <ul class="mnav__sub" id="msub-about" hidden>
+          <li><a href="index.html#about">About Ace</a></li>
+          <li><a href="public-speaking.html">Public Speaking</a></li>
+          <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
         </ul>
       </li>
       <li><a href="contact.html">Contact</a></li>
@@ -120,12 +133,59 @@
         <span class="hero__line">Meetings</span>
       </h1>
 
-      <p class="hero__sub">To book a 60-Minute Meeting with Ace, you must pay the $200 fee. Meetings may continue longer than 60 minutes, subject to Ace’s discretion.</p>
+      <p class="hero__sub">Two ways to sit down with Ace. Which one you book depends on how clearly you can already name the problem.</p>
 
-      <p class="hero__sub">Once we receive your payment, you will receive an email from Ace’s Assistant with questions to answer before you meet with Ace. Once you have answered the questions, Ace’s Assistant will request your availability and schedule your Meeting with Ace.</p>
+      <!-- Two cards rather than three; see .tiers--2 in styles.css. The
+           $500 card leads because it is the more defined engagement — the
+           issue is already established before the session begins. -->
+      <div class="tiers tiers--2">
+        <article class="tier tier--lead">
+          <header class="tier__top">
+            <h3 class="tier__name">$500 / 90 minutes</h3>
+            <p class="tier__pitch">Bring one decision. Leave with next steps.</p>
+          </header>
+          <dl class="spec">
+            <div><dt>Best for</dt><dd>You have already established your one problem with Ace’s Assistant and want to work through it.</dd></div>
+            <div><dt>What happens</dt><dd>
+              <ul class="tier__benefits">
+                <li>Before: send a short overview of the issue, your role, and the decision ahead</li>
+                <li>Together: examine the situation, challenge assumptions, and compare possible next steps</li>
+                <li>After: receive a concise reviewed recap of options, open questions, and agreed actions</li>
+              </ul>
+            </dd></div>
+          </dl>
+          <!-- STRIPE PLACEHOLDER — the 90-minute working session button is
+               not configured yet. Swap this link for a <stripe-buy-button>
+               (the buy-button.js script is already in <head>) once it is. -->
+          <a class="btn btn--gold tier__cta" href="contact.html">Request a Session</a>
+        </article>
 
-      <p class="hero__sub">If your Meeting leads to a <a href="commitments.html">Commitment</a> or an <a href="mastermind-membership.html">Invested Aces Mastermind</a> Membership within the following month, this fee will be credited.</p>
+        <article class="tier">
+          <header class="tier__top">
+            <h3 class="tier__name">$200 / 60 minutes</h3>
+            <p class="tier__pitch">Start the conversation.</p>
+          </header>
+          <dl class="spec">
+            <div><dt>Best for</dt><dd>You know something needs to change but not yet what the problem is — or you are interested in the Mastermind and want to learn more.</dd></div>
+            <div><dt>What happens</dt><dd>
+              <ul class="tier__benefits">
+                <li>Once payment is received, Ace’s Assistant emails you questions to answer before you meet</li>
+                <li>Once answered, the Assistant requests your availability and schedules your Meeting</li>
+                <li>Meetings may continue longer than 60 minutes, subject to Ace’s discretion</li>
+              </ul>
+            </dd></div>
+          </dl>
+          <a class="btn btn--outline tier__cta" href="#book-200">Book This Meeting</a>
+        </article>
+      </div>
 
+      <div class="tiernotes">
+        <p>Both meetings are held by phone, video, or in person by arrangement. Fees are in Canadian dollars.</p>
+        <p>The 90-minute session stands on its own. If further involvement would help, you can discuss <a href="advisory.html">Private Advisory</a> or a separate <a href="scout.html">on-site assignment</a>. There is no requirement to continue.</p>
+        <p>If your 60-minute Meeting leads to <a href="advisory.html">Private Advisory</a> or an <a href="mastermind-membership.html">Invested Aces Mastermind</a> Membership within the following month, the $200 fee will be credited.</p>
+      </div>
+
+      <h2 class="hero__h3" id="book-200">Book the 60-Minute Meeting</h2>
       <div class="hero__cta">
         <stripe-buy-button
           buy-button-id="buy_btn_1U7n6FIy2nfF4ECQnzLBkZxU"
@@ -157,6 +217,8 @@
         <nav class="foot__nav" aria-label="The work">
           <p class="foot__h">The work</p>
           <ul>
+            <li><a href="advisory.html">Private Advisory</a></li>
+            <li><a href="meetings.html">Meetings</a></li>
             <li><a href="mastermind-membership.html">The Invested Aces Mastermind</a></li>
             <li><a href="group-activities.html">Ace’s Group Activities</a></li>
           </ul>
@@ -174,6 +236,7 @@
         <nav class="foot__nav" aria-label="Also available">
           <p class="foot__h">Also available</p>
           <ul>
+            <li><a href="scout.html">On-Site Assignments</a></li>
             <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
             <li><a href="public-speaking.html">Public Speaking</a></li>
           </ul>
@@ -222,6 +285,12 @@
 </footer>
 
 <script src="main.js" defer></script>
+<!-- Little Ace. knowledge and physics have to be parsed before
+     companion.js runs, and all three are deferred so none of them
+     block the page. -->
+<script src="knowledge.js" defer></script>
+<script src="physics.js" defer></script>
+<script src="companion.js" defer></script>
 </body>
 </html>
 

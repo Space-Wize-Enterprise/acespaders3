@@ -1,0 +1,153 @@
+/* ═══════════════════════════════════════════════════════════════
+   LITTLE ACE — companion sprite, launcher and chat panel.
+   Kept out of styles.css: this is one self-contained feature with its
+   own markup built entirely in companion.js, and nothing else on the
+   site styles any of it.
+
+   Colours come from the same tokens as the rest of the site, so the
+   panel stays in step if the palette moves. z-index: the sprite sits
+   under the fixed header (100) and the panel above it, because the
+   panel is a dialog and the header is not.
+   ═══════════════════════════════════════════════════════════════ */
+
+.ace-companion{
+  position:fixed;left:0;top:0;width:112px;height:132px;
+  padding:0;border:0;background:none;z-index:80;cursor:pointer;
+  transform-origin:50% 100%;
+  filter:drop-shadow(0 5px 3px rgba(0,0,0,.6)) drop-shadow(0 0 9px rgba(217,164,65,.14));
+  touch-action:manipulation;will-change:transform;transition:opacity .2s;outline-offset:-8px;
+}
+.ace-companion canvas{display:block;width:112px;height:132px;pointer-events:none}
+.ace-companion:focus-visible{outline:2px solid var(--gold-hi);border-radius:12px}
+/* The prompt above his head. Shown on hover and focus, plus once on load
+   (.intro) so a visitor who never points at him still learns he talks. */
+.ace-companion::after{
+  content:'Ask Little Ace';position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+  font-family:var(--f-util);font-variation-settings:"wdth" 112;
+  font-size:.6875rem;font-weight:500;line-height:1.4;
+  color:var(--on-dark);background:var(--ink-800);
+  border:1px solid rgba(217,164,65,.55);border-radius:20px;padding:7px 10px;
+  white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;
+}
+.ace-companion:hover::after,
+.ace-companion:focus-visible::after,
+.ace-companion.intro::after{opacity:1}
+/* He steps aside while the panel is open rather than standing over it. */
+.ace-companion.is-chatting{opacity:0;pointer-events:none}
+.ace-loading{opacity:0}
+
+.ace-shadow{
+  position:fixed;left:0;top:0;width:52px;height:8px;border-radius:50%;
+  background:rgba(0,0,0,.45);box-shadow:0 0 10px rgba(217,164,65,.2);
+  z-index:79;pointer-events:none;will-change:transform;
+}
+
+.ace-launcher{
+  position:fixed;right:22px;bottom:20px;z-index:85;
+  border:1px solid rgba(217,164,65,.55);
+  background:var(--ink-800);color:var(--gold-hi);
+  padding:11px 16px;display:flex;gap:10px;align-items:center;cursor:pointer;
+  box-shadow:0 5px 28px rgba(0,0,0,.6),0 0 18px rgba(217,164,65,.15);
+  font-family:var(--f-util);font-variation-settings:"wdth" 112;
+  font-size:.8125rem;font-weight:600;line-height:1.4;
+}
+.ace-launcher>span:first-child{font:24px/1 Georgia,serif}
+.ace-launcher:hover{border-color:var(--gold);box-shadow:0 6px 30px rgba(0,0,0,.7),0 0 22px rgba(217,164,65,.27)}
+
+.ace-chat{
+  position:fixed;right:22px;bottom:20px;
+  width:390px;max-width:calc(100vw - 30px);
+  height:570px;max-height:calc(100dvh - 110px);
+  z-index:110;
+  background:var(--ink-900);border:1px solid rgba(217,164,65,.6);
+  box-shadow:0 24px 80px rgba(0,0,0,.8),0 0 45px rgba(217,164,65,.09);
+  display:flex;flex-direction:column;overflow:hidden;
+  font:400 .9375rem/1.55 var(--f-body);color:var(--on-dark);
+}
+.ace-chat[hidden]{display:none}
+
+.ace-chat-head{
+  padding:17px 18px;display:flex;align-items:center;gap:11px;
+  border-bottom:1px solid var(--line-dark);background:var(--ink-700);flex-shrink:0;
+}
+.ace-chat-head h2{font:400 1.125rem/1.1 var(--f-display);letter-spacing:-.02em;margin:0;color:var(--gold-hi)}
+.ace-chat-head p{font-size:.75rem;margin:4px 0 0;color:var(--on-dark-mute)}
+.ace-chat-symbol{font:34px/1 Georgia,serif;color:var(--gold)}
+.ace-chat-close{
+  margin-left:auto;background:none;border:1px solid var(--line-dark);
+  color:var(--on-dark);width:32px;height:32px;cursor:pointer;font-size:22px;line-height:1;
+}
+.ace-chat-close:hover{border-color:var(--gold)}
+
+.ace-chat-messages{
+  padding:18px 16px;overflow-y:auto;overscroll-behavior:contain;flex:1;
+  scrollbar-color:rgba(217,164,65,.5) var(--ink-800);min-height:0;
+}
+.ace-message{max-width:94%;margin:0 0 16px}
+.ace-message .speaker{
+  display:block;font-family:var(--f-util);font-variation-settings:"wdth" 112;
+  font-size:.625rem;font-weight:600;line-height:1.5;letter-spacing:.14em;
+  color:var(--gold);margin-bottom:5px;
+}
+.ace-message.user{margin-left:auto}
+.ace-message.user .speaker{text-align:right}
+.ace-message p{
+  margin:0;padding:12px 14px;border:1px solid var(--line-dark);
+  background:var(--ink-700);color:var(--on-dark);
+  font-size:.9375rem;line-height:1.55;overflow-wrap:anywhere;
+}
+/* The visitor's own words come back in gold — the one place on the site
+   where the reader, not Ace, is the thing being highlighted. */
+.ace-message.user p{background:var(--gold);color:#1A1105;border-color:var(--gold-hi)}
+.ace-message-links{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:10px 0 0}
+.ace-message-links a{
+  font-size:.8125rem;line-height:1.45;color:var(--gold-hi);
+  border-bottom:1px solid rgba(217,164,65,.45);padding-bottom:2px;
+}
+.ace-message-links a:hover{border-bottom-color:var(--gold-hi)}
+
+.ace-chat-suggestions{display:flex;gap:6px;padding:0 16px 12px;flex-wrap:wrap;flex-shrink:0}
+.ace-chat-suggestions button{
+  border:1px solid var(--line-dark);background:var(--ink-700);color:var(--gold-hi);
+  padding:6px 10px;font:400 .75rem/1.4 var(--f-body);cursor:pointer;
+}
+.ace-chat-suggestions button:hover{border-color:var(--gold)}
+
+.ace-chat-form{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line-dark);flex-shrink:0}
+/* 16px on the input specifically: anything smaller and iOS Safari zooms
+   the whole page when it takes focus. */
+.ace-chat-form input{
+  font:400 16px/1.4 var(--f-body);min-width:0;flex:1;padding:11px;
+  background:var(--ink-900);border:1px solid var(--line-dark);color:var(--on-dark);
+}
+.ace-chat-form input:focus{outline:none;border-color:var(--gold)}
+.ace-chat-form button{
+  background:var(--gold);border:1px solid var(--gold-hi);color:#1A1105;
+  min-width:44px;font-size:22px;cursor:pointer;
+}
+.ace-chat-form button:hover{background:var(--gold-hi)}
+
+.ace-chat-foot{
+  padding:0 14px 12px;display:flex;justify-content:space-between;align-items:center;
+  gap:8px;font-size:.6875rem;color:var(--on-dark-mute);flex-shrink:0;
+}
+.ace-park{
+  border:0;padding:3px 0;background:none;color:var(--gold-hi);
+  font:400 .75rem var(--f-body);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;
+}
+.ace-chat [hidden]{display:none}
+.ace-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media (max-width:600px){
+  .ace-launcher{right:14px;bottom:14px;padding:10px 13px;font-size:.75rem}
+  .ace-chat{right:12px;bottom:12px;width:calc(100vw - 24px);max-width:none;height:min(580px,calc(100dvh - 90px))}
+  .ace-companion{z-index:81}
+  .ace-chat-head{padding:14px 16px}
+  .ace-chat-messages{padding:14px}
+  .ace-chat-foot{font-size:.625rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .ace-companion,.ace-shadow{will-change:auto}
+  .ace-companion::after{transition:none}
+}

@@ -67,7 +67,10 @@
       setBeat(4, seg(p, 0.48, 0.68));   // calls to action
 
       // the block rides low while it is still half-empty, then rises
-      s.setProperty('--cy', ((1 - easeOut(seg(p, 0.05, 0.66))) * 320).toFixed(1) + 'px');
+      // 265, not 320: the eyebrow and lede added to the landing frame pushed
+      // the gold half of the headline past the fold before any scrolling.
+      // Both headline lines have to be readable on arrival.
+      s.setProperty('--cy', ((1 - easeOut(seg(p, 0.05, 0.66))) * 265).toFixed(1) + 'px');
       s.setProperty('--cue', (1 - seg(p, 0, 0.05)).toFixed(3));
 
       // Composed from 0.68 to the release, and it stays that way. There is
@@ -654,6 +657,44 @@
     });
   }
 
+  /* ── PRESELECT A DOOR FROM THE URL ─────────────────────────────
+     Little Ace links to contact.html?interest=Ongoing%20advisory and
+     the like. Without this the parameter is decoration: the visitor
+     arrives having said what they want and is asked again. Matching is
+     loose because his labels are phrases ("On-site assignment") and the
+     checkbox values are the site's own nouns ("On-Site Assignments").  */
+  function preselectDoor() {
+    var wanted = new URLSearchParams(location.search).get('interest');
+    if (!wanted) return;
+    var boxes = [].slice.call(document.querySelectorAll('input[name="door"]'));
+    if (!boxes.length) return;
+
+    /* Significant words only, singular, so casing and plurals stop
+       mattering. "aces" is dropped because it prefixes half the options
+       and would match everything equally. */
+    function words(s) {
+      return s.toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/)
+        .filter(function (w) { return w.length > 3 && w !== 'aces'; })
+        .map(function (w) { return w.replace(/s$/, ''); });
+    }
+    /* Where his vocabulary and the form's share no word at all. A working
+       session is what the form calls a Meeting. */
+    var aliases = { session: 'meeting', working: 'meeting' };
+
+    var want = words(wanted).map(function (w) { return aliases[w] || w; });
+    if (!want.length) return;
+
+    var best = null, bestScore = 0;
+    for (var i = 0; i < boxes.length; i++) {
+      var have = words(boxes[i].value), score = 0;
+      for (var j = 0; j < want.length; j++) {
+        if (have.indexOf(want[j]) > -1) score++;
+      }
+      if (score > bestScore) { bestScore = score; best = boxes[i]; }
+    }
+    if (best) best.checked = true;
+  }
+
   /* ── COPY TO CLIPBOARD ─────────────────────────────────────────
      The direct address in the appointment tray. A button rather than
      a mailto: the point is to put the address on the clipboard, which
@@ -738,6 +779,7 @@
     navState();
     mobileMenu();
     applicationForm();
+    preselectDoor();
     copyEmail();
   }
 

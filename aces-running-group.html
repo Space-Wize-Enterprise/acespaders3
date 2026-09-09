@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="companion.css">
 <script>document.documentElement.classList.replace('no-js','js');</script>
 </head>
 <body>
@@ -40,12 +41,10 @@
     <nav class="nav" aria-label="Primary">
       <ul class="nav__list" data-nav>
         <li class="nav__item nav__item--sub">
-          <a href="index.html#about">About</a>
+          <a href="advisory.html">Advisory</a>
           <ul class="nav__sub">
             <li><a href="meetings.html">Meetings</a></li>
-            <li><a href="commitments.html">Commitments</a></li>
-            <li><a href="public-speaking.html">Public Speaking</a></li>
-            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+            <li><a href="scout.html">On-Site Assignments</a></li>
           </ul>
         </li>
         <li class="nav__item nav__item--sub">
@@ -60,6 +59,13 @@
             <li><a href="aces-poker-night.html">Aces Poker Night</a></li>
             <li><a href="aces-running-group.html">Aces Running Group</a></li>
             <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
+          </ul>
+        </li>
+        <li class="nav__item nav__item--sub">
+          <a href="index.html#about">About</a>
+          <ul class="nav__sub">
+            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
           </ul>
         </li>
         <li><a href="contact.html">Contact</a></li>
@@ -80,13 +86,11 @@
     <ul>
       <li class="mnav__group">
         <button class="mnav__toggle" type="button" aria-expanded="false"
-                aria-controls="msub-about" data-mtoggle>About</button>
-        <ul class="mnav__sub" id="msub-about" hidden>
-          <li><a href="index.html#about">About Ace</a></li>
+                aria-controls="msub-advisory" data-mtoggle>Advisory</button>
+        <ul class="mnav__sub" id="msub-advisory" hidden>
+          <li><a href="advisory.html">Private Advisory</a></li>
           <li><a href="meetings.html">Meetings</a></li>
-          <li><a href="commitments.html">Commitments</a></li>
-          <li><a href="public-speaking.html">Public Speaking</a></li>
-          <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+          <li><a href="scout.html">On-Site Assignments</a></li>
         </ul>
       </li>
       <li class="mnav__group">
@@ -105,6 +109,15 @@
           <li><a href="aces-poker-night.html">Aces Poker Night</a></li>
           <li><a href="aces-running-group.html">Aces Running Group</a></li>
           <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
+        </ul>
+      </li>
+      <li class="mnav__group">
+        <button class="mnav__toggle" type="button" aria-expanded="false"
+                aria-controls="msub-about" data-mtoggle>About</button>
+        <ul class="mnav__sub" id="msub-about" hidden>
+          <li><a href="index.html#about">About Ace</a></li>
+          <li><a href="public-speaking.html">Public Speaking</a></li>
+          <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
         </ul>
       </li>
       <li><a href="contact.html">Contact</a></li>
@@ -161,6 +174,8 @@
         <nav class="foot__nav" aria-label="The work">
           <p class="foot__h">The work</p>
           <ul>
+            <li><a href="advisory.html">Private Advisory</a></li>
+            <li><a href="meetings.html">Meetings</a></li>
             <li><a href="mastermind-membership.html">The Invested Aces Mastermind</a></li>
             <li><a href="group-activities.html">Ace’s Group Activities</a></li>
           </ul>
@@ -178,6 +193,7 @@
         <nav class="foot__nav" aria-label="Also available">
           <p class="foot__h">Also available</p>
           <ul>
+            <li><a href="scout.html">On-Site Assignments</a></li>
             <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
             <li><a href="public-speaking.html">Public Speaking</a></li>
           </ul>
@@ -226,5 +242,11 @@
 </footer>
 
 <script src="main.js" defer></script>
+<!-- Little Ace. knowledge and physics have to be parsed before
+     companion.js runs, and all three are deferred so none of them
+     block the page. -->
+<script src="knowledge.js" defer></script>
+<script src="physics.js" defer></script>
+<script src="companion.js" defer></script>
 </body>
 </html>
