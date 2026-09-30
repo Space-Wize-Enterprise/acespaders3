@@ -140,8 +140,30 @@
      is no reason to decode a frame before then. */
   var VIDEO_SPEED = 1;      // real time; the clip is a ~12s there-and-back
 
+  /* Small screens: no cursor, so the hero clip simply plays (muted, inline),
+     looping, and only while it is on screen and the tab is visible. The
+     matching CSS lives under (max-width:900px) next to .hero__plate. */
+  function heroVideoSmall() {
+    if (reduce.matches || !window.matchMedia('(max-width: 900px)').matches) return;
+    var video = document.querySelector('[data-hero-video]');
+    if (!video) return;
+    video.muted = true; video.loop = true; video.setAttribute('playsinline', '');
+    video.preload = 'auto';
+    var inView = true;
+    function sync() {
+      if (inView && !document.hidden) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+      else video.pause();
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { inView = es[0].isIntersecting; sync(); }, { threshold: 0.1 }).observe(video);
+    }
+    document.addEventListener('visibilitychange', sync);
+    sync();
+  }
+
   function heroSpotlight() {
     if (reduce.matches || !window.matchMedia('(hover: hover)').matches) return;
+    if (window.matchMedia('(max-width: 900px)').matches) return;   // phones: heroVideoSmall() instead
     var stages = [].slice.call(document.querySelectorAll('.hero__stage'));
     if (!stages.length) return;
 
@@ -1131,6 +1153,7 @@
     if (y) y.textContent = new Date().getFullYear();
     heroChoreography();
     heroSpotlight();
+    heroVideoSmall();
     pageSpade();
     flagshipReveal();
     proofCounters();
@@ -1449,6 +1472,8 @@
   var LIGHT_REACH = 700;     // px from a box at which its edge is dimmest
 
   function edgeLight() {
+    // small screens: the rings race around on a CSS timer instead (see styles.css)
+    if (!reduce.matches && window.matchMedia('(max-width: 900px)').matches) return;
     var boxes = [].slice.call(document.querySelectorAll(LIT));
     if (!boxes.length) return;
 
