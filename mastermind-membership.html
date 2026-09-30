@@ -3,18 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/png" href="assets/icons/favicon-192.png">
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Invested Aces Mastermind — Ace Spaders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="companion.css">
 <script>document.documentElement.classList.replace('no-js','js');</script>
 </head>
 <body>
 
 <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0"><defs>
-  <symbol id="i-spade" viewBox="0 0 24 24"><path d="M12 2.2c-.45 1.7-3.05 4.1-5.25 6C4.85 9.85 3.55 11.5 3.55 13.5c0 2.6 1.9 4.35 4.3 4.35 1.3 0 2.4-.5 3.1-1.5-.12 2.35-.9 4.05-2 5.05h6.1c-1.1-1-1.88-2.7-2-5.05.7 1 1.8 1.5 3.1 1.5 2.4 0 4.3-1.75 4.3-4.35 0-2-1.3-3.65-3.2-5.3-2.2-1.9-4.8-4.3-5.25-6Z"/></symbol>
+  <symbol id="i-spade" viewBox="0 0 24 24"><image href="assets/icons/favicon-192.png" x="0" y="0" width="24" height="24"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M12.5 6l6 6-6 6"/></symbol>
 </defs></svg>
 
@@ -35,10 +39,12 @@
         <li class="nav__item nav__item--sub">
           <a href="index.html#about">About</a>
           <ul class="nav__sub">
-            <li><a href="meetings.html">Meetings</a></li>
-            <li><a href="commitments.html">Commitments</a></li>
-            <li><a href="public-speaking.html">Public Speaking</a></li>
             <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+            <li><a href="advisory.html">Ongoing Private Advisory</a></li>
+            <li><a href="private-working-session.html">Private Working Session</a></li>
+            <li><a href="#" class="js-ace-ask" data-ace-topic="onsite">On-Site Assignments</a></li>
+            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="index.html#about">Ace Spaders</a></li>
           </ul>
         </li>
         <li class="nav__item nav__item--sub">
@@ -55,7 +61,6 @@
             <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
           </ul>
         </li>
-        <li><a href="contact.html">Contact</a></li>
       </ul>
     </nav>
 
@@ -75,11 +80,12 @@
         <button class="mnav__toggle" type="button" aria-expanded="false"
                 aria-controls="msub-about" data-mtoggle>About</button>
         <ul class="mnav__sub" id="msub-about" hidden>
-          <li><a href="index.html#about">About Ace</a></li>
-          <li><a href="meetings.html">Meetings</a></li>
-          <li><a href="commitments.html">Commitments</a></li>
-          <li><a href="public-speaking.html">Public Speaking</a></li>
           <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+          <li><a href="advisory.html">Ongoing Private Advisory</a></li>
+          <li><a href="private-working-session.html">Private Working Session</a></li>
+          <li><a href="#" class="js-ace-ask" data-ace-topic="onsite">On-Site Assignments</a></li>
+          <li><a href="public-speaking.html">Public Speaking</a></li>
+          <li><a href="index.html#about">Ace Spaders</a></li>
         </ul>
       </li>
       <li class="mnav__group">
@@ -100,7 +106,6 @@
           <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
         </ul>
       </li>
-      <li><a href="contact.html">Contact</a></li>
     </ul>
   </nav>
   <a class="btn btn--gold mnav__cta" href="contact.html">Start the Conversation</a>
@@ -118,9 +123,10 @@
       <h1 class="hero__h1">
         <span class="hero__line">Invested Aces Mastermind</span>
       </h1>
-
+      <p class="hero__tagline">If you know the 1% rule, that two heads are better than one, and value the golden rules, then this is 100% for you.</p>
+      
       <p class="hero__sub">The Invested Aces Mastermind is a private, application-only group for people who want consistent proximity to Ace and a vetted circle of others who take their own progress seriously. Members receive access to monthly Mastermind Meetings, <a href="group-activities.html">Ace's Group Activities</a>, and increasing levels of direct engagement with Ace depending on the tier they choose.</p>
-      <p class="hero__sub">Membership runs for 12 months and is renewable. Membership fees can be paid monthly or annually. All tiers require an application and approval.</p>
+      <p class="hero__sub">Membership runs for 10 months annually and is renewable. Membership fees can be paid monthly or annually. All tiers require an application and approval.*</p>
 
       <!-- Same tray-and-cards pattern as "Three Ways Forward" on the
            homepage: a .tiers tray holding three .tier articles. All three
@@ -132,12 +138,12 @@
       <div class="tiers">
         <article class="tier">
           <header class="tier__top">
-            <h3 class="tier__name">$1,000 / month</h3>
+            <h3 class="tier__name">$1,000</h3>
           </header>
           <dl class="spec">
             <div><dt>Member benefits</dt><dd>
               <ul class="tier__benefits">
-                <li>Access to one of the two monthly Mastermind Meetings</li>
+                <li>Access to one of the two monthly Mastermind Meetings *</li>
                 <li>Complimentary access to Ace’s Group Activities (first-priority RSVP for Poker Night)</li>
               </ul>
             </dd></div>
@@ -148,15 +154,14 @@
 
         <article class="tier">
           <header class="tier__top">
-            <h3 class="tier__name">$2,000 / month</h3>
+            <h3 class="tier__name">$2,000</h3>
           </header>
           <dl class="spec">
             <div><dt>Member benefits</dt><dd>
               <ul class="tier__benefits">
                 <li>All $1000 benefits, plus</li>
-                <li>Access to both monthly Mastermind Meetings</li>
-                <li>Up to two one-on-one Meetings with Ace per month *</li>
-                <li>Complimentary Premium Pickup &amp; Transport once per month **</li>
+                <li>Access to both monthly Mastermind Meetings*</li>
+                <li>Up to two one-on-one Meetings with Ace per month**</li>
               </ul>
             </dd></div>
             <div><dt>Best for</dt><dd>People who want regular group access plus consistent direct time with Ace.</dd></div>
@@ -166,14 +171,15 @@
 
         <article class="tier">
           <header class="tier__top">
-            <h3 class="tier__name">$4,000 / month</h3>
+            <h3 class="tier__name">$4,000</h3>
           </header>
           <dl class="spec">
             <div><dt>Member benefits</dt><dd>
               <ul class="tier__benefits">
                 <li>All $2000 benefits, plus</li>
-                <li>Up to two on-site visits per month to the member’s place of business for assessments or requested support (does carry over if availability fills up)</li>
-                <li>First priority when scheduling one-on-ones and on-site visits</li>
+                <li>Complimentary Premium Pickup &amp; Transport once per month***</li>
+                <li>Up to two on-site visits per month </li>
+                <li>First priority scheduling</li>
               </ul>
             </dd></div>
             <div><dt>Best for</dt><dd>People who want the highest level of direct access and practical, on-the-ground support from Ace.</dd></div>
@@ -182,27 +188,36 @@
         </article>
       </div>
 
-      <!-- Sits under the tray, carrying the scheduling note and the two
-           footnotes the tier bullets mark with * and **. Plain paragraphs
-           on purpose — these are terms that bind, so they are set at the
-           same weight as the rest of the copy rather than shrunk into
-           fine print. -->
+      <!-- Under the tray: the fee basis, the scheduling note, then the
+           footnotes the tier bullets mark with *, ** and ***. The footnotes
+           are set small and italic. -->
       <div class="tiernotes">
+        <p>Prices listed are the monthly fees. Annual billing receives a 20% discount.</p>
         <p>One-on-one Meetings and transport requests are scheduled through Ace’s Assistant.</p>
-        <p>* Meetings are typically 1 hour each, but can be longer at Ace’s discretion. Meetings for $2000 Members do not carry over if availability fills up.</p>
-        <p><a href="premium-pickup-transport.html">**Premium Pickup &amp; Transport</a> requests must be for the Lower Mainland only, for a maximum of 3 hours, and single-day use. Additional time is billed at the $175/hour Member rate. Terms and conditions apply for additional distance, days or frequency.</p>
+        <p class="tiernotes__fn">*Mastermind meetings are suspended during the months of August and December.</p>
+        <p class="tiernotes__fn">**Meetings are typically 1 hour each, but can be longer at Ace’s discretion. Meetings are subject availability.</p>
+        <p class="tiernotes__fn">***Membership perks regarding Premium Pickup &amp; Transport requests must be for the Lower Mainland only, for a maximum of 3 hours, and single-day use. Additional time is billed at the $150/hour Member rate. Terms and conditions apply for additional distance across Canada and the US, days or frequency. See <a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a> for more information.</p>
       </div>
 
       <h2 class="hero__h3">Mastermind Meeting Details</h2>
       <ul class="hero__list">
         <li>Meetings are held on the 2nd Tuesday and 3rd Saturday of each month</li>
+        <li>Expect to bring the story of what you’re doing and where you want to go</li>
         <li>Locations vary and are kept private. Exact details are shared by email two weeks in advance</li>
       </ul>
 
-      <h2 class="hero__h3">Group Activities & RSVP</h2>
-      <p class="hero__sub">Members receive invites to all of <a href="group-activities.html">Ace's Group Activities</a> and must RSVP directly to Ace or his Assistant. Free Member tickets are issued only after an RSVP and are not visible to the public. Attendance without a confirmed RSVP is not permitted.</p>
-      <p class="hero__sub">RSVP for Aces Poker Night is free for Members and non-members, with the understanding that an RSVP means an agreement to a minimum $100 buy-in. Members get first priority for RSVPs.</p>
-      <p class="hero__sub">Full attendance and RSVP expectations are outlined in the Ace Community Code of Conduct.</p>
+      <h2 class="hero__h3">Included Group Activity Benefits</h2>
+      <ul class="hero__list">
+        <li>Complimentary access to all of Ace's Group Activities</li>
+        <li>Tickets, and vouchers for snacks and beverages when provided</li>
+      </ul>
+      <p class="hero__sub" style="margin-top:var(--sp-3)">You must RSVP directly to Ace or his Assistant to receive complimentary tickets and vouchers. In order to maintain community culture, attendance without a confirmed RSVP is not permitted.</p>
+<!--please format this accordingly. i think this is supposed to be hero sub but im not sure..-->
+    <p>  Full attendance and RSVP expectations are outlined in your membership agreement and the Ace Community Code of Conduct.</p>
+
+
+      <h2 class="hero__h3">Aces Poker Night Notice</h2>
+      <p class="hero__sub">Access to Aces Poker Night is not included in any membership fees. Ace receives no money for hosting poker night and is an equal participant in the game. The only consideration for IAM Members is first priority RSVP status, as seats are limited.</p>
 
       <h2 class="hero__h3">Application Process</h2>
       <!-- Same numbered-column pattern as "Four steps / No Surprises" on
@@ -212,22 +227,17 @@
       
       <ol class="steps">
         <li class="step"><p class="step__n">01</p><h3 class="step__t">Routine</h3>
-          <p>Fill out and submit a Membership application.</p></li>
-        <li class="step"><p class="step__n">02</p><h3 class="step__t">Application Fee</h3>
-          <p>Pay the $200 application fee (this covers a 1-hour Meeting with Ace).</p></li>
-        <li class="step"><p class="step__n">03</p><h3 class="step__t">60 Min Meeting</h3>
-          <p>Attend the Meeting so Ace can determine fit.</p></li>
-        <li class="step"><p class="step__n">04</p><h3 class="step__t">Approval</h3>
-          <p>If approved, the $200 is credited toward your first month’s Membership. If not approved, the fee is non-refundable.</p></li>
+          <p>Fill out and submit a Membership Application to receive an email from Ace’s Assistant.</p></li>
+        <li class="step"><p class="step__n">02</p><h3 class="step__t">30 Min Meeting</h3>
+          <p>Ace’s Assistant will schedule a meeting between you and Ace, to determine fit.</p></li>
+        <li class="step"><p class="step__n">03</p><h3 class="step__t">Approval</h3>
+          <p>If approved, Ace’s Assistant  will send your Membership Agreement for review.</p></li>
+        <li class="step"><p class="step__n">04</p><h3 class="step__t">Payment</h3>
+          <p>Once your agreement is signed, you must pay your Membership fee to enjoy your Member Benefits.
+</p></li>
       </ol>
-      <p class="hero__sub">Approval typically takes 2-5 days, depending on Meeting scheduling.</p>
-      <p class="hero__sub">All approved Members will sign a Membership agreement and be sent the Ace Community Code of Conduct to acknowledge before starting.</p>
-
       <h2 class="hero__h3">Who This Is For</h2>
       <p class="hero__sub">People who value direct conversation, personal responsibility, and being around others who are actively investing in themselves. Location in or near the Lower Mainland of BC is strongly preferred due to the in-person nature of the Meetings and Group Activities.</p>
-
-      <h2 class="hero__h3">Who This Is Not For</h2>
-      <p class="hero__sub">This is not for people looking for passive content, large unstructured networking events, or a place to promote their products and services. It is also not for those who are not prepared to show up consistently and contribute to the quality of the room.</p>
 
       <div class="hero__cta">
         <a class="btn btn--gold" href="mastermind-application.html">Apply Now</a>
@@ -248,18 +258,25 @@
   <div class="wrap">
     <div class="foot__grid">
       <div class="foot__brand">
-        <span class="brand__mark brand__mark--lg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spade"></use></svg></span>
-        <p class="foot__word">ACE SPADERS</p>
-        <blockquote class="foot__quote">"If you're going to suffer, suffer success. I Love Gold and Gold People."</blockquote>
+        <div class="foot__lockup">
+          <span class="brand__mark brand__mark--lg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spade"></use></svg></span>
+          <p class="foot__word">ACE SPADERS</p>
+        </div>
+        <blockquote class="foot__quote">"If you're gonna suffer, suffer success. I Love Gold &amp; Gold People."</blockquote>
         <p class="foot__quote-by">- Matthew Ferguson</p>
 
+        <p class="foot__addr">1281 Hornby St, Vancouver, BC V6Z 0G8<br><span class="foot__addr-note">By appointment only</span></p>
+
         <blockquote class="foot__quote">"Understanding people just takes a willingness to Listen."</blockquote>
-        <p class="foot__quote-by">- T. Queen of Hearts</p>
+        <p class="foot__quote-by">- T, Queen Of Hearts</p>
       </div>
       <div class="foot__col">
         <nav class="foot__nav" aria-label="The work">
           <p class="foot__h">The work</p>
           <ul>
+            <li><a href="advisory.html">Ongoing Private Advisory</a></li>
+            <li><a href="private-working-session.html">Private Working Session</a></li>
+            <li><a href="#" class="js-ace-ask" data-ace-topic="onsite">Onsite Assignments</a></li>
             <li><a href="mastermind-membership.html">The Invested Aces Mastermind</a></li>
             <li><a href="group-activities.html">Ace’s Group Activities</a></li>
           </ul>
@@ -277,8 +294,8 @@
         <nav class="foot__nav" aria-label="Also available">
           <p class="foot__h">Also available</p>
           <ul>
-            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
-            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="premium-pickup-transport.html">Premium pickup &amp; transport</a></li>
+            <li><a href="public-speaking.html">Public speaking</a></li>
           </ul>
         </nav>
 
@@ -305,16 +322,10 @@
         <nav class="foot__nav foot__nav--stacked" aria-label="Hire Ace's Webmaster">
           <p class="foot__h">Hire Ace's Webmaster</p>
           <ul>
-            <li><a href="https://spacewize.dev/webdev/" target="_blank" rel="noopener noreferrer">spacewize.dev<wbr>/webdev</a></li>
+            <li><a href="https://spacewize.dev/webdev" target="_blank" rel="noopener noreferrer">spacewize.dev/webdev</a></li>
           </ul>
         </nav>
 
-        <nav class="foot__nav foot__nav--stacked" aria-label="Location">
-          <p class="foot__h">Location</p>
-          <ul>
-            <li><a href="contact.html">1281 Hornby St, Vancouver, BC</a><span class="foot__addr-note">By appointment only</span></li>
-          </ul>
-        </nav>
       </div>
     </div>
 
@@ -325,6 +336,12 @@
 </footer>
 
 <script src="main.js" defer></script>
+<!-- Little Ace. knowledge and physics have to be parsed before
+     companion.js runs, and all three are deferred so none of them
+     block the page. -->
+<script src="knowledge.js" defer></script>
+<script src="physics.js" defer></script>
+<script src="companion.js" defer></script>
 </body>
 </html>
 

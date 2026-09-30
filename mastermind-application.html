@@ -3,19 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/png" href="assets/icons/favicon-192.png">
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Mastermind Application — Ace Spaders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<script async src="https://js.stripe.com/v3/buy-button.js"></script>
+<link rel="stylesheet" href="companion.css">
 <script>document.documentElement.classList.replace('no-js','js');</script>
 </head>
 <body>
 
 <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0"><defs>
-  <symbol id="i-spade" viewBox="0 0 24 24"><path d="M12 2.2c-.45 1.7-3.05 4.1-5.25 6C4.85 9.85 3.55 11.5 3.55 13.5c0 2.6 1.9 4.35 4.3 4.35 1.3 0 2.4-.5 3.1-1.5-.12 2.35-.9 4.05-2 5.05h6.1c-1.1-1-1.88-2.7-2-5.05.7 1 1.8 1.5 3.1 1.5 2.4 0 4.3-1.75 4.3-4.35 0-2-1.3-3.65-3.2-5.3-2.2-1.9-4.8-4.3-5.25-6Z"/></symbol>
+  <symbol id="i-spade" viewBox="0 0 24 24"><image href="assets/icons/favicon-192.png" x="0" y="0" width="24" height="24"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M12.5 6l6 6-6 6"/></symbol>
 </defs></svg>
 
@@ -36,10 +39,12 @@
         <li class="nav__item nav__item--sub">
           <a href="index.html#about">About</a>
           <ul class="nav__sub">
-            <li><a href="meetings.html">Meetings</a></li>
-            <li><a href="commitments.html">Commitments</a></li>
-            <li><a href="public-speaking.html">Public Speaking</a></li>
             <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+            <li><a href="advisory.html">Ongoing Private Advisory</a></li>
+            <li><a href="private-working-session.html">Private Working Session</a></li>
+            <li><a href="#" class="js-ace-ask" data-ace-topic="onsite">On-Site Assignments</a></li>
+            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="index.html#about">Ace Spaders</a></li>
           </ul>
         </li>
         <li class="nav__item nav__item--sub">
@@ -56,7 +61,6 @@
             <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
           </ul>
         </li>
-        <li><a href="contact.html">Contact</a></li>
       </ul>
     </nav>
 
@@ -76,11 +80,12 @@
         <button class="mnav__toggle" type="button" aria-expanded="false"
                 aria-controls="msub-about" data-mtoggle>About</button>
         <ul class="mnav__sub" id="msub-about" hidden>
-          <li><a href="index.html#about">About Ace</a></li>
-          <li><a href="meetings.html">Meetings</a></li>
-          <li><a href="commitments.html">Commitments</a></li>
-          <li><a href="public-speaking.html">Public Speaking</a></li>
           <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+          <li><a href="advisory.html">Ongoing Private Advisory</a></li>
+          <li><a href="private-working-session.html">Private Working Session</a></li>
+          <li><a href="#" class="js-ace-ask" data-ace-topic="onsite">On-Site Assignments</a></li>
+          <li><a href="public-speaking.html">Public Speaking</a></li>
+          <li><a href="index.html#about">Ace Spaders</a></li>
         </ul>
       </li>
       <li class="mnav__group">
@@ -101,7 +106,6 @@
           <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
         </ul>
       </li>
-      <li><a href="contact.html">Contact</a></li>
     </ul>
   </nav>
   <a class="btn btn--gold mnav__cta" href="contact.html">Start the Conversation</a>
@@ -120,16 +124,88 @@
         <span class="hero__line">Mastermind Application</span>
       </h1>
 
-      <p class="hero__sub">To submit your application, you must pay the $200 application fee, covering your initial 60-Minute Meeting with Ace. This will be credited towards your first month’s Membership dues if you are approved to join.</p>
-      <p class="hero__sub">Once we receive your payment, you will receive an email from Ace’s Assistant with questions to answer before you meet with Ace. Once you have answered the questions, Ace’s Assistant will request your availability and schedule your Meeting with Ace.</p>
+      <p class="hero__sub">Fill out the form below to submit your application to the Invested Aces Mastermind.</p>
+      <p class="hero__sub">Once we receive your application, you will receive an email from Ace’s Assistant to request your availability and schedule your meeting with Ace.</p>
+      <p class="hero__sub">The meeting will be roughly 30 minutes and will involve a brief interview and discussion with Ace about Ace about what it means to join the Invested Aces Mastermind.</p>
 
-      <div class="hero__cta">
-        <stripe-buy-button
-          buy-button-id="buy_btn_1U6gfUIy2nfF4ECQSQcCHmp1"
-          publishable-key="pk_live_51PHBn7Iy2nfF4ECQnWYPr9qgNjIa4gjXzTDU3Dmn8n8ZvRnx1F6yPyizbZ2dYhJ9BvRr2WUvmbkuH5ZYUNT95m0I00RnsDOK14"
-        >
-        </stripe-buy-button>
-      </div>
+      <form class="form form--apply" novalidate data-form data-subject="Mastermind Application" action="#" method="post">
+        <div class="form__head field--full">
+          <h2 class="form__h">Apply to I-AM</h2>
+          <p class="hint">Short answers are fine, but the more honest, the better.</p>
+        </div>
+        <div class="field">
+          <label for="a-name">Full name</label>
+          <input id="a-name" name="Full name" type="text" autocomplete="name" required data-msg="Add your name." aria-describedby="e-name">
+          <p class="err" id="e-name" data-err></p>
+        </div>
+        <div class="field">
+          <label for="a-email">Email</label>
+          <input id="a-email" name="Email" type="email" autocomplete="email" required data-msg="Add an email Ace’s Assistant can reply to." aria-describedby="e-email">
+          <p class="err" id="e-email" data-err></p>
+        </div>
+        <div class="field">
+          <label for="a-phone">Phone</label>
+          <input id="a-phone" name="Phone" type="tel" autocomplete="tel" required data-msg="Add a phone number." aria-describedby="e-phone">
+          <p class="err" id="e-phone" data-err></p>
+        </div>
+        <div class="field">
+          <label for="a-city">City / Area</label>
+          <input id="a-city" name="City / Area" type="text" autocomplete="address-level2" required data-msg="Add your city or area." aria-describedby="e-city h-city">
+          <p class="hint" id="h-city">(Lower Mainland of BC is strongly preferred.)</p>
+          <p class="err" id="e-city" data-err></p>
+        </div>
+        <div class="field field--full">
+          <fieldset class="checks" data-checkgroup data-msg="Pick a tier.">
+            <legend>Which membership tier are you applying for?</legend>
+            <ul class="checks__grid">
+            <li><label class="check"><input type="radio" name="Which membership tier are you applying for?" value="$1,000 / month" aria-describedby="e-tier"><span>$1,000 / month</span></label></li>
+            <li><label class="check"><input type="radio" name="Which membership tier are you applying for?" value="$2,000 / month"><span>$2,000 / month</span></label></li>
+            <li><label class="check"><input type="radio" name="Which membership tier are you applying for?" value="$4,000 / month"><span>$4,000 / month</span></label></li>
+            <li><label class="check"><input type="radio" name="Which membership tier are you applying for?" value="Not sure yet. I want to meet first."><span>Not sure yet. I want to meet first.</span></label></li>
+            </ul>
+            <p class="err" id="e-tier" data-err></p>
+          </fieldset>
+        </div>
+        <div class="field field--full">
+          <label for="a-found">How did you find this?</label>
+          <input id="a-found" name="How did you find this?" type="text" required data-msg="Please answer this one." aria-describedby="e-found">
+          <p class="err" id="e-found" data-err></p>
+        </div>
+        <div class="field field--full">
+          <label for="a-building">What are you currently building, running, or working on?</label>
+          <textarea id="a-building" name="What are you currently building, running, or working on?" rows="3" required data-msg="Please answer this one." aria-describedby="e-building h-building"></textarea>
+          <p class="hint" id="h-building">Business, career, project, personal direction, etc.</p>
+          <p class="err" id="e-building" data-err></p>
+        </div>
+        <div class="field field--full">
+          <label for="a-barriers">What barriers are you facing, if any?</label>
+          <textarea id="a-barriers" name="What barriers are you facing, if any?" rows="3" required data-msg="Please answer this one." aria-describedby="e-barriers h-barriers"></textarea>
+          <p class="hint" id="h-barriers">Health, financial, relationships, mentorship, etc.</p>
+          <p class="err" id="e-barriers" data-err></p>
+        </div>
+        <div class="field field--full">
+          <label for="a-roots">How strong are your roots?</label>
+          <textarea id="a-roots" name="How strong are your roots?" rows="3" required data-msg="Please answer this one." aria-describedby="e-roots h-roots"></textarea>
+          <p class="hint" id="h-roots">This ambiguous question has no right or wrong answer.</p>
+          <p class="err" id="e-roots" data-err></p>
+        </div>
+        <div class="field field--full">
+          <label for="a-room">(Optional) What kind of person are you in a room of capable people?</label>
+          <textarea id="a-room" name="(Optional) What kind of person are you in a room of capable people?" rows="3" aria-describedby="e-room h-room"></textarea>
+          <p class="hint" id="h-room">Do you listen first, challenge, contribute, stay quiet until you have something useful, etc.</p>
+          <p class="err" id="e-room" data-err></p>
+        </div>
+        <div class="field field--full">
+          <label for="a-know">(Optional) Anything Ace should know before the meeting?</label>
+          <textarea id="a-know" name="(Optional) Anything Ace should know before the meeting?" rows="3" aria-describedby="e-know h-know"></textarea>
+          <p class="hint" id="h-know">(No judgement, but this is your chance to be honest before discovery.)</p>
+          <p class="err" id="e-know" data-err></p>
+        </div>
+        <div class="form__foot">
+          <button class="btn btn--gold" type="submit" style="justify-self:start">Apply</button>
+          <p class="form__status" role="status" data-status></p>
+        </div>
+      </form>
 
       <a class="hero__back hero__back--bottom" href="mastermind-membership.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg> Back</a>
     </div>
@@ -142,18 +218,25 @@
   <div class="wrap">
     <div class="foot__grid">
       <div class="foot__brand">
-        <span class="brand__mark brand__mark--lg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spade"></use></svg></span>
-        <p class="foot__word">ACE SPADERS</p>
-        <blockquote class="foot__quote">"If you're going to suffer, suffer success. I Love Gold and Gold People."</blockquote>
+        <div class="foot__lockup">
+          <span class="brand__mark brand__mark--lg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spade"></use></svg></span>
+          <p class="foot__word">ACE SPADERS</p>
+        </div>
+        <blockquote class="foot__quote">"If you're gonna suffer, suffer success. I Love Gold &amp; Gold People."</blockquote>
         <p class="foot__quote-by">- Matthew Ferguson</p>
 
+        <p class="foot__addr">1281 Hornby St, Vancouver, BC V6Z 0G8<br><span class="foot__addr-note">By appointment only</span></p>
+
         <blockquote class="foot__quote">"Understanding people just takes a willingness to Listen."</blockquote>
-        <p class="foot__quote-by">- T. Queen of Hearts</p>
+        <p class="foot__quote-by">- T, Queen Of Hearts</p>
       </div>
       <div class="foot__col">
         <nav class="foot__nav" aria-label="The work">
           <p class="foot__h">The work</p>
           <ul>
+            <li><a href="advisory.html">Ongoing Private Advisory</a></li>
+            <li><a href="private-working-session.html">Private Working Session</a></li>
+            <li><a href="#" class="js-ace-ask" data-ace-topic="onsite">Onsite Assignments</a></li>
             <li><a href="mastermind-membership.html">The Invested Aces Mastermind</a></li>
             <li><a href="group-activities.html">Ace’s Group Activities</a></li>
           </ul>
@@ -171,8 +254,8 @@
         <nav class="foot__nav" aria-label="Also available">
           <p class="foot__h">Also available</p>
           <ul>
-            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
-            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="premium-pickup-transport.html">Premium pickup &amp; transport</a></li>
+            <li><a href="public-speaking.html">Public speaking</a></li>
           </ul>
         </nav>
 
@@ -199,16 +282,10 @@
         <nav class="foot__nav foot__nav--stacked" aria-label="Hire Ace's Webmaster">
           <p class="foot__h">Hire Ace's Webmaster</p>
           <ul>
-            <li><a href="https://spacewize.dev/webdev/" target="_blank" rel="noopener noreferrer">spacewize.dev<wbr>/webdev</a></li>
+            <li><a href="https://spacewize.dev/webdev" target="_blank" rel="noopener noreferrer">spacewize.dev/webdev</a></li>
           </ul>
         </nav>
 
-        <nav class="foot__nav foot__nav--stacked" aria-label="Location">
-          <p class="foot__h">Location</p>
-          <ul>
-            <li><a href="contact.html">1281 Hornby St, Vancouver, BC</a><span class="foot__addr-note">By appointment only</span></li>
-          </ul>
-        </nav>
       </div>
     </div>
 
@@ -219,6 +296,12 @@
 </footer>
 
 <script src="main.js" defer></script>
+<!-- Little Ace. knowledge and physics have to be parsed before
+     companion.js runs, and all three are deferred so none of them
+     block the page. -->
+<script src="knowledge.js" defer></script>
+<script src="physics.js" defer></script>
+<script src="companion.js" defer></script>
 </body>
 </html>
 

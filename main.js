@@ -5,7 +5,7 @@
         heroSpotlight()     the hero's cursor-trailing light, part of the same idea
      2. flagshipReveal()    ordered stagger on the core four
      3. proofCounters()     one count-up, once
-     4. (CSS) + alsoTileBloom()   hover lift, plus a cursor-trailing reveal
+     4. (CSS) hover lift on secondary services
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -18,10 +18,35 @@
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   };
 
+  /* ── FLASHLIGHT SWITCH ─────────────────────────────────────────
+     Turns the page-wide spade light (pageSpade() below) off and on. Only
+     that: the hero's Cybertruck spotlight has its own logic and is not
+     touched. The flashlight buttons live in companion.js (beside the Ask
+     Little Ace button, and in the chat's footer) and drive this. The choice
+     is remembered between visits. Where there is no cursor light to switch
+     (touch, reduced motion) `available` is false and no button is made. */
+  var flash = (function () {
+    var off = false, subs = [];
+    try { off = localStorage.getItem('ace-flashlight') === 'off'; } catch (e) {}
+    var api = {
+      available: !reduce.matches && window.matchMedia('(hover: hover)').matches,
+      isOn: function () { return !off; },
+      toggle: function () {
+        off = !off;
+        try { localStorage.setItem('ace-flashlight', off ? 'off' : 'on'); } catch (e) {}
+        subs.forEach(function (f) { f(!off); });
+      },
+      subscribe: function (f) { subs.push(f); f(!off); }
+    };
+    window.AceFlashlight = api;
+    return api;
+  })();
+
   /* ── 1. HERO CHOREOGRAPHY ──────────────────────────────────────
      Not input hijacking — the page scrolls normally. The stage pins
      and the panels are driven off scroll position, so the reader
      keeps full control of pace and direction.                     */
+  var HERO_DROP = 0;        // the block rests at the foot of the screen; no extra offset
   function heroChoreography() {
     var hero = document.querySelector('[data-hero]');
     var stage = hero && hero.querySelector('[data-stage]');
@@ -57,17 +82,15 @@
 
       s.setProperty('--scrim', (0.40 + 0.32 * seg(p, 0.14, 0.80)).toFixed(3));
 
-      // Beat 1 is the landing frame — it is never animated in, so the page
-      // never opens on an empty screen. Scroll composes beats 2–4 beneath it.
-      // Each beat needs roughly a couple of wheel notches to read as an event;
-      // at ~60px it fires faster than the input that drives it and the whole
-      // reveal collapses into a single flick. Sized against the 200vh hero.
-      setBeat(2, seg(p, 0.08, 0.28));   // headline, line two
-      setBeat(3, seg(p, 0.30, 0.50));   // identity paragraph
-      setBeat(4, seg(p, 0.48, 0.68));   // calls to action
+      // The headline, subtitle and buttons used to be composed here, one
+      // scroll beat at a time. heroIntro() now builds the whole frame on load,
+      // so scroll only carries the block up and deepens the scrim.
 
       // the block rides low while it is still half-empty, then rises
-      s.setProperty('--cy', ((1 - easeOut(seg(p, 0.05, 0.66))) * 320).toFixed(1) + 'px');
+      // 265, not 320: the eyebrow and lede added to the landing frame pushed
+      // the gold half of the headline past the fold before any scrolling.
+      // Both headline lines have to be readable on arrival.
+      s.setProperty('--cy', ((1 - easeOut(seg(p, 0.05, 0.66))) * HERO_DROP).toFixed(1) + 'px');
       s.setProperty('--cue', (1 - seg(p, 0, 0.05)).toFixed(3));
 
       // Composed from 0.68 to the release, and it stays that way. There is
@@ -115,8 +138,7 @@
      This also owns the video's playback, because the two share a trigger:
      the plate is invisible until the pointer is over the stage, so there
      is no reason to decode a frame before then. */
-  var VIDEO_SPEED = 1;      // real time; the clip is ~12s, so a full there-
-                            // and-back cycle is ~24s
+  var VIDEO_SPEED = 1;      // real time; the clip is a ~12s there-and-back
 
   function heroSpotlight() {
     if (reduce.matches || !window.matchMedia('(hover: hover)').matches) return;
@@ -129,55 +151,19 @@
       var running = false;
 
       var video = stage.querySelector('[data-hero-video]');
-      var dir = 1;            // 1 = playing forward, -1 = scrubbing back
-      var vRaf = 0, vLast = 0, vOn = false;
+      var vOn = false;
 
-      /* Ping-pong. The clip's first and last frames do not match, so plain
-         `loop` snaps visibly at the wrap. Forward then backward hides that:
-         the seam becomes a turn, and every frame on the way back is one the
-         viewer saw a moment earlier.
-
-         The forward leg is native playback, not a scrub. Driving both legs by
-         writing currentTime every frame made the clip advance only as fast as
-         requestAnimationFrame was served — so anything that starved rAF (a
-         busy main thread, a throttled tab, a low-power display) stalled the
-         picture, and the motion appeared tied to cursor movement rather than
-         to time. play() is driven by the media clock instead and keeps going
-         on its own.
-
-         Only the return leg scrubs, because no browser honours a negative
-         playbackRate. That is affordable here: the clip is encoded with a
-         keyframe every 12 frames, which puts a backward seek at ~0.1ms. */
+      /* Native `loop`. timeline-1.mp4 is already a palindrome — it plays
+         forward and then back within the file, so its last frame matches its
+         first and the wrap is seamless. The old clip needed a scripted reverse
+         leg (seeking currentTime every frame); on this one, with a keyframe
+         only every ~2s, each backward seek decoded up to two seconds of video
+         and the picture stuttered at the turn. */
+      if (video) video.loop = true;
       function forward() {
-        dir = 1;
         video.playbackRate = VIDEO_SPEED;
         var p = video.play();
         if (p && p.catch) p.catch(function () {});   // autoplay refusal is fine
-      }
-      function reverseStep(ts) {
-        vRaf = requestAnimationFrame(reverseStep);
-        if (!vLast) vLast = ts;
-        var dt = (ts - vLast) / 1000;
-        vLast = ts;
-        if (dt > 0.25) dt = 0.25;                    // came back from a stall
-        var t = video.currentTime - dt * VIDEO_SPEED;
-        if (t <= 0) { video.currentTime = 0; reverseStop(); forward(); return; }
-        video.currentTime = t;
-      }
-      function reverseStart() {
-        if (vRaf) return;
-        dir = -1; vLast = 0;
-        video.pause();
-        vRaf = requestAnimationFrame(reverseStep);
-      }
-      function reverseStop() {
-        if (vRaf) { cancelAnimationFrame(vRaf); vRaf = 0; }
-      }
-      if (video) {
-        // end of the forward leg — turn around rather than stop
-        video.addEventListener('ended', function () {
-          if (vOn) reverseStart();
-        });
       }
       /* halt() stops the picture without forgetting that the pointer is still
          over the stage; videoStop() is the real exit. Keeping those separate
@@ -187,12 +173,11 @@
          parked on the hero never fires another move. */
       function halt() {
         if (!video) return;
-        reverseStop();
         video.pause();
       }
       function resume() {
         if (!video) return;
-        if (dir === 1) forward(); else reverseStart();
+        forward();
       }
       function videoStart() {
         if (!video || vOn) return;
@@ -263,54 +248,6 @@
     io.observe(list);
   }
 
-  /* ── 4b. SECONDARY-SERVICE BLOOM ────────────────────────────────
-     Still motion #4, not a fifth system — the hover lift already there
-     (.alsotile:hover in styles.css) gains a second move: a hidden gold-
-     spade pattern revealed through a small radial spotlight that trails
-     the pointer, lerped in a rAF loop exactly like the hero's cursor-
-     tracked bloom in heroSpotlight(), which came first — this is the same
-     mechanic at card scale. Skipped entirely
-     under (hover:none) or reduced motion — see the matching CSS guard. */
-  function alsoTileBloom() {
-    if (reduce.matches || !window.matchMedia('(hover: hover)').matches) return;
-    var tiles = [].slice.call(document.querySelectorAll('.alsotile'));
-    if (!tiles.length) return;
-
-    tiles.forEach(function (tile) {
-      var bloom = tile.querySelector('.alsotile__bloom');
-      if (!bloom) return;
-      var raw = { x: -999, y: -999 };
-      var smooth = { x: -999, y: -999 };
-      var running = false;
-
-      function loop() {
-        smooth.x += (raw.x - smooth.x) * 0.22;
-        smooth.y += (raw.y - smooth.y) * 0.22;
-        bloom.style.setProperty('--mx', smooth.x.toFixed(1) + 'px');
-        bloom.style.setProperty('--my', smooth.y.toFixed(1) + 'px');
-        if (Math.abs(raw.x - smooth.x) > 0.4 || Math.abs(raw.y - smooth.y) > 0.4) {
-          requestAnimationFrame(loop);
-        } else {
-          running = false;
-        }
-      }
-      function kick() {
-        if (!running) { running = true; requestAnimationFrame(loop); }
-      }
-
-      tile.addEventListener('pointermove', function (e) {
-        var r = tile.getBoundingClientRect();
-        raw.x = e.clientX - r.left;
-        raw.y = e.clientY - r.top;
-        kick();
-      }, { passive: true });
-      tile.addEventListener('pointerleave', function () {
-        raw.x = -999; raw.y = -999;
-        kick();
-      });
-    });
-  }
-
   /* ── 3. PROOF COUNTERS ─────────────────────────────────────────
      Fires once. Reduced motion gets the number, not the animation. */
   function proofCounters() {
@@ -372,7 +309,9 @@
     if (!links.length || !('IntersectionObserver' in window)) return;
     var map = {};
     var sections = links.map(function (a) {
-      var el = document.querySelector(a.getAttribute('href'));
+      var href = a.getAttribute('href');
+      /* Only same-page section links; "#" alone (Little Ace triggers) isn't a selector. */
+      var el = /^#[\w-]+$/.test(href) ? document.querySelector(href) : null;
       if (el) map[el.id] = a;
       return el;
     }).filter(Boolean);
@@ -482,7 +421,7 @@
        every unticked box as a failed required field, so the group is checked
        as a unit and its inputs are skipped by the per-field wiring. */
     var group = form.querySelector('[data-checkgroup]');
-    var boxes = group ? [].slice.call(group.querySelectorAll('input[type="checkbox"]')) : [];
+    var boxes = group ? [].slice.call(group.querySelectorAll('input[type="checkbox"], input[type="radio"]')) : [];
 
     function validateGroup() {
       if (!group) return true;
@@ -496,7 +435,7 @@
 
     var fields = [].slice.call(form.querySelectorAll('input, select, textarea'));
     fields.forEach(function (f) {
-      if (f.type === 'checkbox') {
+      if (f.type === 'checkbox' || f.type === 'radio') {
         // only ever clears an error already showing — never scolds mid-choice
         f.addEventListener('change', function () {
           if (group && group.classList.contains('is-bad')) validateGroup();
@@ -515,7 +454,7 @@
       // walked in DOM order, so focus lands on the first problem down the page
       fields.forEach(function (f) {
         var good;
-        if (f.type === 'checkbox') {
+        if (f.type === 'checkbox' || f.type === 'radio') {
           if (groupChecked) return;              // the whole group counts once
           groupChecked = true;
           good = validateGroup();
@@ -531,6 +470,19 @@
       }
 
       var d = new FormData(form);
+      /* Any other form (the Mastermind application) sends every answer
+         under its own question, in page order. */
+      var generic = form.getAttribute('data-subject');
+      if (generic) {
+        var seen = {}, lines = [];
+        fields.forEach(function (f) {
+          if (!f.name || seen[f.name]) return;
+          seen[f.name] = 1;
+          lines.push(f.name, d.getAll(f.name).join(', ') || '—', '');
+        });
+        offerMail(generic + ' — ' + d.get('Full name'), lines.join('\n'));
+        return;
+      }
       // getAll, not get — "door" is now multi-valued, and a single-value read
       // would silently drop every selection after the first.
       var doors = d.getAll('door').join(', ');
@@ -545,7 +497,10 @@
         "What's stuck:",
         d.get('what')
       ].join('\n');
+      offerMail(subject, body);
+    });
 
+    function offerMail(subject, body) {
       /* Offer the compose window rather than firing mailto: blind. A bare
          mailto only works for whoever has a desktop client registered — for
          a webmail user it opens nothing at all, or an app they never use,
@@ -597,7 +552,7 @@
       status.textContent = 'Your application is ready.';
       // move focus so a keyboard or screen-reader user lands on the choices
       row.firstChild.focus();
-    });
+    }
   }
 
   /* ── PAGE SPADE REVEAL ──────────────────────────────────────────
@@ -625,6 +580,7 @@
       smooth.y += (raw.y - smooth.y) * 0.18;
       layer.style.setProperty('--gx', smooth.x.toFixed(1) + 'px');
       layer.style.setProperty('--gy', smooth.y.toFixed(1) + 'px');
+      reveal();
       if (Math.abs(raw.x - smooth.x) < 0.5 && Math.abs(raw.y - smooth.y) < 0.5) {
         running = false;
         return;
@@ -632,8 +588,141 @@
       requestAnimationFrame(frame);
     }
 
+    /* Backdrops for bare text. Cards, trays and buttons have a 70% fill,
+       so the spades only show faintly through them; copy sitting straight
+       on the page ground had none, and full-strength gold behind it made
+       it hard to read. Each such text block now carries a borderless,
+       feathered backdrop of that same 70% fill (.lit-text in styles.css),
+       hidden until the spade reaches the outermost faded pixels of it.
+
+       The backdrops are not painted on the text elements themselves. Two
+       neighbouring paragraphs' feathered edges overlap, and two 70% layers
+       stacked read as a dark band between them. Instead each is a solid
+       shape on one shared layer (.aop-veil) that is itself 70% opaque —
+       overlapping solids merge, and the transparency is applied once. The
+       layer is positioned in page coordinates, so it scrolls with the text
+       rather than chasing it a frame behind.
+
+       The spade is tested as its own bounding box, derived from the mask:
+       the glyph spans 16.9 x 19.6 of its 24-unit viewBox, drawn inside a
+       32-unit mask tile sized to 2 x --gr, so it reaches 0.53 --gr either
+       side of the cursor and 0.61 --gr above and below. FEATHER is how far
+       past the text box the backdrop's fade runs (its shadow spread plus
+       blur), so the reveal starts right at its faintest edge. */
+    var TEXT = 'p,h1,h2,h3,h4,h5,h6,li,dt,dd,blockquote,figcaption,label,legend,.eyebrow';
+    var FEATHER = 36;
+    function hasFill(el) {
+      var bg = getComputedStyle(el).backgroundColor;
+      return !(bg === 'transparent' || /rgba\(.*,\s*0\)$/.test(bg));
+    }
+    function bare(el) {
+      // innermost blocks only: a blockquote's <p> gets the backdrop, not both
+      if (el.querySelector(TEXT)) return false;
+      if (!el.textContent.trim()) return false;
+      // inside a filled surface already, or the opaque hero/footer where the
+      // spade never shows — that fill does the job
+      for (var p = el; p && p !== document.body; p = p.parentElement) {
+        if (hasFill(p)) return false;
+      }
+      return true;
+    }
+    var texts = [].slice.call(document.querySelectorAll(TEXT)).filter(bare);
+    var veil = document.createElement('div');
+    veil.className = 'aop-veil';
+    veil.setAttribute('aria-hidden', 'true');
+    layer.after(veil);                 // above the gold, below the content
+    var shapes = new Map();
+    function shapeFor(el) {
+      var s = shapes.get(el);
+      if (!s) { s = document.createElement('i'); veil.appendChild(s); shapes.set(el, s); }
+      return s;
+    }
+
+    var shown = texts;
+    if ('IntersectionObserver' in window) {
+      shown = [];
+      var tio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var i = shown.indexOf(e.target);
+          if (e.isIntersecting && i < 0) shown.push(e.target);
+          else if (!e.isIntersecting && i >= 0) {
+            shown.splice(i, 1);
+            var s = shapes.get(e.target);
+            if (s) s.classList.remove('is-lit');
+          }
+        });
+        /* The observer reports after the scroll frame that brought these
+           blocks in, so that frame's reveal never saw them. Without this,
+           text scrolled under a parked spade stayed bare until the mouse
+           moved. */
+        queueReveal();
+      }, { rootMargin: '60px 0px' });
+      texts.forEach(function (t) { tio.observe(t); });
+    }
+
+    // 75% of the size the light started at (kept in step with --gr in styles.css)
+    function spadeR() { return Math.min(Math.max(130, window.innerWidth * 0.15), 235) * 0.75; }
+    var gr = spadeR();
+    var range = document.createRange();
+    function textBox(el) {
+      var box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+      var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (var n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (!n.nodeValue.trim()) continue;
+        range.selectNodeContents(n);
+        var r = range.getBoundingClientRect();
+        if (!r.width) continue;
+        if (r.left < box.left) box.left = r.left;
+        if (r.top < box.top) box.top = r.top;
+        if (r.right > box.right) box.right = r.right;
+        if (r.bottom > box.bottom) box.bottom = r.bottom;
+      }
+      if (box.left === Infinity) return { left: 0, top: -1e5, right: 0, bottom: -1e5, width: 0, height: 0 };
+      box.width = box.right - box.left;
+      box.height = box.bottom - box.top;
+      return box;
+    }
+    window.addEventListener('resize', function () { gr = spadeR(); });
+
+    function reveal() {
+      var hx = 0.53 * gr, hy = 0.61 * gr;
+      var l = smooth.x - hx, r = smooth.x + hx, t = smooth.y - hy, b = smooth.y + hy;
+      /* The text's own extent, not the block's box — a heading's box runs
+         the full column width even when its words stop halfway, and the
+         backdrop would too. Measured per text node and unioned: a Range
+         over the whole block would count any block-level child's box (the
+         page titles' .hero__line spans), which is full width again. Every
+         rect is read first, then written, so layout is computed once. */
+      var rects = shown.map(textBox);
+      var sx = window.scrollX, sy = window.scrollY;
+      shown.forEach(function (el, n) {
+        var q = rects[n];
+        var hit = on && q.right + FEATHER > l && q.left - FEATHER < r &&
+                  q.bottom + FEATHER > t && q.top - FEATHER < b;
+        var s = hit ? shapeFor(el) : shapes.get(el);
+        if (!s) return;
+        // keep a fading-out shape where its text is, too
+        if (hit || s.classList.contains('is-lit')) {
+          s.style.left = (q.left + sx).toFixed(1) + 'px';
+          s.style.top = (q.top + sy).toFixed(1) + 'px';
+          s.style.width = q.width.toFixed(1) + 'px';
+          s.style.height = q.height.toFixed(1) + 'px';
+        }
+        s.classList.toggle('is-lit', hit);
+      });
+    }
+    var revealQueued = false;
+    function queueReveal() {
+      if (revealQueued) return;
+      revealQueued = true;
+      requestAnimationFrame(function () { revealQueued = false; reveal(); });
+    }
+    // scrolling moves the page under a still spade
+    window.addEventListener('scroll', queueReveal, { passive: true });
+
     window.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch') return;
+      if (!flash.isOn()) return;
       raw.x = e.clientX;
       raw.y = e.clientY;
       /* Snap on the first move. Lerping from the off-canvas rest position
@@ -647,11 +736,58 @@
       if (!running) { running = true; requestAnimationFrame(frame); }
     }, { passive: true });
 
+    // the flashlight switch: off puts the light and every text backdrop away
+    flash.subscribe(function (isOn) {
+      if (isOn) return;
+      on = false;
+      layer.classList.remove('is-on');
+      queueReveal();
+    });
+
     // fade out when the cursor leaves the window entirely
     document.addEventListener('mouseleave', function () {
       on = false;
       layer.classList.remove('is-on');
+      queueReveal();
     });
+  }
+
+  /* ── PRESELECT A DOOR FROM THE URL ─────────────────────────────
+     Little Ace links to contact.html?interest=Ongoing%20advisory and
+     the like. Without this the parameter is decoration: the visitor
+     arrives having said what they want and is asked again. Matching is
+     loose because his labels are phrases ("On-site assignment") and the
+     checkbox values are the site's own nouns ("On-Site Assignments").  */
+  function preselectDoor() {
+    var wanted = new URLSearchParams(location.search).get('interest');
+    if (!wanted) return;
+    var boxes = [].slice.call(document.querySelectorAll('input[name="door"]'));
+    if (!boxes.length) return;
+
+    /* Significant words only, singular, so casing and plurals stop
+       mattering. "aces" is dropped because it prefixes half the options
+       and would match everything equally. */
+    function words(s) {
+      return s.toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/)
+        .filter(function (w) { return w.length > 3 && w !== 'aces'; })
+        .map(function (w) { return w.replace(/s$/, ''); });
+    }
+    /* Where his vocabulary and the form's share no word at all. A working
+       session is what the form calls a Meeting. */
+    var aliases = { session: 'meeting', working: 'meeting' };
+
+    var want = words(wanted).map(function (w) { return aliases[w] || w; });
+    if (!want.length) return;
+
+    var best = null, bestScore = 0;
+    for (var i = 0; i < boxes.length; i++) {
+      var have = words(boxes[i].value), score = 0;
+      for (var j = 0; j < want.length; j++) {
+        if (have.indexOf(want[j]) > -1) score++;
+      }
+      if (score > bestScore) { bestScore = score; best = boxes[i]; }
+    }
+    if (best) best.checked = true;
   }
 
   /* ── COPY TO CLIPBOARD ─────────────────────────────────────────
@@ -724,6 +860,271 @@
     });
   }
 
+  /* ── STEEL HEADINGS ────────────────────────────────────────────
+     Every white heading takes the nav's burning steel. Chosen by computed
+     colour, so headings on the cream cards (dark ink) and the gold ones
+     (.ll) are left alone. The words go in an inline span so the band sits
+     on the text rather than across the full width of the block, and they
+     join navGlass's loop so they warm as the pointer comes near. */
+  function steelHeads() {
+    var heads = [].slice.call(document.querySelectorAll('h1,h2,h3,h4'));
+    var out = [];
+    heads.forEach(function (h) {
+      if (h.closest('.site-head,.mnav,.foot,#ace-chat,.ll,.steel,[data-ll-test]')) return;
+      if (h.querySelector('.steel,.hero__meet')) return;           // the hero forges its own
+      if (!h.textContent.trim()) return;
+      var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(h).color);
+      if (!m) return;
+      var r = +m[1], g = +m[2], b = +m[3];
+      if (Math.min(r, g, b) < 200 || Math.max(r, g, b) - Math.min(r, g, b) > 40) return;
+      // A heading built from block lines (the subpage titles' .hero__line)
+      // is wrapped line by line: an inline span's background can't paint
+      // text inside block children, so wrapping the heading whole leaves
+      // those lines transparent and invisible.
+      /* A heading with molten words in it ("Known as Ace") is steel around
+         them: each run of the other nodes gets its own span, and the molten
+         word is left as it is. */
+      if (h.querySelector(':scope > .ll')) {
+        var runs = [], run = [];
+        [].slice.call(h.childNodes).forEach(function (n) {
+          if (n.nodeType === 1 && n.classList.contains('ll')) { if (run.length) runs.push(run); run = []; }
+          else run.push(n);
+        });
+        if (run.length) runs.push(run);
+        runs.forEach(function (nodes) {
+          if (!nodes.some(function (n) { return n.textContent.trim(); })) return;
+          var span = document.createElement('span');
+          span.className = 'steel steel--head';
+          nodes[0].parentNode.insertBefore(span, nodes[0]);
+          nodes.forEach(function (n) { span.appendChild(n); });
+          out.push(span);
+        });
+        return;
+      }
+      var blocks = [].filter.call(h.children, function (c) {
+        return /^(block|flex|grid|list-item)$/.test(getComputedStyle(c).display);
+      });
+      (blocks.length ? blocks : [h]).forEach(function (box) {
+        if (!box.textContent.trim()) return;
+        var span = document.createElement('span');
+        span.className = 'steel steel--head';
+        while (box.firstChild) span.appendChild(box.firstChild);
+        box.appendChild(span);
+        out.push(span);
+      });
+    });
+    // steel written straight into the markup (the quote's attribution)
+    [].forEach.call(document.querySelectorAll('.steel--head'), function (el) {
+      if (out.indexOf(el) < 0) out.push(el);
+    });
+    if (!out.length) return;
+    if (steelAdd) steelAdd(out);
+    else out.forEach(function (el) { el.style.setProperty('--near', '0'); });
+  }
+
+  /* ── HOME HERO INTRO ───────────────────────────────────────────
+     The load sequence described under "HOME HERO INTRO" in styles.css.
+     index.html's head decides whether it plays (html.intro); either way the
+     headline's steel is set up here, so the finished hero looks the same
+     whether it was forged in front of you or not.
+
+     Timeline, in ms from the start:
+        0  dark hold
+      600  the dark lifts; "Meet Your" squeezes in from wide and blurred
+     1250  ASSET, one letter every 150ms, each landing at full heat and
+           cooling over 1.2s
+     2300  "Ace Spaders" pours in, then its surge drains off
+     3500  Little Ace hops onto ASSET and points; ASSET reheats to 0.6
+     then  subtitle, buttons, scroll cue, and the scroll lock lets go
+     A click or any key skips straight to the end. */
+  function heroIntro() {
+    var hero = document.querySelector('[data-hero]');
+    var root = document.documentElement;
+    if (!hero) { root.classList.remove('intro', 'intro-lock'); return; }
+    var meet = hero.querySelector('.hero__meet');
+    var asset = hero.querySelector('.hero__asset');
+    var gold = hero.querySelector('.hero__line--gold');
+    var sub = hero.querySelector('.hero__h3');
+    var cta = hero.querySelector('.hero__cta');
+    var cue = hero.querySelector('.hero__cue');
+    var overlay = document.querySelector('.hero-intro');
+    if (!meet || !asset) { root.classList.remove('intro', 'intro-lock'); return; }
+
+    // Steel, as in the nav: "Meet Your" as one word, ASSET a letter at a time
+    // so each can be forged on its own.
+    var meetSteel = document.createElement('span');
+    meetSteel.className = 'steel hero__steel';
+    meetSteel.textContent = meet.textContent;
+    meet.textContent = '';
+    meet.appendChild(meetSteel);
+    var word = asset.textContent;
+    var letters = word.split('').map(function (ch) {
+      var l = document.createElement('span');
+      l.className = 'steel hero__steel hero__forge';
+      l.setAttribute('aria-hidden', 'true');
+      l.textContent = ch;
+      return l;
+    });
+    asset.setAttribute('aria-label', word);
+    asset.textContent = '';
+    letters.forEach(function (l) { asset.appendChild(l); });
+    var steel = [meetSteel].concat(letters);
+
+    function handOver() {
+      steel.forEach(function (el) { el.removeAttribute('data-heat-lock'); });
+      if (steelAdd) steelAdd(steel);
+      else steel.forEach(function (el) { el.style.setProperty('--near', '0'); });
+    }
+
+    if (!root.classList.contains('intro')) { handOver(); return; }
+    window.scrollTo(0, 0);
+
+    steel.forEach(function (el) { el.setAttribute('data-heat-lock', ''); });
+    if (gold) gold.setAttribute('data-heat-lock', '');
+
+    var anims = [], timers = [], raf = 0, done = false;
+    var t0 = performance.now();
+    function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
+    function anim(el, frames, opts) {
+      if (!el) return null;
+      opts.fill = 'forwards';
+      var a = el.animate(frames, opts);
+      anims.push(a);
+      return a;
+    }
+    var EASE = 'cubic-bezier(.22,.61,.36,1)';
+
+    // Heat, per steel element: when it lands and how long it takes to cool,
+    // plus one shared reheat for ASSET while Little Ace points at it.
+    var heat = steel.map(function () { return { land: -1, cool: 1200, sx0: 20 }; });
+    var reheat = -1, REHEAT = 1100, REHEAT_PEAK = 0.6;
+    function heatFrame(now) {
+      var t = now - t0;
+      steel.forEach(function (el, i) {
+        var h = heat[i], n = 0, sx = 50;
+        if (h.land >= 0 && t >= h.land) {
+          var k = Math.min(1, (t - h.land) / h.cool);
+          n = Math.pow(1 - k, 2);                             // cools fast, then settles
+          sx = h.sx0 + k * 55;                                // the temper band slides as it cools
+        }
+        if (i > 0 && reheat >= 0 && t >= reheat) {
+          var r = Math.min(1, (t - reheat) / REHEAT);
+          var bump = Math.sin(r * Math.PI) * REHEAT_PEAK;
+          if (bump > n) { n = bump; sx = 30 + r * 40; }
+        }
+        el.style.setProperty('--near', n.toFixed(3));
+        el.style.setProperty('--sx', sx.toFixed(1) + '%');
+      });
+      if (!done) raf = requestAnimationFrame(heatFrame);
+    }
+    raf = requestAnimationFrame(heatFrame);
+
+    // 0 → the dark hold, then it lifts
+    at(600, function () {
+      anim(overlay, [{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' });
+    });
+
+    // 1 → "Meet Your": wide and soft, squeezing in to sharp
+    at(600, function () {
+      // ends on the headline's own (tight) spacing, or it snaps when the
+      // animation is released
+      var ls = getComputedStyle(meet).letterSpacing;
+      anim(meet, [
+        { opacity: 0, letterSpacing: '.45em', filter: 'blur(14px)' },
+        { opacity: 1, letterSpacing: ls === 'normal' ? '0px' : ls, filter: 'blur(0px)' }
+      ], { duration: 950, easing: EASE });
+    });
+
+    // 2 → ASSET, forged a letter at a time
+    letters.forEach(function (l) { l.style.opacity = '0'; });
+    anim(asset, [{ opacity: 1 }, { opacity: 1 }], { duration: 1 });
+    letters.forEach(function (l, i) {
+      at(1250 + i * 150, function () {
+        heat[i + 1].land = performance.now() - t0 + 140;
+        heat[i + 1].sx0 = 15 + Math.random() * 10;
+        anim(l, [
+          { opacity: 0, transform: 'translateY(-.32em) scale(1.25)' },
+          { opacity: 1, transform: 'translateY(.03em) scale(.98)', offset: .7 },
+          { opacity: 1, transform: 'none' }
+        ], { duration: 260, easing: 'cubic-bezier(.3,0,.2,1)' });
+      });
+    });
+
+    // 3 → "Ace Spaders" poured in. The reveal is locked to .ll's own lit
+    //     band (--h), so the band's bright rim is the leading edge; then the
+    //     surge drains off and it settles into its usual gold.
+    if (gold) at(2300, function () {
+      gold.style.setProperty('--dir', '90deg');
+      gold.style.clipPath = 'inset(-20% calc(100% - (var(--h) * 140% - 8%)) -20% -4px)';
+      anim(gold, [{ opacity: 1 }, { opacity: 1 }], { duration: 1 });
+      anim(gold, [{ '--t': 0 }, { '--t': 0 }], { duration: 1 });
+      anim(gold, [{ '--h': 0 }, { '--h': 1 }], { duration: 1150, easing: 'cubic-bezier(.45,.05,.4,1)' });
+      at(1150, function () {
+        gold.style.clipPath = '';
+        anim(gold, [{ '--t': 0 }, { '--t': 1 }], { duration: 1100, easing: 'cubic-bezier(.45,0,.35,1)' });
+      });
+    });
+
+    // 4 → Little Ace hops onto ASSET and points; ASSET reheats once.
+    //     companion.js may not be ready, parked, or mid-chat — then the
+    //     reheat and the rest go ahead without him.
+    var restStarted = false;
+    function rest() {
+      if (restStarted) return;
+      restStarted = true;
+      anim(sub, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 700, easing: EASE });
+      anim(cta, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 700, delay: 260, easing: EASE });
+      anim(cue, [{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 560, easing: 'ease-out' });
+      at(1300, finish);
+    }
+    function startReheat() { reheat = performance.now() - t0; }
+    at(3500, function () {
+      var ace = window.AceCompanion;
+      if (ace && ace.visit) {
+        ace.visit(asset, { onPoint: startReheat, onLeave: rest }).then(function (went) {
+          if (!went) { startReheat(); at(REHEAT, rest); }
+        });
+      } else {
+        startReheat();
+        at(REHEAT, rest);
+      }
+    });
+    at(7000, rest);                                  // never wait on him for long (a slow phone runs him slow)
+
+    function finish() {
+      if (done) return;
+      done = true;
+      timers.forEach(clearTimeout);
+      cancelAnimationFrame(raf);
+      removeEventListener('click', skip, true);
+      removeEventListener('keydown', skip, true);
+      removeEventListener('wheel', hold, { passive: false });
+      removeEventListener('touchmove', hold, { passive: false });
+      root.classList.remove('intro', 'intro-lock');
+      anims.forEach(function (a) { a.cancel(); });
+      letters.forEach(function (l) { l.style.opacity = ''; });
+      if (gold) {
+        gold.style.clipPath = '';
+        gold.style.removeProperty('--dir');
+        gold.removeAttribute('data-heat-lock');
+      }
+      handOver();
+    }
+    function skip(e) {
+      if (e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey)) return;
+      finish();
+    }
+    // The lock: overflow:hidden covers the wheel and the scrollbar; these
+    // cover touch and keys on browsers that still scroll a hidden root.
+    function hold(e) { e.preventDefault(); }
+    addEventListener('click', skip, true);
+    addEventListener('keydown', skip, true);
+    addEventListener('wheel', hold, { passive: false });
+    addEventListener('touchmove', hold, { passive: false });
+  }
+
   /* ── boot ──────────────────────────────────────────────────── */
   function init() {
     var y = document.querySelector('[data-year]');
@@ -732,13 +1133,391 @@
     heroSpotlight();
     pageSpade();
     flagshipReveal();
-    alsoTileBloom();
     proofCounters();
     header();
     navState();
     mobileMenu();
     applicationForm();
+    preselectDoor();
     copyEmail();
+    edgeLight();
+    footLight();         // first: navGlass's steel loop must see its ACE
+    navGlass();          // before liquidLight: both tag elements for it
+    liquidLight();
+    steelHeads();        // after navGlass, whose loop it joins
+    heroIntro();         // last: it borrows navGlass's loop and liquidLight's gold
+  }
+
+  /* ── NAV — BURNING STEEL ───────────────────────────────────────
+     Sets up and drives the header type (see "NAV — BURNING STEEL" in
+     styles.css):
+       - the logo splits: ACE becomes steel, SPADERS gentle molten gold
+       - every nav link, dropdown item and phone-menu row becomes .steel
+       - each frame, every visible steel word gets --near (how close the
+         pointer is) and --sx (where its heat band sits). The band drifts
+         on its own clock, faster and wider as --near rises, and leans
+         toward the pointer. The current section's link keeps a floor of
+         heat so it still reads as "you are here" without the gold colour.
+       - one aura per list glides to the hovered or focused item.
+     Far away the loop drops to every fourth frame; nothing up there is
+     moving fast enough to need more. Touch gets the drift with no pointer;
+     reduced motion gets the steel standing still. */
+  var STEEL_REACH = 350;     // px at which a word stops answering the pointer
+  var steelAdd = null;       // set by navGlass(); adds words to its loop
+  function navGlass() {
+    // liquid-light-test.html builds its own headers while versions are compared
+    if (document.body.hasAttribute('data-ll-test')) return;
+    var head = document.querySelector('.site-head');
+    if (!head) return;
+
+    var word = head.querySelector('.brand__word');
+    if (word) {
+      var first = word.firstChild;
+      if (first && first.nodeType === 3 && first.nodeValue.trim()) {
+        var ace = document.createElement('span');
+        ace.className = 'brand__ace steel';
+        ace.textContent = first.nodeValue.trim();
+        word.replaceChild(ace, first);
+      }
+      var b = word.querySelector('.brand__word-b');
+      if (b) b.classList.add('ll', 'll--gentle');
+    }
+
+    var words = [].slice.call(document.querySelectorAll(
+      '.brand__ace, .nav__list a, .mnav a:not(.mnav__cta), .mnav__toggle'));
+    words.forEach(function (w) { w.classList.add('steel'); });
+    var hover = window.matchMedia('(hover: hover)').matches;
+    var still = reduce.matches;
+    var state = words.map(function (el) {
+      return { el: el, near: -1, phase: Math.random() * 6.28 };
+    });
+    // heroIntro() forges its own steel, then hands it over to this loop
+    steelAdd = function (els) {
+      els.forEach(function (el) { state.push({ el: el, near: -1, phase: Math.random() * 6.28 }); });
+    };
+
+    var px = -1e4, py = -1e4, last = performance.now(), tick = 0;
+    function frame(now) {
+      requestAnimationFrame(frame);
+      var dt = Math.min((now - last) / 1000, 0.1);
+      var idle = state.every(function (s) { return s.near < 0.01; });
+      if (idle && (tick++ % 4)) return;
+      last = now;
+      state.forEach(function (s) {
+        if (s.el.hasAttribute('data-heat-lock')) return;   // driven elsewhere for now
+        var r = s.el.getBoundingClientRect();
+        if (!r.width) return;                              // closed dropdown / menu
+        var dx = Math.max(r.left - px, 0, px - r.right);
+        var dy = Math.max(r.top - py, 0, py - r.bottom);
+        var t = hover ? Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / STEEL_REACH) : 0;
+        t *= t;
+        if (s.el.classList.contains('is-current')) t = Math.max(t, 0.45);
+        if (hover && s.el.matches(':hover')) t = 1;
+        s.near = s.near < 0 ? t : s.near + (t - s.near) * Math.min(1, dt * 6);
+        var n = s.near;
+        s.phase += dt * (0.12 + n * 1.3);
+        var lean = hover ? Math.max(-1, Math.min(1, (px - (r.left + r.width / 2)) / (r.width / 2 + 60))) : 0;
+        var sx = 50 + Math.sin(s.phase) * (5 + n * 32) - lean * n * 22;
+        s.el.style.setProperty('--near', n.toFixed(3));
+        s.el.style.setProperty('--sx', sx.toFixed(1) + '%');
+      });
+    }
+    if (still) {
+      state.forEach(function (s) {
+        s.el.style.setProperty('--near', s.el.classList.contains('is-current') ? '0.45' : '0');
+      });
+    } else {
+      requestAnimationFrame(frame);
+    }
+    if (!hover) return;
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      px = e.clientX; py = e.clientY;
+    }, { passive: true });
+    document.addEventListener('mouseleave', function () { px = py = -1e4; });
+
+    function aura(list, items) {
+      var a = document.createElement('span');
+      a.className = 'aura';
+      a.setAttribute('aria-hidden', 'true');
+      a.appendChild(document.createElement('i'));
+      list.appendChild(a);
+      function to(el) {
+        var u = list.getBoundingClientRect(), r = el.getBoundingClientRect();
+        var w = r.width + 64, h = r.height + 38;
+        var place = 'translate(' + (r.left - u.left - 32) + 'px,' + (r.top - u.top - 19) + 'px)';
+        if (!a.classList.contains('is-on')) {             // appear in place, no fly-in
+          a.style.transition = 'none';
+          a.style.transform = place;
+          a.style.width = w + 'px'; a.style.height = h + 'px';
+          a.offsetWidth;
+          a.style.transition = '';
+        }
+        a.style.transform = place;
+        a.style.width = w + 'px'; a.style.height = h + 'px';
+        a.classList.add('is-on');
+      }
+      items.forEach(function (el) {
+        el.addEventListener('pointerenter', function () { to(el); });
+        el.addEventListener('focus', function () { to(el); });
+      });
+      list.addEventListener('pointerleave', function () { a.classList.remove('is-on'); });
+      list.addEventListener('focusout', function (e) {
+        if (!list.contains(e.relatedTarget)) a.classList.remove('is-on');
+      });
+      return a;
+    }
+    var row = head.querySelector('.nav__list');
+    if (!row) return;
+    var top = aura(row, [].slice.call(row.querySelectorAll(':scope > li > a')));
+    [].forEach.call(row.querySelectorAll('.nav__sub'), function (ul) {
+      aura(ul, [].slice.call(ul.querySelectorAll('a')));
+      ul.addEventListener('pointerenter', function () { top.classList.add('is-faint'); });
+      ul.addEventListener('pointerleave', function () { top.classList.remove('is-faint'); });
+    });
+  }
+
+  /* ── FOOTER LIGHT ─────────────────────────────────────────────
+     Gives the footer the header's treatment: the wordmark splits the same
+     way (ACE steel, SPADERS gentle molten gold), the gold column headings
+     and the address note take the molten light, and the link lists stay
+     muted until the pointer lights them (.ll--link). Tagging happens here;
+     liquidLight() below drives every .ll on the page. */
+  function footLight() {
+    var foot = document.querySelector('.foot');
+    if (!foot) return;
+
+    var word = foot.querySelector('.foot__word');
+    if (word) {
+      var t = word.firstChild;
+      if (t && t.nodeType === 3 && /\S/.test(t.nodeValue)) {
+        // "ACE SPADERS" is one text node here, unlike the header's two spans
+        var parts = t.nodeValue.trim().split(/\s+/);
+        var tail = parts.slice(1).join(' ');
+        var ace = document.createElement('span');
+        ace.className = 'brand__ace steel';
+        ace.textContent = parts[0];
+        word.replaceChild(ace, t);
+        if (tail) {
+          var rest = document.createElement('span');
+          rest.className = 'brand__word-b ll ll--gentle';
+          rest.textContent = tail;
+          word.appendChild(rest);
+        }
+      }
+    }
+    [].forEach.call(foot.querySelectorAll('.foot__h,.foot__addr-note'), function (el) {
+      el.classList.add('ll');
+    });
+    [].forEach.call(foot.querySelectorAll('.foot__grid a'), function (el) {
+      el.classList.add('ll', 'll--link');
+    });
+  }
+
+  /* ── LIQUID LIGHT ──────────────────────────────────────────────
+     Drives the .ll type (see "LIQUID LIGHT" in styles.css):
+       - the surge: light pours in from the edge the pointer entered by
+         and drains out the edge it left by. --h is the leading edge, --t
+         the trailing one, both animated as registered numbers.
+       - the pool: a white-hot spot that follows the pointer inside any
+         lit word within POOL_REACH of it.
+       - each word starts its drift at a different point, so they don't
+         pulse in unison, and pauses while off screen.
+     Reduced motion keeps the fill and drops the movement. */
+  var POOL_REACH = 160;
+  function liquidLight() {
+    var items = [].slice.call(document.querySelectorAll('.ll'));
+    if (!items.length) return;
+    var still = reduce.matches;
+
+    items.forEach(function (el) {
+      var d = function () { return -(Math.random() * 19).toFixed(1) + 's'; };
+      el.style.animationDelay = [d(), d(), d(), d()].join(',');
+    });
+
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { e.target.classList.toggle('is-off', !e.isIntersecting); });
+      });
+      items.forEach(function (el) { io.observe(el); });
+    }
+    if (still || !window.matchMedia('(hover: hover)').matches) return;
+
+    /* Unhurried on purpose: the light should gather and ebb rather than
+       track the pointer. Matched to the glow's own fade in styles.css. */
+    var FILL = { duration: 1900, easing: 'cubic-bezier(.34,1.08,.5,1)', fill: 'forwards' };
+    var DRAIN = { duration: 1700, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' };
+    var ANGLE = { left: 90, right: 270, top: 180, bottom: 0 };   // runs from that side
+
+    function edge(el, x, y) {
+      var r = el.getBoundingClientRect();
+      var d = { left: x - r.left, right: r.right - x, top: y - r.top, bottom: r.bottom - y };
+      // weight top/bottom by the box's aspect, or a wide word would almost
+      // always read as entered from above or below
+      var k = r.width / r.height / 2.5;
+      d.top *= k; d.bottom *= k;
+      return Object.keys(d).reduce(function (a, b) { return d[a] <= d[b] ? a : b; });
+    }
+    function run(el, prop, from, to, opts) {
+      if (el['_ll' + prop]) el['_ll' + prop].cancel();
+      var a = {}, b = {}; a[prop] = from; b[prop] = to;
+      el['_ll' + prop] = el.animate([a, b], opts);
+    }
+    function enter(el, side) {
+      if (el.hasAttribute('data-heat-lock')) return;
+      el.classList.add('is-hot');
+      el.style.setProperty('--dir', ANGLE[side] + 'deg');
+      run(el, '--t', 0, 0, { duration: 1, fill: 'forwards' });
+      run(el, '--h', 0, 1, FILL);
+    }
+    function leave(el, side) {
+      if (el.hasAttribute('data-heat-lock')) return;
+      el.classList.remove('is-hot');
+      var h = Math.min(parseFloat(getComputedStyle(el).getPropertyValue('--h')) || 0, 1);
+      // re-anchor the lit band on the exit side at the same size, then let
+      // the trailing edge run out through it
+      el.style.setProperty('--dir', ((ANGLE[side] + 180) % 360) + 'deg');
+      run(el, '--h', 1, 1, { duration: 1, fill: 'forwards' });
+      run(el, '--t', 1 - h, 1, DRAIN);
+    }
+    items.forEach(function (el) {
+      var host = el.closest('a') || el;
+      host.addEventListener('pointerenter', function (e) { enter(el, edge(el, e.clientX, e.clientY)); });
+      host.addEventListener('pointerleave', function (e) { leave(el, edge(el, e.clientX, e.clientY)); });
+      if (host !== el) {
+        host.addEventListener('focus', function () { enter(el, 'left'); });
+        host.addEventListener('blur', function () { leave(el, 'right'); });
+      }
+    });
+
+    var px = -1e4, py = -1e4, queued = false;
+    function pools() {
+      queued = false;
+      var settling = false;
+      var rects = items.map(function (el) { return el.getBoundingClientRect(); });
+      items.forEach(function (el, i) {
+        var r = rects[i];
+        if (r.bottom < 0 || r.top > window.innerHeight) return;
+        var dx = Math.max(r.left - px, 0, px - r.right);
+        var dy = Math.max(r.top - py, 0, py - r.bottom);
+        var near = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / POOL_REACH);
+        // eased toward the pointer rather than set outright, so the pool
+        // swells and fades instead of tracking every movement exactly
+        var prev = parseFloat(el.style.getPropertyValue('--near')) || 0;
+        var want = near;
+        near = prev + (near - prev) * 0.12;
+        if (near < 0.002) near = 0;
+        if (Math.abs(want - near) > 0.002) settling = true;
+        el.style.setProperty('--near', near.toFixed(3));
+        if (near) {
+          el.style.setProperty('--cx', ((px - r.left) / r.width * 100).toFixed(1) + '%');
+          el.style.setProperty('--cy', ((py - r.top) / r.height * 100).toFixed(1) + '%');
+        }
+      });
+      // keep going until every pool has caught up with the pointer, or a
+      // word the pointer has left would freeze part-lit
+      if (settling) queue();
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(pools); } }
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      px = e.clientX; py = e.clientY;
+      queue();
+    }, { passive: true });
+    window.addEventListener('scroll', queue, { passive: true });
+    document.addEventListener('mouseleave', function () { px = py = -1e4; queue(); });
+  }
+
+  /* ── CURSOR-LIT EDGES ──────────────────────────────────────────
+     Points each box's edge arc at the cursor (see "CURSOR-LIT EDGE GLOW"
+     in styles.css). --light-a is the angle from the box's centre to the
+     light, clockwise from straight up, which is how conic-gradient counts;
+     --light-i brightens the edge as the light gets closer.
+
+     Only boxes on screen are touched (an IntersectionObserver keeps that
+     set), and the loop runs only while the light is still travelling, so
+     a parked cursor costs nothing. The light itself is eased toward the
+     pointer, which also keeps the arcs from snapping when it jumps.
+
+     No cursor (touch, or before the first move): the source sits above
+     the middle of the viewport, so scrolling alone sweeps the light
+     around each box as it passes. Reduced motion gets that same fixed
+     source and nothing more. */
+  var LIT = '.btn,.tier,.quote,.tiers,.quotes,.form,.cta__copy,.cta__shot,' +
+            '.tiernotes,.alsotile,.plaque,.portrait,.circle__band,' +
+            '.brand__mark,.four__node,.burger,.toast';
+  var LIGHT_REACH = 700;     // px from a box at which its edge is dimmest
+
+  function edgeLight() {
+    var boxes = [].slice.call(document.querySelectorAll(LIT));
+    if (!boxes.length) return;
+
+    var visible = boxes;
+    if ('IntersectionObserver' in window) {
+      var seen = [];
+      visible = seen;
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var i = seen.indexOf(e.target);
+          if (e.isIntersecting && i < 0) seen.push(e.target);
+          else if (!e.isIntersecting && i >= 0) seen.splice(i, 1);
+        });
+        queue();
+      }, { rootMargin: '80px 0px' });
+      boxes.forEach(function (b) { io.observe(b); });
+    }
+
+    function fixedSource() { return { x: window.innerWidth / 2, y: -window.innerHeight * 0.25 }; }
+    var target = fixedSource();
+    var light = { x: target.x, y: target.y };
+    var hasPointer = false, running = false;
+
+    function paint() {
+      // read every rect first, then write, so layout is computed once
+      var rects = visible.map(function (b) { return b.getBoundingClientRect(); });
+      visible.forEach(function (b, n) {
+        var r = rects[n];
+        if (!r.width && !r.height) return;            // display:none (closed dropdown)
+        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        var ang = Math.atan2(light.x - cx, cy - light.y) * 180 / Math.PI;
+        // distance to the box's nearest edge, 0 when the light is inside it
+        var dx = Math.max(r.left - light.x, 0, light.x - r.right);
+        var dy = Math.max(r.top - light.y, 0, light.y - r.bottom);
+        var near = 1 - Math.min(Math.sqrt(dx * dx + dy * dy) / LIGHT_REACH, 1);
+        b.style.setProperty('--light-a', ang.toFixed(1) + 'deg');
+        b.style.setProperty('--light-i', (hasPointer ? 0.3 + 0.7 * near : 0.7).toFixed(2));
+      });
+    }
+    function frame() {
+      if (!hasPointer) target = fixedSource();
+      var ease = reduce.matches ? 1 : 0.2;
+      light.x += (target.x - light.x) * ease;
+      light.y += (target.y - light.y) * ease;
+      paint();
+      if (Math.abs(target.x - light.x) > 0.5 || Math.abs(target.y - light.y) > 0.5) {
+        requestAnimationFrame(frame);
+      } else {
+        running = false;
+      }
+    }
+    function queue() {
+      if (!running) { running = true; requestAnimationFrame(frame); }
+    }
+
+    if (!reduce.matches) {
+      window.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        if (!hasPointer) { hasPointer = true; light.x = e.clientX; light.y = e.clientY; }
+        target = { x: e.clientX, y: e.clientY };
+        queue();
+      }, { passive: true });
+    }
+    // boxes move under a still light when the page scrolls or reflows
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    // dropdowns open on hover/focus and need their angle before they show
+    document.addEventListener('focusin', queue);
+    queue();
   }
 
   if (document.readyState === 'loading') {

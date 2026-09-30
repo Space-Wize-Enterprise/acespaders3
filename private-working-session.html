@@ -3,22 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/png" href="assets/icons/favicon-192.png">
-<title>Commitments — Ace Spaders</title>
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<title>Private Working Session — Ace Spaders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<script async src="https://js.stripe.com/v3/buy-button.js"></script>
+<link rel="stylesheet" href="companion.css">
 <script>document.documentElement.classList.replace('no-js','js');</script>
 </head>
 <body>
 
 <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0"><defs>
-  <symbol id="i-spade" viewBox="0 0 24 24"><path d="M12 2.2c-.45 1.7-3.05 4.1-5.25 6C4.85 9.85 3.55 11.5 3.55 13.5c0 2.6 1.9 4.35 4.3 4.35 1.3 0 2.4-.5 3.1-1.5-.12 2.35-.9 4.05-2 5.05h6.1c-1.1-1-1.88-2.7-2-5.05.7 1 1.8 1.5 3.1 1.5 2.4 0 4.3-1.75 4.3-4.35 0-2-1.3-3.65-3.2-5.3-2.2-1.9-4.8-4.3-5.25-6Z"/></symbol>
+  <symbol id="i-spade" viewBox="0 0 24 24"><image href="assets/icons/favicon-192.png" x="0" y="0" width="24" height="24"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M12.5 6l6 6-6 6"/></symbol>
 </defs></svg>
 
+<!-- The home hero, exactly: same stage, same spotlight, same type ramp. No
+     [data-hero], so heroChoreography() stays unbound — see styles.css.
+     One white title line, no gold second line. -->
 <!-- ══════════════ NAV ══════════════
      Same header as index.html. The in-page anchors are absolute here
      (index.html#about) because the sections they name live on the
@@ -36,10 +42,12 @@
         <li class="nav__item nav__item--sub">
           <a href="index.html#about">About</a>
           <ul class="nav__sub">
-            <li><a href="meetings.html">Meetings</a></li>
-            <li><a href="commitments.html">Commitments</a></li>
-            <li><a href="public-speaking.html">Public Speaking</a></li>
             <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+            <li><a href="advisory.html">Ongoing Private Advisory</a></li>
+            <li><a href="private-working-session.html">Private Working Session</a></li>
+            <li><a href="#" class="js-ace-ask" data-ace-topic="onsite">On-Site Assignments</a></li>
+            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="index.html#about">Ace Spaders</a></li>
           </ul>
         </li>
         <li class="nav__item nav__item--sub">
@@ -56,7 +64,6 @@
             <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
           </ul>
         </li>
-        <li><a href="contact.html">Contact</a></li>
       </ul>
     </nav>
 
@@ -76,11 +83,12 @@
         <button class="mnav__toggle" type="button" aria-expanded="false"
                 aria-controls="msub-about" data-mtoggle>About</button>
         <ul class="mnav__sub" id="msub-about" hidden>
-          <li><a href="index.html#about">About Ace</a></li>
-          <li><a href="meetings.html">Meetings</a></li>
-          <li><a href="commitments.html">Commitments</a></li>
-          <li><a href="public-speaking.html">Public Speaking</a></li>
           <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+          <li><a href="advisory.html">Ongoing Private Advisory</a></li>
+          <li><a href="private-working-session.html">Private Working Session</a></li>
+          <li><a href="#" class="js-ace-ask" data-ace-topic="onsite">On-Site Assignments</a></li>
+          <li><a href="public-speaking.html">Public Speaking</a></li>
+          <li><a href="index.html#about">Ace Spaders</a></li>
         </ul>
       </li>
       <li class="mnav__group">
@@ -101,92 +109,86 @@
           <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
         </ul>
       </li>
-      <li><a href="contact.html">Contact</a></li>
     </ul>
   </nav>
   <a class="btn btn--gold mnav__cta" href="contact.html">Start the Conversation</a>
 </div>
 
-<!-- The home hero, exactly: same stage, same spotlight, same type ramp. No
-     [data-hero], so heroChoreography() stays unbound — see styles.css.
-     One white title line, no gold second line. -->
-<section class="hero hero--page" aria-label="Commitments">
+<section class="hero hero--page" aria-label="Private Working Session">
   <div class="hero__stage">
 
     <div class="hero__content">
       <a class="hero__back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg> Back</a>
 
       <h1 class="hero__h1">
-        <span class="hero__line">Commitments</span>
+        <span class="hero__line">Private Working Session</span>
       </h1>
 
-      <p class="hero__sub">A Commitment is a private, one-on-one working relationship with Ace for a minimum of 90 days. It is designed for people who want consistent access to Ace’s time, insight, and support without the group setting of the <a href="mastermind-membership.html">Invested Aces Mastermind</a> or <a href="group-activities.html">Ace’s Group Activities</a>.</p>
+      <p class="hero__tagline">Like Lucy van Pelt: “Psychiatric Help 5¢ - The Doctor Is In”</p>
 
-      <p class="hero__sub">The exact scope is built around what you need. It can include advisory, strategy, project oversight-style input, on-site visits, <a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a>, and other forms of direct support, depending on what is agreed.</p>
 
-      <h2 class="hero__h3">Minimum Structure</h2>
-      <ul class="hero__list">
-        <li>Three 2-hour Meetings per month</li>
-        <li>Two 1-hour calls per month for on-the-spot input or insights</li>
-      </ul>
+      <p class="hero__sub">A standalone working session with Ace.</p>
+      <p class="hero__sub">This is designed for people who need a clear read and usable next steps, without committing to ongoing access.</p>
+      <p class="hero__sub">The session can be for an immediate problem you’re facing, to help you move towards a specific goal more effectively, or to determine which path to take when the road ahead is uncertain.</p>
 
-      <p class="hero__sub">Unused Meetings and on-the-spot calls do not carry over to the following month.</p>
-      <p class="hero__sub">This is the baseline. Anything beyond these minimums (or a different mix of time and support) is discussed and quoted separately.</p>
 
-      <h2 class="hero__h3">Pricing</h2>
-      <p class="hero__sub">The minimum Commitment is $1,000 per month for 3 months.</p>
-      <p class="hero__sub">Final pricing is based on the scope of access and support you request. You will be quoted a flat monthly rate for the agreed scope. Any requests that fall outside the signed agreement are billed additionally.</p>
+      <h2 class="hero__h3">At a Glance</h2>
+      <dl class="spec spec--page">
+        <div><dt>Fee</dt><dd class="tier__inv">$500 CAD</dd></div>
+        <div><dt>Format</dt><dd>One Private Meeting (in-person, online, or phone)</dd></div>
+        <div><dt>Best for</dt><dd>People who want straightforward and actionable insights for one situation now, and/or who want to determine fit within one meeting.</dd></div>
+      </dl>
 
-      <h2 class="hero__h3">How It Works</h2>
-      <!-- An ordered list rather than the unordered ones used elsewhere:
-           these are sequential steps and the numbering carries meaning.
-           See the .hero__list--num modifier in styles.css. -->
-      <ol class="hero__list hero__list--num">
-        <li>Pay the $200 deposit to secure an initial Meeting.</li>
-        <li>Ace’s Assistant will send you a short set of questions.</li>
-        <li>Once answered, a 60-Minute Meeting with Ace is scheduled (it may run longer at his discretion).</li>
-        <li>If you both decide to move forward into a Commitment within the following month, the $200 is credited toward your first month. If not, it is non-refundable.</li>
-        <li>Scope, frequency, and pricing are finalized in a signed agreement.</li>
+      <h2 class="hero__h3">The Approach</h2>
+      <ol class="steps">
+        <li class="step"><p class="step__n">01</p><h3 class="step__t">Inquiry</h3>
+          <p>You share your issue and any relevant context. Ace listens and asks the questions that are needed. The conversation can be direct or more casual and situational.</p></li>
+        <li class="step"><p class="step__n">02</p><h3 class="step__t">Assessment</h3>
+          <p>Discussions are considered before Ace offers his thoughts on any next steps. He may suggest a new move, a small tweak to what you are already doing, or confirmation to stay the course.</p></li>
+        <li class="step"><p class="step__n">03</p><h3 class="step__t">Recap</h3>
+          <p>You go over the situation with Ace once more. He provides a concise recap of the options on the table, so you have a good grasp of what you can do next.</p></li>
+        <li class="step"><p class="step__n">04</p><h3 class="step__t">Next Steps</h3>
+          <p>Book an additional Private Working Session, or employ Ace’s Ongoing Private Advisory service. Remind yourself of any advice/steps, and follow it to the best of your ability.</p></li>
       </ol>
 
-      <p class="hero__sub">Ongoing Meetings and requests are scheduled through Ace’s Assistant (or directly with Ace when appropriate).</p>
-
-      <h2 class="hero__h3">Important Notes</h2>
-      <p class="hero__sub">Commitments do not include access to Mastermind Meetings or Group Activities (though you may hold both a Commitment and a Mastermind Membership at the same time).</p>
-      <p class="hero__sub">No refunds. Cancelling does not release you from the payment obligations in the agreement.</p>
-      <p class="hero__sub">At the end of the 90 days the Commitment is renewable, and the scope and rate can be adjusted by mutual agreement.</p>
+      <p class="hero__sub hero__small">Private Working Sessions are $500 for a 90-120-minute meeting and are scheduled through Ace’s Assistant. Allow one-two business days for scheduling.</p>
+      <p class="hero__sub hero__small">Come ready to discuss the situation as you currently see it and answer questions honestly. You do not need a polished brief. Prior context helps when it exists, but it is not required.</p>
+      <p class="hero__sub hero__small">This session covers one issue. Additional issues or a continued working relationship with Ace are discussed separately.</p>
 
       <div class="hero__cta">
-        <stripe-buy-button
-          buy-button-id="buy_btn_1U7nHOIy2nfF4ECQTF7LGwZk"
-          publishable-key="pk_live_51PHBn7Iy2nfF4ECQnWYPr9qgNjIa4gjXzTDU3Dmn8n8ZvRnx1F6yPyizbZ2dYhJ9BvRr2WUvmbkuH5ZYUNT95m0I00RnsDOK14"
-        >
-        </stripe-buy-button>
+        <a class="btn btn--gold" href="contact.html">Get Started</a>
       </div>
 
+      <p class="hero__note">If one session is not enough, or you want Ace to be available for on-the-spot calls between sessions, look at <a href="advisory.html">Ongoing Private Advisory</a>.</p>
       <a class="hero__back hero__back--bottom" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg> Back</a>
     </div>
 
   </div>
 </section>
-
 <!-- ══════════════ 11. FOOTER ══════════════ -->
 <footer class="foot">
   <div class="wrap">
     <div class="foot__grid">
       <div class="foot__brand">
-        <span class="brand__mark brand__mark--lg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spade"></use></svg></span>
-        <p class="foot__word">ACE SPADERS</p>
-        <blockquote class="foot__quote">"If you're going to suffer, suffer success. I Love Gold and Gold People."</blockquote>
+        <div class="foot__lockup">
+          <span class="brand__mark brand__mark--lg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spade"></use></svg></span>
+          <p class="foot__word">ACE SPADERS</p>
+        </div>
+        <blockquote class="foot__quote">"If you're gonna suffer, suffer success. I Love Gold &amp; Gold People."</blockquote>
         <p class="foot__quote-by">- Matthew Ferguson</p>
 
+        <p class="foot__addr">1281 Hornby St, Vancouver, BC V6Z 0G8<br><span class="foot__addr-note">By appointment only</span></p>
+
         <blockquote class="foot__quote">"Understanding people just takes a willingness to Listen."</blockquote>
-        <p class="foot__quote-by">- T. Queen of Hearts</p>
+        <p class="foot__quote-by">- T, Queen Of Hearts</p>
       </div>
       <div class="foot__col">
         <nav class="foot__nav" aria-label="The work">
           <p class="foot__h">The work</p>
           <ul>
+            <li><a href="advisory.html">Ongoing Private Advisory</a></li>
+            <li><a href="private-working-session.html">Private Working Session</a></li>
+            <li><a href="#" class="js-ace-ask" data-ace-topic="onsite">Onsite Assignments</a></li>
             <li><a href="mastermind-membership.html">The Invested Aces Mastermind</a></li>
             <li><a href="group-activities.html">Ace’s Group Activities</a></li>
           </ul>
@@ -204,8 +206,8 @@
         <nav class="foot__nav" aria-label="Also available">
           <p class="foot__h">Also available</p>
           <ul>
-            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
-            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="premium-pickup-transport.html">Premium pickup &amp; transport</a></li>
+            <li><a href="public-speaking.html">Public speaking</a></li>
           </ul>
         </nav>
 
@@ -223,7 +225,7 @@
         <nav class="foot__nav" aria-label="Start">
           <p class="foot__h">Start</p>
           <ul>
-            <li><a href="index.html#contact">Apply to the Mastermind</a></li>
+             <li><a href="mastermind-application.html">Apply to the Mastermind</a></li>
             <li><a href="index.html#contact">Book an Assessment Call</a></li>
             <li><a href="mailto:info@acespaders.com">info@acespaders.com</a></li>
           </ul>
@@ -232,16 +234,10 @@
         <nav class="foot__nav foot__nav--stacked" aria-label="Hire Ace's Webmaster">
           <p class="foot__h">Hire Ace's Webmaster</p>
           <ul>
-            <li><a href="https://spacewize.dev/webdev/" target="_blank" rel="noopener noreferrer">spacewize.dev<wbr>/webdev</a></li>
+            <li><a href="https://spacewize.dev/webdev" target="_blank" rel="noopener noreferrer">spacewize.dev/webdev</a></li>
           </ul>
         </nav>
 
-        <nav class="foot__nav foot__nav--stacked" aria-label="Location">
-          <p class="foot__h">Location</p>
-          <ul>
-            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=1281+Hornby+St%2C+Vancouver%2C+BC+V6Z+0G8" target="_blank" rel="noopener noreferrer">1281 Hornby St, Vancouver, BC</a><span class="foot__addr-note">By appointment only</span></li>
-          </ul>
-        </nav>
       </div>
     </div>
 
@@ -252,5 +248,12 @@
 </footer>
 
 <script src="main.js" defer></script>
+<!-- Little Ace. knowledge and physics have to be parsed before
+     companion.js runs, and all three are deferred so none of them
+     block the page. -->
+<script src="knowledge.js" defer></script>
+<script src="physics.js" defer></script>
+<script src="companion.js" defer></script>
 </body>
 </html>
+

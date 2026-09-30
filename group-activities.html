@@ -3,18 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/png" href="assets/icons/favicon-192.png">
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Ace’s Group Activities — Ace Spaders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="companion.css">
 <script>document.documentElement.classList.replace('no-js','js');</script>
 </head>
 <body>
 
 <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0"><defs>
-  <symbol id="i-spade" viewBox="0 0 24 24"><path d="M12 2.2c-.45 1.7-3.05 4.1-5.25 6C4.85 9.85 3.55 11.5 3.55 13.5c0 2.6 1.9 4.35 4.3 4.35 1.3 0 2.4-.5 3.1-1.5-.12 2.35-.9 4.05-2 5.05h6.1c-1.1-1-1.88-2.7-2-5.05.7 1 1.8 1.5 3.1 1.5 2.4 0 4.3-1.75 4.3-4.35 0-2-1.3-3.65-3.2-5.3-2.2-1.9-4.8-4.3-5.25-6Z"/></symbol>
+  <symbol id="i-spade" viewBox="0 0 24 24"><image href="assets/icons/favicon-192.png" x="0" y="0" width="24" height="24"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M12.5 6l6 6-6 6"/></symbol>
 </defs></svg>
 
@@ -38,10 +42,12 @@
         <li class="nav__item nav__item--sub">
           <a href="index.html#about">About</a>
           <ul class="nav__sub">
-            <li><a href="meetings.html">Meetings</a></li>
-            <li><a href="commitments.html">Commitments</a></li>
-            <li><a href="public-speaking.html">Public Speaking</a></li>
             <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+            <li><a href="advisory.html">Ongoing Private Advisory</a></li>
+            <li><a href="private-working-session.html">Private Working Session</a></li>
+            <li><a href="#" class="js-ace-ask" data-ace-topic="onsite">On-Site Assignments</a></li>
+            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="index.html#about">Ace Spaders</a></li>
           </ul>
         </li>
         <li class="nav__item nav__item--sub">
@@ -58,7 +64,6 @@
             <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
           </ul>
         </li>
-        <li><a href="contact.html">Contact</a></li>
       </ul>
     </nav>
 
@@ -78,11 +83,12 @@
         <button class="mnav__toggle" type="button" aria-expanded="false"
                 aria-controls="msub-about" data-mtoggle>About</button>
         <ul class="mnav__sub" id="msub-about" hidden>
-          <li><a href="index.html#about">About Ace</a></li>
-          <li><a href="meetings.html">Meetings</a></li>
-          <li><a href="commitments.html">Commitments</a></li>
-          <li><a href="public-speaking.html">Public Speaking</a></li>
           <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
+          <li><a href="advisory.html">Ongoing Private Advisory</a></li>
+          <li><a href="private-working-session.html">Private Working Session</a></li>
+          <li><a href="#" class="js-ace-ask" data-ace-topic="onsite">On-Site Assignments</a></li>
+          <li><a href="public-speaking.html">Public Speaking</a></li>
+          <li><a href="index.html#about">Ace Spaders</a></li>
         </ul>
       </li>
       <li class="mnav__group">
@@ -103,7 +109,6 @@
           <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
         </ul>
       </li>
-      <li><a href="contact.html">Contact</a></li>
     </ul>
   </nav>
   <a class="btn btn--gold mnav__cta" href="contact.html">Start the Conversation</a>
@@ -119,9 +124,12 @@
         <span class="hero__line">Ace’s Group Activities</span>
       </h1>
 
-      <p class="hero__sub">Ace’s Group Activities are regular, in-person gatherings built around shared interests, conversation, and real connection. Complimentary access to most of these activities is included in the <a href="mastermind-membership.html">Invested Aces Mastermind</a> Memberships, as well as first priority to RSVP for others. All are available for individual RSVP drop-ins, but at a higher rate for non-members.</p>
-      <p class="hero__sub">These activities are for people who want to spend time with Ace and others who value direct conversation, personal responsibility, and forward movement. They are not networking events solely for the sake of collecting contacts, or selling your products and services. The expectation is simple: show up ready to participate, respect the room, and contribute to the quality of the time spent together and the insights shared.</p>
-      <p class="hero__sub">What people can expect varies by activity, but the core concept is consistent: practical conversation, shared experience, and proximity to Ace and other members of the network. Some activities are more physical, some more social or strategic, and a few combine both.</p>
+      <p class="hero__tagline">If you can grasp doubling of the penny, and the bundling of the arrows, then this is for you.</p>
+
+      <p class="hero__sub">Ace’s Group Activities are regular, in-person gatherings built around shared interests, conversation, and real connection. Ongoing Private Advisory clients and Invested Aces Mastermind Members receive complimentary access to most of these activities, as well as first priority to RSVP for others.</p> 
+      <p class="hero__sub">All activities are available for public RSVP drop-ins.</p>
+      <p class="hero__sub">These activities are for people who want to spend time with Ace and others who value direct conversation, personal responsibility, and forward movement. The expectation is simple: show up ready to participate, respect the room, and contribute to the quality of the time spent together and the insights shared.</p>
+      <p class="hero__sub">What people can expect varies by activity, but the core concept is consistent: practical conversation, shared experience, and proximity to Ace and others who enjoy the same activity. </p>
       <p class="hero__sub">All attendees will be emailed the Ace Community Code of Conduct. Anyone found in violation will be asked to leave.</p>
 
       <h2 class="hero__h3">Currently Available Activities</h2>
@@ -132,16 +140,14 @@
       </ul>
 
       <h2 class="hero__h3">Activities in Development</h2>
-      <p class="hero__sub">The following activities are not yet running but will be rolled out over time as the Invested Aces Mastermind expands and demand becomes clearer. When new activities are added, Membership pricing will be updated to reflect the increased benefits. Existing members will continue at their current rate, as outlined in their agreement.</p>
+      <p class="hero__sub">The following activities will be rolled out over time as the Invested Aces Mastermind expands and demand becomes clear.</p>
       <ul class="hero__list">
         <li>All Aces VIP Mixer (Vancouver)</li>
-        <li>Aces Trading Club</li>
-        <li>The Claude Club</li>
-        <li>Aces Golf Club (driving range days and full game days) </li>
+        <li>Aces Trading Club (TBD)</li>
+        <li>The Claude Club (Vancouver)</li>
+        <li>Aces Golf Club (Various ranges and courses)</li>
       </ul>
       <br>
-
-      <p class="hero__sub">Joining the Invested Aces Mastermind now locks in founding pricing.</p>
 
       <div class="hero__cta">
         <a class="btn btn--gold" href="mastermind-membership.html">Apply to the Mastermind</a>
@@ -164,18 +170,25 @@
   <div class="wrap">
     <div class="foot__grid">
       <div class="foot__brand">
-        <span class="brand__mark brand__mark--lg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spade"></use></svg></span>
-        <p class="foot__word">ACE SPADERS</p>
-        <blockquote class="foot__quote">"If you're going to suffer, suffer success. I Love Gold and Gold People."</blockquote>
+        <div class="foot__lockup">
+          <span class="brand__mark brand__mark--lg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spade"></use></svg></span>
+          <p class="foot__word">ACE SPADERS</p>
+        </div>
+        <blockquote class="foot__quote">"If you're gonna suffer, suffer success. I Love Gold &amp; Gold People."</blockquote>
         <p class="foot__quote-by">- Matthew Ferguson</p>
 
+        <p class="foot__addr">1281 Hornby St, Vancouver, BC V6Z 0G8<br><span class="foot__addr-note">By appointment only</span></p>
+
         <blockquote class="foot__quote">"Understanding people just takes a willingness to Listen."</blockquote>
-        <p class="foot__quote-by">- T. Queen of Hearts</p>
+        <p class="foot__quote-by">- T, Queen Of Hearts</p>
       </div>
       <div class="foot__col">
         <nav class="foot__nav" aria-label="The work">
           <p class="foot__h">The work</p>
           <ul>
+            <li><a href="advisory.html">Ongoing Private Advisory</a></li>
+            <li><a href="private-working-session.html">Private Working Session</a></li>
+            <li><a href="#" class="js-ace-ask" data-ace-topic="onsite">Onsite Assignments</a></li>
             <li><a href="mastermind-membership.html">The Invested Aces Mastermind</a></li>
             <li><a href="group-activities.html">Ace’s Group Activities</a></li>
           </ul>
@@ -193,8 +206,8 @@
         <nav class="foot__nav" aria-label="Also available">
           <p class="foot__h">Also available</p>
           <ul>
-            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
-            <li><a href="public-speaking.html">Public Speaking</a></li>
+            <li><a href="premium-pickup-transport.html">Premium pickup &amp; transport</a></li>
+            <li><a href="public-speaking.html">Public speaking</a></li>
           </ul>
         </nav>
 
@@ -221,16 +234,10 @@
         <nav class="foot__nav foot__nav--stacked" aria-label="Hire Ace's Webmaster">
           <p class="foot__h">Hire Ace's Webmaster</p>
           <ul>
-            <li><a href="https://spacewize.dev/webdev/" target="_blank" rel="noopener noreferrer">spacewize.dev<wbr>/webdev</a></li>
+            <li><a href="https://spacewize.dev/webdev" target="_blank" rel="noopener noreferrer">spacewize.dev/webdev</a></li>
           </ul>
         </nav>
 
-        <nav class="foot__nav foot__nav--stacked" aria-label="Location">
-          <p class="foot__h">Location</p>
-          <ul>
-            <li><a href="contact.html">1281 Hornby St, Vancouver, BC</a><span class="foot__addr-note">By appointment only</span></li>
-          </ul>
-        </nav>
       </div>
     </div>
 
@@ -241,6 +248,12 @@
 </footer>
 
 <script src="main.js" defer></script>
+<!-- Little Ace. knowledge and physics have to be parsed before
+     companion.js runs, and all three are deferred so none of them
+     block the page. -->
+<script src="knowledge.js" defer></script>
+<script src="physics.js" defer></script>
+<script src="companion.js" defer></script>
 </body>
 </html>
 
