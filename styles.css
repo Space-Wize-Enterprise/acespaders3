@@ -1112,6 +1112,9 @@ html.intro .hero__cue{opacity:0}
 .about{padding-bottom:clamp(1rem,2vw,2rem)}
 .network{padding-top:0}
 .network__quote{max-width:48rem;font-size:clamp(1.05rem,1.6vw,1.3rem);line-height:1.35}
+/* The quote sits in its own band under About, inside the page's .wrap so it lines up with everything else. */
+.maxwell{padding-top:0;padding-bottom:clamp(1.5rem,3vw,3rem)}
+.maxwell .network__cite{margin-bottom:0}
 .network__cite{margin:var(--sp-2) 0 var(--sp-5);
   font-family:var(--f-util);font-variation-settings:"wdth" 112;
   font-size:var(--fs-label);font-weight:600;letter-spacing:.12em;text-transform:uppercase}
