@@ -127,11 +127,89 @@
 
       <p class="hero__sub">Ace is available for keynotes and talks focused on resilience, personal development, and the practical benefits of networking. With more than 20 years of personal experience, focused work, plus time spent meeting and helping others, these are the main subjects he can stay on without a script.
 </p>
-      <p class="hero__sub">He is selective about what he takes on and prefers situations where he is aligned with the message so that he can ensure it lands with the room.</p>
-  
-      <div class="hero__cta">
-        <a class="btn btn--gold" href="index.html#contact">Book Ace to Speak</a>
-      </div>
+      <p class="hero__sub">Given some preparation time, and enough information on the topic, he can also speak on nearly any topic required. However, he is selective about what he takes on. Messages he aligns with are preferred, so that he can ensure it lands with the room. </p>
+      <p class="hero__sub">Most talks run 20 to 45 minutes, plus questions. Although, Ace is fully capable of conducting full-day interactive workshops or discussions on the above-mentioned topics, among others.</p>
+      <p class="hero__sub">To book Ace to speak, fill out the form below.</p>
+
+      <form class="form form--apply" novalidate data-form data-subject="Speaking Request" data-ready="Your request is ready." action="#" method="post">
+        <div class="form__head field--full">
+          <h2 class="form__h">Speaking Request</h2>
+        </div>
+        <div class="field">
+          <label for="s-name">Full name</label>
+          <input id="s-name" name="Full name" type="text" autocomplete="name" required data-msg="Add your name." aria-describedby="e-name">
+          <p class="err" id="e-name" data-err></p>
+        </div>
+        <div class="field">
+          <label for="s-email">Email</label>
+          <input id="s-email" name="Email" type="email" autocomplete="email" required data-msg="Add an email Ace’s Assistant can reply to." aria-describedby="e-email">
+          <p class="err" id="e-email" data-err></p>
+        </div>
+        <div class="field">
+          <label for="s-phone">Phone</label>
+          <input id="s-phone" name="Phone" type="tel" autocomplete="tel" required data-msg="Add a phone number." aria-describedby="e-phone">
+          <p class="err" id="e-phone" data-err></p>
+        </div>
+        <div class="field">
+          <label for="s-org">(Optional) Company/ Organization</label>
+          <input id="s-org" name="(Optional) Company/ Organization" type="text" autocomplete="organization" aria-describedby="e-org">
+          <p class="err" id="e-org" data-err></p>
+        </div>
+        <div class="field field--full">
+          <label for="s-dates">What date(s) would you need Ace?</label>
+          <input id="s-dates" name="What date(s) would you need Ace?" type="text" required data-msg="Please answer this one." aria-describedby="e-dates">
+          <p class="err" id="e-dates" data-err></p>
+        </div>
+        <div class="field field--full">
+          <label for="s-topic">What topic do you want Ace to cover?</label>
+          <textarea id="s-topic" name="What topic do you want Ace to cover?" rows="3" required data-msg="Please answer this one." aria-describedby="e-topic h-topic"></textarea>
+          <p class="hint" id="h-topic">Resilience, personal development, other?</p>
+          <p class="err" id="e-topic" data-err></p>
+        </div>
+        <div class="field field--full">
+          <label for="s-where">Where is the event, and what is the occasion?</label>
+          <textarea id="s-where" name="Where is the event, and what is the occasion?" rows="3" required data-msg="Please answer this one." aria-describedby="e-where"></textarea>
+          <p class="err" id="e-where" data-err></p>
+        </div>
+        <div class="field field--full">
+          <label for="s-format">Talk or full-day workshop, and roughly how long?</label>
+          <input id="s-format" name="Talk or full-day workshop, and roughly how long?" type="text" required data-msg="Please answer this one." aria-describedby="e-format">
+          <p class="err" id="e-format" data-err></p>
+        </div>
+        <div class="field field--full">
+          <label for="s-leave">What do you want people to leave with?</label>
+          <textarea id="s-leave" name="What do you want people to leave with?" rows="3" required data-msg="Please answer this one." aria-describedby="e-leave h-leave"></textarea>
+          <p class="hint" id="h-leave">Motivation, something improved, call to action?</p>
+          <p class="err" id="e-leave" data-err></p>
+        </div>
+        <div class="field field--full">
+          <label for="s-room">Who will be in the room?</label>
+          <textarea id="s-room" name="Who will be in the room?" rows="3" required data-msg="Please answer this one." aria-describedby="e-room h-room"></textarea>
+          <p class="hint" id="h-room">Students, employees, others?</p>
+          <p class="err" id="e-room" data-err></p>
+        </div>
+        <div class="field field--full">
+          <fieldset class="checks" data-checkgroup data-msg="Pick a range.">
+            <legend>Number of attendees?</legend>
+            <ul class="checks__grid">
+            <li><label class="check"><input type="radio" name="Number of attendees?" value="5-20" aria-describedby="e-count"><span>5-20</span></label></li>
+            <li><label class="check"><input type="radio" name="Number of attendees?" value="20-50"><span>20-50</span></label></li>
+            <li><label class="check"><input type="radio" name="Number of attendees?" value="50-200"><span>50-200</span></label></li>
+            <li><label class="check"><input type="radio" name="Number of attendees?" value="200-500"><span>200-500</span></label></li>
+            <li><label class="check"><input type="radio" name="Number of attendees?" value="500-2000"><span>500-2000</span></label></li>
+            <li><label class="check"><input type="radio" name="Number of attendees?" value="2000+"><span>2000+</span></label></li>
+            </ul>
+            <p class="err" id="e-count" data-err></p>
+          </fieldset>
+        </div>
+        <div class="form__foot">
+          <button class="btn btn--gold" type="submit" style="justify-self:start">Submit</button>
+          <p class="form__status" role="status" data-status></p>
+        </div>
+      </form>
+
+      <p class="hero__sub">Ace’s Assistant reviews all requests before bringing them to Ace for consideration.</p>
+      <p class="hero__sub">Please allow 1-2 business days for an email response with Ace’s decision. If it is a fit, Ace’s Assistant will schedule you with Ace for a 30-minute meeting to discuss further.</p>
 
       <a class="hero__back hero__back--bottom" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg> Back</a>
     </div>

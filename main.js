@@ -571,7 +571,7 @@
       pick.appendChild(note);
 
       form.querySelector('.form__foot').appendChild(pick);
-      status.textContent = 'Your application is ready.';
+      status.textContent = form.getAttribute('data-ready') || 'Your application is ready.';
       // move focus so a keyboard or screen-reader user lands on the choices
       row.firstChild.focus();
     }
