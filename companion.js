@@ -342,12 +342,19 @@ const CLIPS={
      6fps lean in, point, and straighten up again in 1.3s; the clip is a
      one-shot, so it then holds the plain stand it ends on. */
   point :{f:[42,43,44,45,46,47,48,49],fps:6,  loop:false,dir:0},
+  /* The other point: arm up, finger to the sky, for when he is standing on
+     something (a tray, a card) with a button overhead. Six drawn frames,
+     1 = the plain stand and 6 = arm fully up; played 1-6, held at the peak
+     for three beats, then 6-1 back to the stand: 14 steps at 8fps = 1.75s,
+     inside POINT_HOLD. dir:0, never mirrored (the raised arm is his right). */
+  pointup:{f:[63,64,65,66,67,68,68,68,68,67,66,65,64,63],fps:8,loop:false,dir:0},
   /* Held up by the hood. Not played on a clock: the frame is chosen from how
-     fast he is being dragged, so fps is unused and clipFrame() special-cases
-     it. The five are ordered by how far the body has swung out from under the
-     pivot. The art swings him to the RIGHT of the hood, which is what
-     trailing behind a hand moving LEFT looks like — hence dir:-1. */
-  drag  :{f:[50,51,52,53,54],        fps:0,  loop:false,dir:-1},
+     the hand is moving (dragPoseNow below), so fps is unused and clipFrame()
+     special-cases it. Thirteen frames in swing order, left to right: 0-3 swung to the LEFT of the
+     hood (0 furthest), 4-6 hanging straight (6 is a happy blink), 7-10 a little
+     to well RIGHT, 11-12 swung furthest right. dir:0 because it
+     swings both ways on its own and must never be mirrored. */
+  drag  :{f:[50,51,52,53,54,55,56,57,58,59,60,61,62],fps:0,loop:false,dir:0},
 };
 /* Vertical bounce while running, in CSS px. The cycle carries its own rise
    and fall now, so this is a light garnish rather than the load-bearing
@@ -377,7 +384,7 @@ img.onload=()=>{
 img.onerror=()=>{pet.hidden=true;shadow.hidden=true;};
 /* WebP, not the PNG the build writes: 435KB against 1.8MB, with the alpha
    identical and colour within ~1.5/255 on average. Re-export after a rebuild. */
-img.src='assets/images/ace-atlas.webp?v=3';   // bump when the sheet changes: the page caches it
+img.src='assets/images/ace-atlas.webp?v=6';   // bump when the sheet changes: the page caches it
 
 function play(name){if(clipName!==name){clipName=name;clipStart=clock;}}
 /* Where a clip has got to. A looping clip wraps; a one-shot holds its last
@@ -535,7 +542,7 @@ let surfaces=[],clock=0,last=0,nextDecision=1.8,lastSurfaceUpdate=-1,scroll=scro
 /* climb: {el, x} while he is going up a block of copy.
    textSurface: the block he climbed, standable for as long as he is on it.
    pointUntil: how long he holds the point once he has landed on a button. */
-let climb=null,textSurface=null,pointUntil=0,waveUntil=0;
+let climb=null,textSurface=null,pointUntil=0,waveUntil=0,pointKind='point';   // pointKind: 'point' (down at the button he is on) or 'pointup'
 /* ── A SCRIPTED VISIT ─────────────────────────────────────────
    The home hero's intro (heroIntro() in main.js) sends him to stand on a
    word and point at it: window.AceCompanion.visit(el,{onPoint,onLeave}).
@@ -617,7 +624,33 @@ function decide(){
    taken once the drag is real, and a fast flick can leave the button before
    any pointermove lands on it — which would strand the gesture. */
 const DRAG_SLOP=6;                  // px of travel before a press is a drag
-const DRAG_STEPS=[150,320,700,1200];// px/s thresholds between the five poses
+/* Which drag frame to show. The body trails the hand: a hand moving RIGHT
+   leaves him swung to the left of the hood, moving LEFT swings him right. The
+   speed picks how far (DRAG_STEPS, px/s), and held still he hangs straight
+   and now and then pulls a face. Indices are into CLIPS.drag.f. */
+const DRAG_STEPS=[70,170,340,620];    // px/s between: straight, a little, some, well, fully
+const DRAG_LEFT=[6,3,1,2,0];          // straight → fully left (hand moving right)
+const DRAG_RIGHT=[6,7,9,10];          // straight → well right (hand moving left); fully = 11-12 alternated
+const DRAG_FACES=[];                  // none: held still he always shows frame 7 (the happy blink)
+let dragSwingV=0,dragStill=0,dragFace=-1,dragFaceUntil=0,dragNextFace=0;
+function dragPoseNow(dt){
+  dragSwingV+=(dragVX-dragSwingV)*Math.min(1,dt*12);     // eased, so the frame does not flicker
+  const v=dragSwingV,a=Math.abs(v);
+  const step=a<DRAG_STEPS[0]?0:a<DRAG_STEPS[1]?1:a<DRAG_STEPS[2]?2:a<DRAG_STEPS[3]?3:4;
+  if(step===0){
+    dragStill+=dt;
+    if(DRAG_FACES.length&&dragFace<0&&dragStill>1.2&&clock>=dragNextFace){
+      dragFace=DRAG_FACES[Math.floor(Math.random()*DRAG_FACES.length)];
+      dragFaceUntil=clock+.7+Math.random()*.6;
+      dragNextFace=clock+2.5+Math.random()*3;
+    }
+    if(dragFace>=0){if(clock<dragFaceUntil)return dragFace;dragFace=-1;}
+    return 6;
+  }
+  dragStill=0;dragFace=-1;
+  if(v>0)return DRAG_LEFT[step];
+  return step<4?DRAG_RIGHT[step]:11+Math.floor(clock*6)%2;
+}
 let dragging=false,dragPointer=null,dragOffX=0,dragOffY=0,
     dragSpeed=0,dragLastT=0,dragDownX=0,dragDownY=0,suppressClick=false;
 /* The hand's velocity, kept as a vector so letting go can throw him. Below
@@ -641,6 +674,7 @@ addEventListener('pointermove',e=>{
     pet.classList.add('is-dragging');
     climb=null;runGoal=null;pendingJump=null;pointUntil=0;
     state.vx=0;state.vy=0;state.ground=null;state.bouncy=false;dragVX=dragVY=0;
+    dragPose=6;dragSwingV=0;dragStill=0;dragFace=-1;dragNextFace=clock+1.5;
   }
   const nx=clampX(e.clientX+dragOffX),dx=nx-state.x;
   const ny=Math.max(-10,Math.min(innerHeight+40,e.clientY+dragOffY)),dy=ny-state.y;
@@ -763,6 +797,20 @@ const POINT_HOLD=2.2;    // seconds he holds the point at a button
    remaining hold is a SENSIBLE length means a nonsense value simply reads
    as "not pointing" and he carries on. */
 function holdingPoint(){const left=pointUntil-clock;return left>0&&left<=POINT_HOLD;}
+/* The nearest button clearly overhead: its bottom edge above his head (he is
+   about 120px tall) and no more than ~520px up, with him under some part of
+   it, give or take 80px. */
+function buttonAbove(){
+  let best=null,bd=1e9;
+  for(const q of perches){
+    if(!q.button)continue;
+    const r=q.el.getBoundingClientRect();
+    if(!r.width||r.bottom>state.y-110||r.bottom<state.y-520)continue;
+    if(state.x<r.left-80||state.x>r.right+80)continue;
+    const d=state.y-r.bottom;if(d<bd){bd=d;best=q;}
+  }
+  return best;
+}
 
 const SURFACE_EDGE=60;
 /* How often a decision made ON THE FLOOR is just "walk somewhere else
@@ -907,8 +955,7 @@ function tick(ts){const dt=Math.min(.035,Math.max(0,(ts-last)/1000||.016));last=
   if(dragging){
     dragSpeed*=Math.pow(.002,dt);   // ~half a second from a hard yank to still
     const decay=Math.pow(.0005,dt);dragVX*=decay;dragVY*=decay;  // a hand that stops, then lets go, drops him
-    dragPose=dragSpeed<DRAG_STEPS[0]?0:dragSpeed<DRAG_STEPS[1]?1
-            :dragSpeed<DRAG_STEPS[2]?2:dragSpeed<DRAG_STEPS[3]?3:4;
+    dragPose=dragPoseNow(dt);
     play('drag');renderSprite(facing);
   }
   else if(stationary){state.x=innerWidth-85;state.y=innerHeight-68;state.vx=0;state.vy=0;state.ground=null;play('idle');renderSprite(1);}
@@ -992,13 +1039,25 @@ function tick(ts){const dt=Math.min(.035,Math.max(0,(ts-last)/1000||.016));last=
      const p=perches[Number(hit.id)];
      if(visit){
        if(hit.id==='visit'){
-         pointUntil=clock+VISIT_POINT;play('point');visit.phase='point';nextDecision=clock+99;
+         pointKind='point';pointUntil=clock+VISIT_POINT;play('point');visit.phase='point';nextDecision=clock+99;
          if(visit.onPoint)visit.onPoint();
        }else if(visit.phase==='back')endVisit(true);
        else{visit.phase='start';}          // came down short: try again from here
      }
-     else if(p&&p.button&&Math.random()<.75){
-       pointUntil=clock+POINT_HOLD;play('point');runGoal=null;nextDecision=pointUntil+.2;
+     else if(p){
+       /* Two ways to point. On a button he can point DOWN at it, as before, or
+          (when there is another button overhead) point UP at that one; the two
+          are used interchangeably. Standing on anything else, a tray or a card,
+          with a button above him, he points up at it. Nothing above and nothing
+          under him that is a button: no gesture. */
+       const up=buttonAbove();
+       if(p.button&&Math.random()<.75){
+         pointKind=(up&&Math.random()<.5)?'pointup':'point';
+         pointUntil=clock+POINT_HOLD;play(pointKind);runGoal=null;nextDecision=pointUntil+.2;
+       }else if(!p.button&&up&&Math.random()<.7){
+         pointKind='pointup';
+         pointUntil=clock+POINT_HOLD;play('pointup');runGoal=null;nextDecision=pointUntil+.2;
+       }
      }
    }}
    if(state.y>innerHeight+60){state.y=innerHeight-16;state.ground='floor';state.vy=state.vx=0;nextDecision=clock+.5;}
@@ -1010,7 +1069,7 @@ function tick(ts){const dt=Math.min(.035,Math.max(0,(ts-last)/1000||.016));last=
       physics beat locomotion, locomotion beats standing still. */
    if(!ascending){
      if(clock<waveUntil&&state.ground!==null)play('wave');
-     else if(holdingPoint())play('point');
+     else if(holdingPoint())play(pointKind);
      else if(pendingJump)play('crouch');
      else if(clock<landingUntil)play('land');
      else if(state.ground===null)play(state.vy<-180?'rise':state.vy<100?'apex':'fall');
