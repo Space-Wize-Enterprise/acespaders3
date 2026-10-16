@@ -998,6 +998,15 @@
       else steel.forEach(function (el) { el.style.setProperty('--near', '0'); });
     }
 
+    /* A first-time visitor sees the waitlist gate (gate.js) before anything else. The intro waits behind it
+       and plays when the gates have opened, instead of running unseen underneath them. */
+    if (root.classList.contains('gate-locked')) {
+      document.addEventListener('ace:gate-open', play, { once: true });
+      return;
+    }
+    play();
+
+    function play() {
     if (!root.classList.contains('intro')) { handOver(); return; }
     window.scrollTo(0, 0);
 
@@ -1145,6 +1154,7 @@
     addEventListener('keydown', skip, true);
     addEventListener('wheel', hold, { passive: false });
     addEventListener('touchmove', hold, { passive: false });
+    }
   }
 
   /* ── boot ──────────────────────────────────────────────────── */

@@ -156,6 +156,7 @@
       root.classList.remove('gate-locked');
       if (scene) { try { scene.dispose(); } catch (e) {} scene = null; }
       if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
+      try { document.dispatchEvent(new Event('ace:gate-open')); } catch (e) {}   // main.js plays the home intro now
     };
     if (REDUCED) { done(); return; }
     if (scene) {

@@ -37,7 +37,10 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||location.hash)return;
   if('scrollRestoration' in history)history.scrollRestoration='manual';
   d.classList.add('intro','intro-lock');
-  setTimeout(function(){d.classList.remove('intro','intro-lock');},12000);
+  // the waitlist gate (gate.js) holds the intro back until it opens, so the safety net restarts then
+  function off(){if(!d.classList.contains('gate-locked'))d.classList.remove('intro','intro-lock');}
+  var fail=setTimeout(off,12000);
+  document.addEventListener('ace:gate-open',function(){clearTimeout(fail);fail=setTimeout(off,12000);});
 }catch(e){}})();
 </script>
 <script src="gate.js?v=1"></script>
