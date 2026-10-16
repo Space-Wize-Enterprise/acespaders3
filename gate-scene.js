@@ -1,0 +1,395 @@
+/* ACE SPADERS — the waitlist gate's 3D scene: pearly golden gates.
+
+   Loaded by gate.js (dynamic import) only for a visitor who has not joined
+   yet, so nobody else downloads three.js. If anything here fails (no WebGL,
+   the CDN is unreachable) gate.js shows the plain gate instead.
+
+   The sequence: the two gate halves stand open, swung out toward the viewer
+   from hinges at the screen edges; they swing shut, meet in the middle with a
+   small rebound and a flash of light off the gold, and only then does the
+   waitlist card appear over them. Behind the bars, on a bank of light, Little
+   Ace runs back and forth using the run cycle from his sprite sheet. When the
+   visitor joins, the gates swing open again and the page is revealed.
+
+   start(host, opts) -> { closed: Promise, open(): Promise, dispose() }
+     host     the element the canvas goes into (fills it)
+     opts     { reduced: bool, atlasUrl: string } */
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
+import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js/+esm';
+
+const OPEN = 1.42;            // rad: how far each half stands open toward the viewer (~81deg)
+const SWING = 2.6;            // s from open to the moment the halves meet: slow and heavy
+const SETTLE = 0.9;           // s of rebound after they meet
+const DELAY = 0.8;            // s before the swing starts, so the open gates register first
+const CAM_Z = 14, FOV = 38;
+
+// Sprite sheet: 8 columns x 9 rows of 240x280 cells; the run cycle is cells 13-20 at 11fps (as in companion.js).
+const COLS = 8, ROWS = 9, RUN = [13, 14, 15, 16, 17, 18, 19, 20], RUN_FPS = 11, IDLE = 0;
+
+export function start(host, opts = {}) {
+  const reduced = !!opts.reduced;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.setClearColor(0x060505, 1);
+  const cv = renderer.domElement;
+  cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
+  host.appendChild(cv);
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  scene.environment = envRT.texture;
+  scene.environmentIntensity = 0.9;
+
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+  camera.position.set(0, 0, CAM_Z);
+
+  // ── light ──────────────────────────────────────────────────────────
+  scene.add(new THREE.AmbientLight(0xfff1d6, 0.25));
+  const key = new THREE.DirectionalLight(0xfff0dc, 2.2);
+  key.position.set(-6, 7, 9);
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xbfd3ff, 0.45);
+  fill.position.set(7, -2, 6);
+  scene.add(fill);
+  const glow = new THREE.PointLight(0xffcf7a, 6, 30, 1.6);      // the light beyond the gates: a soft rim on the bars
+  glow.position.set(0, 1.2, -3.5);
+  scene.add(glow);
+  const flash = new THREE.PointLight(0xfff4d6, 0, 14, 1.4);     // the glint when the halves meet
+  flash.position.set(0, 0.6, 2.5);
+  scene.add(flash);
+
+  // ── materials ──────────────────────────────────────────────────────
+  const gold = new THREE.MeshPhysicalMaterial({ color: 0xd99a3e, metalness: 1, roughness: 0.26, clearcoat: 0.3, clearcoatRoughness: 0.25 });   // rich, warm gold
+  const goldDeep = new THREE.MeshPhysicalMaterial({ color: 0xb47628, metalness: 1, roughness: 0.34 });
+  const pearl = new THREE.MeshPhysicalMaterial({
+    color: 0xf7f1e4, metalness: 0, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08,
+    sheen: 1, sheenColor: new THREE.Color(0xffe2bd), sheenRoughness: 0.35,
+    iridescence: 0.85, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 520]
+  });
+  const disposables = [gold, goldDeep, pearl, envRT, pmrem];
+
+  // ── the world behind the gates: a bank of light, drifting motes, Little Ace ──
+  const back = new THREE.Group();
+  scene.add(back);
+  const skyTex = new THREE.CanvasTexture(paintSky());
+  skyTex.colorSpace = THREE.SRGBColorSpace;
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: skyTex, toneMapped: false, depthWrite: false }));
+  sky.position.z = -9;
+  back.add(sky);
+  disposables.push(skyTex, sky.geometry, sky.material);
+
+  const MOTES = 60;
+  const moteGeo = new THREE.BufferGeometry();
+  const motePos = new Float32Array(MOTES * 3), moteSeed = new Float32Array(MOTES);
+  for (let i = 0; i < MOTES; i++) {
+    motePos[i * 3] = (Math.random() - 0.5) * 22;
+    motePos[i * 3 + 1] = (Math.random() - 0.5) * 12;
+    motePos[i * 3 + 2] = -2 - Math.random() * 5;
+    moteSeed[i] = Math.random() * 10;
+  }
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+  const moteMat = new THREE.PointsMaterial({ color: 0xffd98a, size: 0.06, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  const motes = new THREE.Points(moteGeo, moteMat);
+  back.add(motes);
+  disposables.push(moteGeo, moteMat);
+
+  // Little Ace: a sprite-sheet plane, run cycle, back and forth on the light bank
+  const ACE_Z = -4.2, ACE_H = 2.3;
+  const ace = new THREE.Group();
+  back.add(ace);
+  let aceTex = null, aceMat = null, aceShadow = null;
+  const aceReady = new Promise((resolve) => {
+    if (!opts.atlasUrl) return resolve(false);
+    new THREE.TextureLoader().load(opts.atlasUrl, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.repeat.set(1 / COLS, 1 / ROWS);
+      t.magFilter = THREE.LinearFilter;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
+      t.anisotropy = 4;
+      aceTex = t;
+      aceMat = new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.04, toneMapped: false, depthWrite: false });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(ACE_H * 240 / 280, ACE_H), aceMat);
+      m.position.y = ACE_H / 2 - 0.06;                       // feet on the group origin
+      ace.add(m);
+      const sh = new THREE.Mesh(new THREE.CircleGeometry(0.55, 32), new THREE.MeshBasicMaterial({ color: 0x3a2a12, transparent: true, opacity: 0.35, depthWrite: false, toneMapped: false }));
+      sh.scale.set(1, 0.18, 1);
+      sh.position.set(0, 0.02, -0.01);
+      ace.add(sh);
+      aceShadow = sh;
+      disposables.push(t, m.geometry, aceMat, sh.geometry, sh.material);
+      resolve(true);
+    }, undefined, () => resolve(false));
+  });
+  function setCell(i) {
+    if (!aceTex) return;
+    const c = i % COLS, r = Math.floor(i / COLS);
+    aceTex.offset.set(c / COLS, 1 - (r + 1) / ROWS);
+  }
+
+  // ── the gates ───────────────────────────────────────────────────────
+  const left = new THREE.Group(), right = new THREE.Group();
+  scene.add(left, right);
+  let built = [];
+
+  function build(W, H) {
+    built.forEach((g) => g.dispose());
+    built = [];
+    [left, right].forEach((p) => { while (p.children.length) p.remove(p.children[0]); });
+    const half = W / 2;
+    left.position.set(-half, 0, 0);
+    right.position.set(half, 0, 0);
+    left.add(gateHalf(half, H));
+    const r = gateHalf(half, H);
+    r.scale.x = -1;                                           // mirror: hinge on the right edge
+    right.add(r);
+  }
+
+  function gateHalf(w, H) {
+    const g = new THREE.Group();
+    const geos = [];
+    const add = (geo, mat, x, y, z = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.z = rz; g.add(m); geos.push(geo); return m; };
+    const bottom = -H / 2 + 0.28;
+    const railLow = -H / 2 + 0.75, railMid = -H * 0.06, railHigh = H * 0.2;
+    const topY = (x) => H * 0.28 + H * 0.13 * Math.pow(Math.min(1, x / w), 2);     // the arch rises to the meeting stile
+    const r = Math.max(0.03, Math.min(0.05, w / 160));
+
+    // stiles
+    add(new THREE.CylinderGeometry(0.1, 0.1, topY(0) - bottom + 0.2, 20), gold, 0.1, (topY(0) + bottom) / 2);
+    add(new THREE.CylinderGeometry(0.075, 0.075, topY(w) - bottom + 0.1, 20), gold, w - 0.06, (topY(w) + bottom) / 2);
+    // rails
+    for (const y of [bottom, railLow, railMid, railHigh]) {
+      const rail = add(new THREE.CylinderGeometry(0.055, 0.055, w - 0.1, 16), goldDeep, w / 2, y, 0, Math.PI / 2);
+      rail.material = y === railMid ? gold : goldDeep;
+    }
+    // the arch, a tube along the top
+    const pts = [];
+    for (let i = 0; i <= 24; i++) { const x = 0.1 + (w - 0.16) * (i / 24); pts.push(new THREE.Vector3(x, topY(x), 0)); }
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, 0.07, 12, false), gold, 0, 0);
+    // bars, with spade finials and pearls where they cross the middle rail
+    const n = Math.max(5, Math.round((w - 0.3) / 0.46));
+    const step = (w - 0.3) / n;
+    const spadeGeo = finialGeometry();
+    geos.push(spadeGeo);
+    const pearlSmall = new THREE.SphereGeometry(0.085, 20, 14);
+    geos.push(pearlSmall);
+    for (let i = 1; i < n; i++) {
+      const x = 0.15 + i * step, top = topY(x);
+      add(new THREE.CylinderGeometry(r, r, top - bottom, 10), gold, x, (top + bottom) / 2);
+      const f = new THREE.Mesh(spadeGeo, gold); f.position.set(x, top + 0.16, 0); f.scale.setScalar(0.2); g.add(f);
+      const p1 = new THREE.Mesh(pearlSmall, pearl); p1.position.set(x, railMid, 0.02); g.add(p1);
+      const p2 = new THREE.Mesh(pearlSmall, pearl); p2.position.set(x, railLow, 0.02); p2.scale.setScalar(0.8); g.add(p2);
+    }
+    // rings between the high rail and the arch, every other gap, each holding a pearl
+    for (let i = 0; i < n; i += 2) {
+      const x = 0.15 + (i + 0.5) * step;
+      const y = (railHigh + Math.min(topY(x), railHigh + 1.4)) / 2;
+      const rad = Math.min(step * 0.42, 0.42);
+      add(new THREE.TorusGeometry(rad, 0.03, 10, 40), gold, x, y);
+      const p = new THREE.Mesh(pearlSmall, pearl); p.position.set(x, y, 0.02); p.scale.setScalar(1.15); g.add(p);
+    }
+    // pearl hinge caps
+    const pearlBig = new THREE.SphereGeometry(0.16, 24, 16);
+    geos.push(pearlBig);
+    for (const y of [topY(0) + 0.12, railMid, bottom + 0.1]) { const p = new THREE.Mesh(pearlBig, pearl); p.position.set(0.1, y, 0.05); g.add(p); }
+    // half of the centre medallion: when the halves meet they make a full ring around a full spade
+    const R = Math.min(0.95, w * 0.3), cy = (railMid + railHigh) / 2;
+    const arc = add(new THREE.TorusGeometry(R, 0.075, 14, 48, Math.PI), gold, w - 0.02, cy, 0.04, Math.PI / 2);
+    arc.rotation.y = 0;
+    const hs = new THREE.Mesh(halfSpadeGeometry(), gold); hs.position.set(w - 0.02, cy, 0.05); hs.scale.setScalar(R * 0.62); g.add(hs);
+    geos.push(hs.geometry);
+    const pc = new THREE.Mesh(pearlSmall, pearl); pc.position.set(w - 0.02 - R, cy, 0.06); pc.scale.setScalar(1.3); g.add(pc);
+    g.dispose = () => geos.forEach((x) => x.dispose());
+    built.push(g);
+    return g;
+  }
+
+  // ── sizing ──────────────────────────────────────────────────────────
+  let W = 1, H = 1, visH0 = 1;
+  function resize() {
+    const w = host.clientWidth || window.innerWidth, h = host.clientHeight || window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    visH0 = 2 * CAM_Z * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    H = visH0 * 0.98;
+    W = visH0 * camera.aspect;
+    build(W, H);
+    const dSky = CAM_Z - sky.position.z, visSky = 2 * dSky * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    sky.scale.set(visSky * camera.aspect * 1.08, visSky * 1.08, 1);
+    const dAce = CAM_Z - ACE_Z, visAce = 2 * dAce * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    ace.position.y = -visAce * 0.31;
+    ace.userData.range = visAce * camera.aspect * 0.42;
+    pose(lastAngle);
+  }
+  let resizeTimer = 0;
+  const onResize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 120); };
+  window.addEventListener('resize', onResize);
+
+  // ── motion ──────────────────────────────────────────────────────────
+  let lastAngle = reduced ? 0 : OPEN;
+  function pose(a) { lastAngle = a; left.rotation.y = -a; right.rotation.y = a; }   // + a = swung toward the viewer
+
+  // The swing: accelerating like a heavy gate pushed shut, a hit, a small bounce back, settled.
+  // Slow to get going, like something heavy, gathering speed all the way in; then one rebound and a smaller one.
+  function closeAngle(t) {
+    if (t <= 0) return OPEN;
+    if (t < SWING) { const p = t / SWING; return OPEN * (1 - Math.pow(p, 2.4)); }
+    const s = (t - SWING) / SETTLE;
+    if (s >= 1) return 0;
+    return 0.045 * Math.abs(Math.sin(2 * Math.PI * s)) * Math.pow(1 - s, 2);      // rebounds off the other half
+  }
+
+  let raf = 0, t0 = 0, mode = reduced ? 'idle' : 'closing', openStart = 0, alive = true;
+  let resolveClosed, resolveOpen;
+  const closed = new Promise((r) => { resolveClosed = r; });
+  let hitAt = -1;
+  let aceX = 0, aceDir = 1, aceT = 0;
+
+  function frame(now) {
+    if (!alive) return;
+    raf = requestAnimationFrame(frame);
+    if (!t0) t0 = now;
+    const t = (now - t0) / 1000;
+
+    if (mode === 'closing') {
+      const tt = t - DELAY;
+      pose(closeAngle(tt));
+      if (tt >= SWING && hitAt < 0) { hitAt = t; }
+      if (tt >= SWING + SETTLE) { mode = 'idle'; pose(0); resolveClosed(); }
+    } else if (mode === 'opening') {
+      const p = Math.min(1, (t - openStart) / 1.05);
+      const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      pose(OPEN * 1.1 * e);
+      if (p >= 1) { mode = 'done'; resolveOpen(); }
+    }
+
+    // the glint when they meet, and a breath of light on the gold the rest of the time
+    const since = hitAt < 0 ? 99 : t - hitAt;
+    flash.intensity = since < 1.2 ? 22 * Math.exp(-since * 4.5) : 0;
+    key.position.x = -6 + Math.sin(t * 0.35) * 2.5;
+    glow.intensity = 6 + Math.sin(t * 0.8) * 0.6;
+    if (since < 0.25 && !reduced) camera.position.x = Math.sin(since * 90) * 0.035 * (1 - since / 0.25);
+    else camera.position.x = 0;
+
+    // motes rise slowly and wrap
+    const pa = moteGeo.attributes.position.array;
+    for (let i = 0; i < MOTES; i++) {
+      pa[i * 3 + 1] += (reduced ? 0 : 0.004) + 0.0015 * Math.sin(t + moteSeed[i]);
+      if (pa[i * 3 + 1] > 6.5) pa[i * 3 + 1] = -6.5;
+    }
+    moteGeo.attributes.position.needsUpdate = true;
+
+    // Little Ace runs back and forth (stands still for reduced motion)
+    if (aceTex) {
+      const range = ace.userData.range || 5;
+      if (reduced) { setCell(IDLE); ace.position.x = range * 0.35; }
+      else {
+        const dt = Math.min(0.05, t - aceT); aceT = t;
+        aceX += aceDir * 2.1 * dt;
+        if (aceX > range) { aceX = range; aceDir = -1; }
+        if (aceX < -range) { aceX = -range; aceDir = 1; }
+        ace.position.x = aceX;
+        ace.scale.x = aceDir;                                // the art runs to the right; mirror for left
+        setCell(RUN[Math.floor(t * RUN_FPS) % RUN.length]);
+        ace.children[0] && (ace.children[0].position.y = ACE_H / 2 - 0.06 + Math.abs(Math.sin(t * Math.PI * RUN_FPS / 4)) * 0.05);
+      }
+      ace.position.z = ACE_Z;
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  resize();
+  pose(reduced ? 0 : OPEN);
+  if (reduced) resolveClosed();
+  raf = requestAnimationFrame(frame);
+
+  const onVis = () => { if (document.hidden) cancelAnimationFrame(raf); else if (alive) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } };
+  document.addEventListener('visibilitychange', onVis);
+
+  return {
+    closed,
+    aceReady,
+    open() {
+      if (reduced || mode === 'done') return Promise.resolve();
+      return new Promise((r) => { resolveOpen = r; openStart = (performance.now() - t0) / 1000; mode = 'opening'; });
+    },
+    dispose() {
+      alive = false;
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVis);
+      built.forEach((g) => g.dispose());
+      disposables.forEach((d) => d && d.dispose && d.dispose());
+      renderer.dispose();
+      try { renderer.forceContextLoss(); } catch (e) {}
+      if (cv.parentNode) cv.parentNode.removeChild(cv);
+    }
+  };
+}
+
+// ── shapes and textures ──────────────────────────────────────────────
+
+// A full spade, used as the finial on top of each bar.
+function finialGeometry() {
+  const s = new THREE.Shape();
+  s.moveTo(0, 1);
+  s.bezierCurveTo(-0.15, 0.62, -0.95, 0.25, -0.95, -0.2);
+  s.bezierCurveTo(-0.95, -0.62, -0.42, -0.78, -0.12, -0.42);
+  s.lineTo(-0.32, -1);
+  s.lineTo(0.32, -1);
+  s.lineTo(0.12, -0.42);
+  s.bezierCurveTo(0.42, -0.78, 0.95, -0.62, 0.95, -0.2);
+  s.bezierCurveTo(0.95, 0.25, 0.15, 0.62, 0, 1);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.07, bevelSegments: 3, curveSegments: 14 });
+  g.center();
+  return g;
+}
+
+// The left half of the centre spade (x <= 0); the mirrored right gate supplies the other half.
+function halfSpadeGeometry() {
+  const s = new THREE.Shape();
+  s.moveTo(0, 1);
+  s.bezierCurveTo(-0.15, 0.62, -0.95, 0.25, -0.95, -0.2);
+  s.bezierCurveTo(-0.95, -0.62, -0.42, -0.78, -0.12, -0.42);
+  s.lineTo(-0.32, -1);
+  s.lineTo(0, -1);
+  s.lineTo(0, 1);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 3, curveSegments: 16 });
+  g.translate(0, 0, -0.07);
+  return g;
+}
+
+// The light beyond the gates: a warm glow over a bank of soft cloud, fading to the site's near-black. No rays.
+function paintSky() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 640;
+  const x = c.getContext('2d');
+  x.fillStyle = '#060505';
+  x.fillRect(0, 0, c.width, c.height);
+  let g = x.createRadialGradient(512, 250, 10, 512, 300, 620);
+  g.addColorStop(0, 'rgba(240,214,160,0.42)');
+  g.addColorStop(0.2, 'rgba(200,160,95,0.28)');
+  g.addColorStop(0.5, 'rgba(110,78,34,0.16)');
+  g.addColorStop(1, 'rgba(6,5,5,0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, c.width, c.height);
+  // cloud bank along the bottom third
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < 140; i++) {
+    const cx = rnd() * c.width, cy = 430 + rnd() * 170, r = 40 + rnd() * 110;
+    const cg = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+    const a = 0.035 + rnd() * 0.045;
+    cg.addColorStop(0, `rgba(255,240,210,${a})`);
+    cg.addColorStop(1, 'rgba(255,240,210,0)');
+    x.fillStyle = cg;
+    x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+  }
+  return c;
+}

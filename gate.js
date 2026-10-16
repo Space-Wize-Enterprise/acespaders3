@@ -5,6 +5,8 @@
    file does nothing on any page, ever again (on that browser).
 
    HOW IT WORKS
+   - The look: pearly golden gates swing shut from the screen edges with Little Ace running behind them, then the
+     card appears (gate-scene.js, three.js). No WebGL, a blocked CDN or a 4s wait: the plain gate shows instead.
    - It runs before the page paints, so the site never flashes up behind it.
    - The email is POSTed to a Google Apps Script web app that appends a row to
      the waitlist sheet, and the gate only opens once that app confirms the save (see tools/waitlist-apps-script.gs for the script and
@@ -28,6 +30,19 @@
   var KEY = 'ace-waitlist-v1';           // bump to ask everyone again (a new list, a new year)
   var COOKIE = 'ace_waitlist_v1';
 
+  /* BOT DEFENCES (the sheet's script, tools/waitlist-apps-script.gs, enforces the same rules, because a bot
+     can post straight at the URL and never touch this page):
+       1. a hidden field a person never sees and a bot fills in
+       2. at least one real (trusted) keystroke/tap/click before it can be sent
+       3. not instant: the send waits until a person-sized moment has passed since the prompt appeared
+       4. an automation flag (navigator.webdriver) means bot
+       5. proof of work: the browser finds a number that makes SHA-256("email|shownAt|n") start with POW_BITS zero
+          bits, about a second of work for a person and a real cost for something firing thousands of times. The
+          sheet checks it again, and refuses a proof it has already seen.
+     A bot caught by 1-4 is shown the same "success" a person would be: it learns nothing and nothing is sent. */
+  var POW_BITS = 16;                     // must match the sheet's script
+  var MIN_MS = 1500;                     // fastest plausible human fill-in
+
   function joined() {
     try { if (localStorage.getItem(KEY)) return true; } catch (e) {}
     try { if (sessionStorage.getItem(KEY + '-session')) return true; } catch (e) {}
@@ -43,6 +58,17 @@
 
   var root = document.documentElement;
   root.classList.add('gate-locked');
+
+  /* The pearly gates (gate-scene.js, three.js from a CDN). Fetched now, while the page is still parsing, so
+     the gates are usually ready by the time the body is. Anything that goes wrong just means the plain gate. */
+  var REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var sceneMod = null;
+  try {
+    var pc = document.createElement('link'); pc.rel = 'preconnect'; pc.href = 'https://cdn.jsdelivr.net'; pc.crossOrigin = '';
+    (document.head || root).appendChild(pc);
+    sceneMod = import('./gate-scene.js?v=1');
+    sceneMod.catch(function () {});
+  } catch (e) { sceneMod = null; }
 
   /* Styles go in first, from the head, so the lock is in force before the
      body exists. Everything in the page is hidden except the gate itself. */
@@ -62,7 +88,7 @@
     '#ace-gate .gate__h span{display:block}' +
     '#ace-gate .gate__h .gate__ask{margin-top:.55em;color:#D9A441}' +
     '#ace-gate form{width:100%;display:grid;gap:.8rem;margin:0}' +
-    '#ace-gate .gate__row{display:flex;gap:.6rem;flex-wrap:wrap}' +
+    '#ace-gate .gate__row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}' +
     '#ace-gate input[type=email]{flex:1 1 15rem;min-width:0;padding:.95rem 1rem;font-size:1.05rem;background:rgba(255,255,255,.06);' +
       'color:#F1EDE6;border:1px solid rgba(241,237,230,.34);border-radius:0;outline:none}' +
     '#ace-gate input[type=email]::placeholder{color:#A29C93}' +
@@ -75,6 +101,18 @@
     '#ace-gate .gate__msg{min-height:1.3em;margin:0;font-size:.9rem;color:#E8836B}' +
     '#ace-gate .gate__hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}' +
     '@media (max-width:520px){#ace-gate button{flex:1 1 100%}}' +
+    '#ace-gate .gate__scene{position:absolute;inset:0;z-index:0;overflow:hidden}' +
+    '#ace-gate .gate__card{position:relative;z-index:1}' +
+    '#ace-gate.gate--scene{background:#060505;place-items:end center;padding-bottom:max(7vh,1.25rem)}' +
+    '#ace-gate.gate--scene .gate__card{width:min(31rem,100%);gap:1.1rem}' +
+    '#ace-gate.gate--scene .gate__h{font-size:clamp(1.3rem,3.6vw,2.05rem)}' +
+    '#ace-gate.gate--scene .gate__mark{display:none}' +
+    '#ace-gate.gate--scene .gate__card{background:rgba(8,7,6,.8);border:1px solid rgba(217,164,65,.45);padding:clamp(1.4rem,4.5vw,2.6rem);' +
+      'box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 90px rgba(217,164,65,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);' +
+      'opacity:0;transform:translateY(18px) scale(.94);pointer-events:none}' +
+    '#ace-gate.gate--scene.gate--ready .gate__card{opacity:1;transform:none;pointer-events:auto;' +
+      'transition:opacity .5s ease,transform .7s cubic-bezier(.2,1.35,.4,1)}' +
+    '#ace-gate.gate--leaving .gate__card{opacity:0!important;transform:scale(.97)!important;transition:opacity .25s ease,transform .25s ease!important}' +
     '@media (prefers-reduced-motion:no-preference){#ace-gate{transition:opacity .35s ease}#ace-gate.gate--out{opacity:0}}';
   (document.head || root).appendChild(css);
 
@@ -104,7 +142,7 @@
     return g;
   }
 
-  var gate, inertObserver;
+  var gate, inertObserver, scene = null;
 
   function lockOthers() {
     var kids = document.body.children;
@@ -114,16 +152,65 @@
     if (inertObserver) inertObserver.disconnect();
     var kids = document.body.children;
     for (var i = 0; i < kids.length; i++) kids[i].removeAttribute('inert');
-    root.classList.remove('gate-locked');
-    var done = function () { if (gate && gate.parentNode) gate.parentNode.removeChild(gate); };
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) done();
-    else { gate.classList.add('gate--out'); setTimeout(done, 400); }
+    var done = function () {
+      root.classList.remove('gate-locked');
+      if (scene) { try { scene.dispose(); } catch (e) {} scene = null; }
+      if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
+    };
+    if (REDUCED) { done(); return; }
+    if (scene) {
+      gate.classList.add('gate--leaving');
+      scene.open().then(function () { gate.classList.add('gate--out'); setTimeout(done, 380); });
+    } else { gate.classList.add('gate--out'); setTimeout(done, 400); }
+  }
+
+  function proofOfWork(email, shownAt) {
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.resolve(null);
+    var enc = new TextEncoder(), base = email + '|' + shownAt + '|', n = 0, BATCH = 512;
+    function ok(b) { return b[0] === 0 && b[1] === 0; }            // POW_BITS = 16
+    function step() {
+      var jobs = [];
+      for (var i = 0; i < BATCH; i++) jobs.push(crypto.subtle.digest('SHA-256', enc.encode(base + (n + i))));
+      return Promise.all(jobs).then(function (res) {
+        for (var i = 0; i < res.length; i++) if (ok(new Uint8Array(res[i]))) return n + i;
+        n += BATCH;
+        return new Promise(function (r) { setTimeout(r, 0); }).then(step);   // let the page breathe between batches
+      });
+    }
+    return step();
   }
 
   function init() {
     gate = build();
     document.body.appendChild(gate);
     lockOthers();
+    var card = gate.querySelector('.gate__card');
+    var shown = false;
+    function reveal() {
+      if (shown) return; shown = true;
+      gate.classList.add('gate--ready');
+      card.removeAttribute('inert');
+      setTimeout(function () { try { gate.querySelector('input[type=email]').focus({ preventScroll: true }); } catch (e) {} }, 120);
+    }
+    function plain() { gate.classList.remove('gate--scene'); reveal(); }
+    if (sceneMod) {
+      gate.classList.add('gate--scene');
+      card.setAttribute('inert', '');
+      var host = document.createElement('div'); host.className = 'gate__scene'; gate.insertBefore(host, card);
+      // A slow or blocked CDN never keeps anyone waiting: no scene after 4s means the plain gate. If the scene is
+      // already running (only the swing is slow, e.g. a struggling device), keep it and just show the card on it.
+      var fallback = setTimeout(function () {
+        if (!scene) plain();
+        else fallback = setTimeout(reveal, 6000);        // the swing takes ~4.3s; a struggling device still gets the card
+      }, 4000);
+      sceneMod.then(function (m) {
+        if (shown) return;
+        scene = m.start(host, { reduced: REDUCED, atlasUrl: 'assets/images/ace-atlas.webp?v=6' });
+        return scene.closed.then(function () { clearTimeout(fallback); setTimeout(reveal, REDUCED ? 0 : 260); });
+      }).catch(function () { clearTimeout(fallback); if (host.parentNode) host.parentNode.removeChild(host); scene = null; plain(); });
+    } else {
+      reveal();
+    }
     // Little Ace and friends add themselves to <body> after load: keep them out of reach while locked.
     if ('MutationObserver' in window) {
       inertObserver = new MutationObserver(function (list) {
@@ -134,6 +221,10 @@
       inertObserver.observe(document.body, { childList: true });
     }
 
+    var shownAt = Date.now(), human = false;
+    ['keydown', 'pointerdown', 'touchstart', 'click'].forEach(function (t) {
+      gate.addEventListener(t, function (e) { if (e.isTrusted) human = true; }, true);
+    });
     var form = gate.querySelector('form');
     var input = form.elements.email;
     var hp = form.elements.website;
@@ -157,7 +248,8 @@
         return;
       }
       // a person never fills the hidden field; a bot usually does. Look like success, send nothing.
-      if (hp.value) { remember(true); unlock(); return; }
+      var bot = !!hp.value || !human || navigator.webdriver === true;
+      if (bot) { remember(true); unlock(); return; }
 
       if (!WAITLIST_URL) {
         if (window.console) console.warn('[gate] WAITLIST_URL is empty: the email was NOT saved anywhere. Opening for this browser session only.');
@@ -167,28 +259,35 @@
       }
 
       busy = true; btn.disabled = true; btn.textContent = 'Sending…'; say('');
-      var body = JSON.stringify({
-        email: email,
-        page: location.pathname.split('/').pop() || 'index.html',
-        referrer: document.referrer || '',
-        time: new Date().toISOString()
-      });
-      // text/plain keeps this a "simple" request (no preflight), and Apps Script answers it with CORS headers, so
-      // the reply can be READ. The visitor is let in only when the sheet itself says it saved the address; a 403,
-      // an outage or a bad deployment shows the error instead of quietly losing the email.
-      fetch(WAITLIST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: body })
-        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-        .then(function (j) {
-          if (!j || j.ok !== true) throw new Error('not saved');
-          remember(true); unlock();
-        })
-        .catch(function () {
-          busy = false; btn.disabled = false; btn.textContent = 'Join the waitlist';
-          say('That did not go through. Please try again in a moment.');
+      function fail() {
+        busy = false; btn.disabled = false; btn.textContent = 'Join the waitlist';
+        say('That did not go through. Please try again in a moment.');
+      }
+      // a person who fills the field and taps in under a second (autofill) simply waits out the rest of MIN_MS
+      var pause = new Promise(function (r) { setTimeout(r, Math.max(0, MIN_MS - (Date.now() - shownAt))); });
+      Promise.all([proofOfWork(email.toLowerCase(), shownAt), pause]).then(function (all) {
+        var nonce = all[0];
+        var body = JSON.stringify({
+          email: email,
+          page: location.pathname.split('/').pop() || 'index.html',
+          referrer: document.referrer || '',
+          shown: shownAt,
+          sent: Date.now(),
+          nonce: nonce,
+          hp: hp.value || ''
         });
+        // text/plain keeps this a "simple" request (no preflight), and Apps Script answers it with CORS headers, so
+        // the reply can be READ. The visitor is let in only when the sheet itself says it saved the address; a 403,
+        // an outage or a bad deployment shows the error instead of quietly losing the email.
+        return fetch(WAITLIST_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: body })
+          .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+          .then(function (j) {
+            if (!j || j.ok !== true) throw new Error('not saved');
+            remember(true); unlock();
+          });
+      }).catch(fail);
     });
 
-    setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (e) {} }, 60);
 
     // keep the keyboard inside the dialog
     gate.addEventListener('keydown', function (e) {
