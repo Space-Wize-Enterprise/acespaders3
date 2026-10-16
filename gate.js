@@ -28,7 +28,7 @@
 (function () {
   'use strict';
 
-  var WAITLIST_URL = 'https://script.google.com/macros/s/AKfycbxLDxLCfDY3NeYdsp-DXAWdik_911ZMB-vp_sA5pD1gFhh1vdZGbaZLdYy_IxUKZxdM/exec';                 // <-- the Apps Script web app URL (ends in /exec)
+  var WAITLIST_URL = 'https://script.google.com/macros/s/AKfycbwRub8l8LauagWedq_6iBhvU0G50PWcpYg02KWfncxomim-FAhTo7C16CDK4s1EbYY6/exec';                 // <-- the Apps Script web app URL (ends in /exec)
   var KEY = 'ace-waitlist-v1';           // bump to ask everyone again (a new list, a new year)
   var COOKIE = 'ace_waitlist_v1';
 
