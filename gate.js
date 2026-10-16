@@ -5,9 +5,11 @@
    file does nothing on any page, ever again (on that browser).
 
    HOW IT WORKS
-   - The look: pearly golden gates swing shut from the screen edges with Little Ace running behind them, then the
-     card appears (gate-scene.js, three.js). No WebGL, a blocked CDN or a 4s wait: the plain gate shows instead.
-   - It runs before the page paints, so the site never flashes up behind it.
+   - The look: the page (and the home page's intro) shows first, untouchable, with the gates standing open out of
+     sight at the screen edges. Then pearly golden gates swing shut over it, Little Ace runs behind them, and the
+     card appears (gate-scene.js, three.js). Joining swings them open and the headline shines for a moment
+     (main.js heroShine). No WebGL or a blocked CDN within 4s: the plain gate, which covers the page at once.
+   - It runs in the head, so scrolling and clicking are locked before the page can be used.
    - The email is POSTed to a Google Apps Script web app that appends a row to
      the waitlist sheet, and the gate only opens once that app confirms the save (see tools/waitlist-apps-script.gs for the script and
      the three-minute setup). Paste that web app's URL into WAITLIST_URL below.
@@ -75,7 +77,6 @@
   var css = document.createElement('style');
   css.textContent =
     'html.gate-locked,html.gate-locked body{overflow:hidden!important}' +
-    'html.gate-locked body>*:not(#ace-gate){visibility:hidden!important}' +
     '#ace-gate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;' +
       'padding:max(1.25rem,env(safe-area-inset-top)) max(1.25rem,env(safe-area-inset-right)) max(1.25rem,env(safe-area-inset-bottom)) max(1.25rem,env(safe-area-inset-left));' +
       'overflow:auto;visibility:visible;color:#F1EDE6;font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;' +
@@ -103,7 +104,7 @@
     '@media (max-width:520px){#ace-gate button{flex:1 1 100%}}' +
     '#ace-gate .gate__scene{position:absolute;inset:0;z-index:0;overflow:hidden}' +
     '#ace-gate .gate__card{position:relative;z-index:1}' +
-    '#ace-gate.gate--scene{background:#060505;place-items:end center;padding-bottom:max(7vh,1.25rem)}' +
+    '#ace-gate.gate--scene{background:transparent;place-items:end center;padding-bottom:max(7vh,1.25rem)}' +
     '#ace-gate.gate--scene .gate__card{width:min(31rem,100%);gap:1.1rem}' +
     '#ace-gate.gate--scene .gate__h{font-size:clamp(1.3rem,3.6vw,2.05rem)}' +
     '#ace-gate.gate--scene .gate__mark{display:none}' +
@@ -198,17 +199,26 @@
       gate.classList.add('gate--scene');
       card.setAttribute('inert', '');
       var host = document.createElement('div'); host.className = 'gate__scene'; gate.insertBefore(host, card);
-      // A slow or blocked CDN never keeps anyone waiting: no scene after 4s means the plain gate. If the scene is
-      // already running (only the swing is slow, e.g. a struggling device), keep it and just show the card on it.
-      var fallback = setTimeout(function () {
-        if (!scene) plain();
-        else fallback = setTimeout(reveal, 6000);        // the swing takes ~4.3s; a struggling device still gets the card
-      }, 4000);
+      // No scene within 4s (blocked or slow CDN, no WebGL): the plain gate, which covers the page at once.
+      var fallback = setTimeout(function () { if (!scene) plain(); }, 4000);
       sceneMod.then(function (m) {
         if (shown) return;
         scene = m.start(host, { reduced: REDUCED, atlasUrl: 'assets/images/ace-atlas.webp?v=6' });
-        return scene.closed.then(function () { clearTimeout(fallback); setTimeout(reveal, REDUCED ? 0 : 260); });
-      }).catch(function () { clearTimeout(fallback); if (host.parentNode) host.parentNode.removeChild(host); scene = null; plain(); });
+        clearTimeout(fallback);
+        // The page shows through until the gates close. On the home page that is after its intro has played
+        // (main.js clears the 'intro' class when it finishes; 12s at most); anywhere else, after a moment.
+        var asked = Date.now();
+        (function whenReady() {
+          var intro = document.querySelector('[data-hero]') && root.classList.contains('intro');
+          if (REDUCED || (!intro && Date.now() - asked >= 1200) || Date.now() - asked > 12000) {
+            scene.close();
+            setTimeout(reveal, 7000);                          // the card arrives even if the swing stalls
+            return;
+          }
+          setTimeout(whenReady, 250);
+        })();
+        return scene.closed.then(function () { setTimeout(reveal, REDUCED ? 0 : 260); });
+      }).catch(function () { clearTimeout(fallback); if (host.parentNode) host.parentNode.removeChild(host); scene = null; if (!shown) plain(); });
     } else {
       reveal();
     }

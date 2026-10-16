@@ -998,12 +998,8 @@
       else steel.forEach(function (el) { el.style.setProperty('--near', '0'); });
     }
 
-    /* A first-time visitor sees the waitlist gate (gate.js) before anything else. The intro waits behind it
-       and plays when the gates have opened, instead of running unseen underneath them. */
-    if (root.classList.contains('gate-locked')) {
-      document.addEventListener('ace:gate-open', play, { once: true });
-      return;
-    }
+    /* The intro plays on load for everyone. A first-time visitor watches it with the waitlist gates (gate.js)
+       standing open at the screen edges; the gates swing shut once it has finished. */
     play();
 
     function play() {
@@ -1156,6 +1152,36 @@
     addEventListener('touchmove', hold, { passive: false });
     }
   }
+
+  /* ── HERO SHINE ─────────────────────────────────────────────
+     When the waitlist gates open (gate.js fires 'ace:gate-open'), the headline catches the light for a moment:
+     a heat band sweeps across the steel words, letter by letter, and the gold line flares. The intro itself is
+     not replayed; the visitor already watched it before the gates closed. */
+  function heroShine() {
+    var hero = document.querySelector('[data-hero]');
+    if (!hero || reduce.matches) return;
+    var steel = [].slice.call(hero.querySelectorAll('.hero__steel'));
+    var gold = hero.querySelector('.hero__line--gold');
+    if (!steel.length && !gold) return;
+    steel.forEach(function (el) { el.setAttribute('data-heat-lock', ''); });
+    if (gold) gold.classList.add('is-hot');
+    var t0 = performance.now(), D = 1500;
+    function f(now) {
+      var p = Math.min(1, (now - t0) / D);
+      steel.forEach(function (el, i) {
+        var k = Math.max(0, Math.min(1, p * 1.7 - i * 0.07));
+        el.style.setProperty('--near', (Math.sin(k * Math.PI) * 0.9).toFixed(3));
+        el.style.setProperty('--sx', (10 + k * 85).toFixed(1) + '%');
+      });
+      if (p < 1) requestAnimationFrame(f);
+      else {
+        steel.forEach(function (el) { el.removeAttribute('data-heat-lock'); });
+        setTimeout(function () { if (gold) gold.classList.remove('is-hot'); }, 500);
+      }
+    }
+    requestAnimationFrame(f);
+  }
+  document.addEventListener('ace:gate-open', heroShine);
 
   /* ── boot ──────────────────────────────────────────────────── */
   function init() {

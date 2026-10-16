@@ -17,7 +17,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js/+esm';
 
-const OPEN = 1.42;            // rad: how far each half stands open toward the viewer (~81deg)
+const OPEN = 1.57;            // rad: each half stands open edge-on to the viewer (90deg), out of sight at the screen edge
 const SWING = 2.6;            // s from open to the moment the halves meet: slow and heavy
 const SETTLE = 0.9;           // s of rebound after they meet
 const DELAY = 0.8;            // s before the swing starts, so the open gates register first
@@ -28,12 +28,12 @@ const COLS = 8, ROWS = 9, RUN = [13, 14, 15, 16, 17, 18, 19, 20], RUN_FPS = 11, 
 
 export function start(host, opts = {}) {
   const reduced = !!opts.reduced;
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
-  renderer.setClearColor(0x060505, 1);
+  renderer.setClearColor(0x000000, 0);                         // see-through: the page shows until the gates close
   const cv = renderer.domElement;
   cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
@@ -73,12 +73,13 @@ export function start(host, opts = {}) {
   });
   const disposables = [gold, goldDeep, pearl, envRT, pmrem];
 
+  let veil = 0;                                               // see setVeil() below
   // ── the world behind the gates: a bank of light, drifting motes, Little Ace ──
   const back = new THREE.Group();
   scene.add(back);
   const skyTex = new THREE.CanvasTexture(paintSky());
   skyTex.colorSpace = THREE.SRGBColorSpace;
-  const sky = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: skyTex, toneMapped: false, depthWrite: false }));
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: skyTex, toneMapped: false, depthWrite: false, transparent: true, opacity: 0 }));
   sky.position.z = -9;
   back.add(sky);
   disposables.push(skyTex, sky.geometry, sky.material);
@@ -112,7 +113,7 @@ export function start(host, opts = {}) {
       t.minFilter = THREE.LinearMipmapLinearFilter;
       t.anisotropy = 4;
       aceTex = t;
-      aceMat = new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.04, toneMapped: false, depthWrite: false });
+      aceMat = new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.04, toneMapped: false, depthWrite: false, opacity: veil });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(ACE_H * 240 / 280, ACE_H), aceMat);
       m.position.y = ACE_H / 2 - 0.06;                       // feet on the group origin
       ace.add(m);
@@ -232,6 +233,15 @@ export function start(host, opts = {}) {
 
   // ── motion ──────────────────────────────────────────────────────────
   let lastAngle = reduced ? 0 : OPEN;
+  // The veil: how much of the world behind the gates (glow, motes, Little Ace) is showing. 0 while the page is
+  // visible, rising to 1 as the gates swing shut, back to 0 as they open again.
+  function setVeil(v) {
+    veil = v;
+    sky.material.opacity = v;
+    moteMat.opacity = 0.3 * v;
+    if (aceMat) aceMat.opacity = v;
+    if (aceShadow) aceShadow.material.opacity = 0.35 * v;
+  }
   function pose(a) { lastAngle = a; left.rotation.y = -a; right.rotation.y = a; }   // + a = swung toward the viewer
 
   // The swing: accelerating like a heavy gate pushed shut, a hit, a small bounce back, settled.
@@ -244,7 +254,7 @@ export function start(host, opts = {}) {
     return 0.045 * Math.abs(Math.sin(2 * Math.PI * s)) * Math.pow(1 - s, 2);      // rebounds off the other half
   }
 
-  let raf = 0, t0 = 0, mode = reduced ? 'idle' : 'closing', openStart = 0, alive = true;
+  let raf = 0, t0 = 0, mode = reduced ? 'idle' : 'waiting', openStart = 0, closeStart = 0, alive = true;
   let resolveClosed, resolveOpen;
   const closed = new Promise((r) => { resolveClosed = r; });
   let hitAt = -1;
@@ -256,15 +266,18 @@ export function start(host, opts = {}) {
     if (!t0) t0 = now;
     const t = (now - t0) / 1000;
 
+    if (mode === 'waiting') return;                            // gates edge-on at the screen edges: nothing to draw
     if (mode === 'closing') {
-      const tt = t - DELAY;
+      const tt = t - closeStart - DELAY;
       pose(closeAngle(tt));
+      setVeil(Math.max(0, Math.min(1, tt / (SWING * 0.85))));
       if (tt >= SWING && hitAt < 0) { hitAt = t; }
       if (tt >= SWING + SETTLE) { mode = 'idle'; pose(0); resolveClosed(); }
     } else if (mode === 'opening') {
       const p = Math.min(1, (t - openStart) / 1.05);
       const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      pose(OPEN * 1.1 * e);
+      pose(OPEN * e);
+      setVeil(1 - e);
       if (p >= 1) { mode = 'done'; resolveOpen(); }
     }
 
@@ -306,7 +319,9 @@ export function start(host, opts = {}) {
 
   resize();
   pose(reduced ? 0 : OPEN);
-  if (reduced) resolveClosed();
+  setVeil(reduced ? 1 : 0);
+  renderer.clear();
+  if (reduced) { resolveClosed(); }
   raf = requestAnimationFrame(frame);
 
   const onVis = () => { if (document.hidden) cancelAnimationFrame(raf); else if (alive) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } };
@@ -315,6 +330,12 @@ export function start(host, opts = {}) {
   return {
     closed,
     aceReady,
+    /* Swing shut now (gate.js calls this once the page's intro has played). Safe to call more than once. */
+    close() {
+      if (mode !== 'waiting') return;
+      closeStart = t0 ? (performance.now() - t0) / 1000 : 0;
+      mode = 'closing';
+    },
     open() {
       if (reduced || mode === 'done') return Promise.resolve();
       return new Promise((r) => { resolveOpen = r; openStart = (performance.now() - t0) / 1000; mode = 'opening'; });
