@@ -20,7 +20,7 @@ import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/exam
 const OPEN = 1.57;            // rad: each half stands open edge-on to the viewer (90deg), out of sight at the screen edge
 const SWING = 2.6;            // s from open to the moment the halves meet: slow and heavy
 const SETTLE = 0.9;           // s of rebound after they meet
-const DELAY = 0.8;            // s before the swing starts, so the open gates register first
+const DELAY = 0;              // s before the swing starts (the gates stand out of sight, so there is nothing to wait for)
 const CAM_Z = 14, FOV = 38;
 
 // Sprite sheet: 8 columns x 9 rows of 240x280 cells; the run cycle is cells 13-20 at 11fps (as in companion.js).

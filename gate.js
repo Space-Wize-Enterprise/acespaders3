@@ -206,18 +206,25 @@
         if (shown) return;
         scene = m.start(host, { reduced: REDUCED, atlasUrl: 'assets/images/ace-atlas.webp?v=6' });
         clearTimeout(fallback);
-        // The page shows through until the gates close. On the home page that is after its intro has played
-        // (main.js clears the 'intro' class when it finishes; 12s at most); anywhere else, after a moment.
-        var asked = Date.now();
-        (function whenReady() {
-          var intro = document.querySelector('[data-hero]') && root.classList.contains('intro');
-          if (REDUCED || (!intro && Date.now() - asked >= 1200) || Date.now() - asked > 12000) {
+        // The page shows through until the gates close. On the home page that is the moment Little Ace lands back
+        // on his button after the intro (main.js sets data-intro-done); anywhere else, after a moment. 25s at most.
+        var asked = Date.now(), HOLD = 0;                 // close the instant the signal comes
+        var home = !!document.querySelector('[data-hero]');
+        var doneAt = 0, cued = false, poll = 0;
+        function whenReady() {
+          if (cued) return;
+          var now = Date.now();
+          if (!doneAt && (!home || root.hasAttribute('data-intro-done'))) doneAt = now;
+          if (REDUCED || (doneAt && now - doneAt >= (home ? HOLD : 1200)) || now - asked > 25000) {
+            cued = true; clearTimeout(poll);
             scene.close();
             setTimeout(reveal, 7000);                          // the card arrives even if the swing stalls
             return;
           }
-          setTimeout(whenReady, 250);
-        })();
+          poll = setTimeout(whenReady, 200);
+        }
+        document.addEventListener('ace:intro-done', whenReady);   // react on the very frame he lands
+        whenReady();
         return scene.closed.then(function () { setTimeout(reveal, REDUCED ? 0 : 260); });
       }).catch(function () { clearTimeout(fallback); if (host.parentNode) host.parentNode.removeChild(host); scene = null; if (!shown) plain(); });
     } else {

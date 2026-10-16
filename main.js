@@ -959,10 +959,19 @@
      3500  Little Ace hops onto ASSET and points; ASSET reheats to 0.6
      then  subtitle, buttons, scroll cue, and the scroll lock lets go
      A click or any key skips straight to the end. */
+  /* 'ace:intro-done' (and data-intro-done on <html>) tells the waitlist gate (gate.js) to close: sent the moment
+     Little Ace lands back on his button after pointing at ASSET, or when the intro ends if he did not go. */
+  function introDone() {
+    var root = document.documentElement;
+    if (root.hasAttribute('data-intro-done')) return;
+    root.setAttribute('data-intro-done', '');
+    try { document.dispatchEvent(new Event('ace:intro-done')); } catch (e) {}
+  }
+
   function heroIntro() {
     var hero = document.querySelector('[data-hero]');
     var root = document.documentElement;
-    if (!hero) { root.classList.remove('intro', 'intro-lock'); return; }
+    if (!hero) { root.classList.remove('intro', 'intro-lock'); introDone(); return; }
     var meet = hero.querySelector('.hero__meet');
     var asset = hero.querySelector('.hero__asset');
     var gold = hero.querySelector('.hero__line--gold');
@@ -970,7 +979,7 @@
     var cta = hero.querySelector('.hero__cta');
     var cue = hero.querySelector('.hero__cue');
     var overlay = document.querySelector('.hero-intro');
-    if (!meet || !asset) { root.classList.remove('intro', 'intro-lock'); return; }
+    if (!meet || !asset) { root.classList.remove('intro', 'intro-lock'); introDone(); return; }
 
     // Steel, as in the nav: "Meet Your" as one word, ASSET a letter at a time
     // so each can be forged on its own.
@@ -1003,7 +1012,7 @@
     play();
 
     function play() {
-    if (!root.classList.contains('intro')) { handOver(); return; }
+    if (!root.classList.contains('intro')) { handOver(); introDone(); return; }
     window.scrollTo(0, 0);
 
     steel.forEach(function (el) { el.setAttribute('data-heat-lock', ''); });
@@ -1107,11 +1116,13 @@
       at(1300, finish);
     }
     function startReheat() { reheat = performance.now() - t0; }
+    var aceBack = Promise.resolve();                 // settles when Little Ace is back on his button
     at(3500, function () {
       var ace = window.AceCompanion;
       if (ace && ace.visit) {
-        ace.visit(asset, { onPoint: startReheat, onLeave: rest }).then(function (went) {
+        aceBack = ace.visit(asset, { onPoint: startReheat, onLeave: rest }).then(function (went) {
           if (!went) { startReheat(); at(REHEAT, rest); }
+          else introDone();                          // he has landed back on his button: the gates close now
         });
       } else {
         startReheat();
@@ -1138,6 +1149,10 @@
         gold.removeAttribute('data-heat-lock');
       }
       handOver();
+      // If he did not go (parked, mid-chat) the signal goes now; if he is still on his way back, his landing
+      // sends it (above), and a slow phone gets 6s at most.
+      setTimeout(introDone, 6000);
+      aceBack.then(function (went) { if (went === false || went === undefined) introDone(); }, introDone);
     }
     function skip(e) {
       if (e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey)) return;
