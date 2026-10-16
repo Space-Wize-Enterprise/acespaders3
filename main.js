@@ -1504,7 +1504,7 @@
      source and nothing more. */
   var LIT = '.btn,.tier,.quote,.tiers,.quotes,.form,.cta__copy,.cta__shot,' +
             '.tiernotes,.alsotile,.plaque,.portrait,.circle__band,' +
-            '.brand__mark,.four__node,.burger,.toast';
+            '.brand__mark,.four__node,.burger,.toast,.lit';
   var LIGHT_REACH = 700;     // px from a box at which its edge is dimmest
 
   function edgeLight() {

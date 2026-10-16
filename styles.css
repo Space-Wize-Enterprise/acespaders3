@@ -382,13 +382,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn,
 .tier,.quote,.tiers,.quotes,.form,.cta__copy,.cta__shot,.tiernotes,
 .alsotile,.plaque,.portrait,.circle__band,
-.brand__mark,.four__node,.burger{
+.brand__mark,.four__node,.burger,.lit{
   position:relative;isolation:isolate;
 }
 .btn,
 .tier,.quote,.tiers,.quotes,.form,.cta__copy,.cta__shot,.tiernotes,
 .alsotile,.plaque,.portrait,.circle__band,
-.brand__mark,.four__node,.burger,.toast{
+.brand__mark,.four__node,.burger,.toast,.lit{
   --orbit-glow:var(--gold-hi);
   --light-a:-50deg;          /* before the first pointer move: lit from above left */
   --light-i:.55;
@@ -406,7 +406,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .cta__copy::after,.cta__shot::after,.tiernotes::after,
 .alsotile::after,.plaque::after,
 .portrait::after,.circle__band::after,
-.brand__mark::after,.four__node::after,.burger::after,
+.brand__mark::after,.four__node::after,.burger::after,.lit::after,
 .toast::after{
   content:"";position:absolute;inset:0;border-radius:inherit;
   pointer-events:none;padding:2px;
@@ -461,12 +461,12 @@ button,input,select,textarea{font:inherit;color:inherit}
   .btn,
   .tier,.quote,.tiers,.quotes,.form,.cta__copy,.cta__shot,.tiernotes,
   .alsotile,.plaque,.portrait,.circle__band,
-  .brand__mark,.four__node,.burger,.toast{--light-i:.9}
+  .brand__mark,.four__node,.burger,.toast,.lit{--light-i:.9}
   .btn::after,.btn::before,
   .tier::after,.quote::after,.tiers::after,.quotes::after,.form::after,
   .cta__copy::after,.cta__shot::after,.tiernotes::after,
   .alsotile::after,.plaque::after,.portrait::after,.circle__band::after,
-  .brand__mark::after,.four__node::after,.burger::after,.toast::after{
+  .brand__mark::after,.four__node::after,.burger::after,.toast::after,.lit::after{
     animation:race-around 7s linear infinite;
   }
 }

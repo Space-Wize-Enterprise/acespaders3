@@ -86,8 +86,9 @@
     '#ace-gate .gate__mark svg{width:22px;height:22px;fill:#D9A441}' +
     '#ace-gate .gate__h{margin:0;font-family:"Archivo Black","Archivo",system-ui,sans-serif;font-weight:400;' +
       'font-size:clamp(1.7rem,5.6vw,2.7rem);line-height:1.12;letter-spacing:-.01em;}' +
-    '#ace-gate .gate__h span{display:block}' +
-    '#ace-gate .gate__h .gate__ask{margin-top:.55em;color:#D9A441}' +
+    '#ace-gate .gate__h>span{display:block}' +
+    '#ace-gate .gate__ask{margin:-.35rem 0 0;font-family:"Archivo Black","Archivo",system-ui,sans-serif;font-weight:400;' +
+      'font-size:clamp(1.7rem,5.6vw,2.7rem);line-height:1.12;letter-spacing:-.01em;color:#D9A441}' +
     '#ace-gate form{width:100%;display:grid;gap:.8rem;margin:0}' +
     '#ace-gate .gate__row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}' +
     '#ace-gate input[type=email]{flex:1 1 15rem;min-width:0;padding:.95rem 1rem;font-size:1.05rem;background:rgba(255,255,255,.06);' +
@@ -106,7 +107,7 @@
     '#ace-gate .gate__card{position:relative;z-index:1}' +
     '#ace-gate.gate--scene{background:transparent;place-items:end center;padding-bottom:max(7vh,1.25rem)}' +
     '#ace-gate.gate--scene .gate__card{width:min(31rem,100%);gap:1.1rem}' +
-    '#ace-gate.gate--scene .gate__h{font-size:clamp(1.3rem,3.6vw,2.05rem)}' +
+    '#ace-gate.gate--scene .gate__h,#ace-gate.gate--scene .gate__ask{font-size:clamp(1.3rem,3.6vw,2.05rem)}' +
     '#ace-gate.gate--scene .gate__mark{display:none}' +
     '#ace-gate.gate--scene .gate__card{background:rgba(8,7,6,.8);border:1px solid rgba(217,164,65,.45);padding:clamp(1.4rem,4.5vw,2.6rem);' +
       'box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 90px rgba(217,164,65,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);' +
@@ -122,15 +123,15 @@
     g.id = 'ace-gate';
     g.setAttribute('role', 'dialog');
     g.setAttribute('aria-modal', 'true');
-    g.setAttribute('aria-labelledby', 'ace-gate-h');
+    g.setAttribute('aria-labelledby', 'ace-gate-h ace-gate-ask');
     g.innerHTML =
-      '<div class="gate__card">' +
+      '<div class="gate__card lit">' +
         '<span class="gate__mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.2c-.45 1.7-3.05 4.1-5.25 6C4.85 9.85 3.55 11.5 3.55 13.5c0 2.6 1.9 4.35 4.3 4.35 1.3 0 2.4-.5 3.1-1.5-.12 2.35-.9 4.05-2 5.05h6.1c-1.1-1-1.88-2.7-2-5.05.7 1 1.8 1.5 3.1 1.5 2.4 0 4.3-1.75 4.3-4.35 0-2-1.3-3.65-3.2-5.3-2.2-1.9-4.8-4.3-5.25-6Z"/></svg></span>' +
         '<h2 class="gate__h" id="ace-gate-h">' +
           '<span>2026 is wrapping up</span>' +
           '<span>Time to get ready for the new year</span>' +
-          '<span class="gate__ask">Get on the waitlist for 2027</span>' +
         '</h2>' +
+        '<p class="gate__ask ll" id="ace-gate-ask">Get on the waitlist for 2027</p>' +
         '<form novalidate>' +
           '<div class="gate__row">' +
             '<input type="email" name="email" placeholder="Your email address" autocomplete="email" inputmode="email" aria-label="Email address" aria-describedby="ace-gate-msg" required>' +
@@ -311,6 +312,15 @@
     });
   }
 
-  if (document.body) init();
-  else document.addEventListener('DOMContentLoaded', init);
+  /* Built as soon as the body has been parsed, before main.js runs (it is deferred), so that main.js dresses the
+     card like the rest of the site: steel headings, the molten gold line and the gold edge light on the box. */
+  var started = false;
+  function go() { if (started || !document.body) return; started = true; init(); }
+  if (document.readyState !== 'loading') go();
+  else document.addEventListener('readystatechange', function rs() {
+    if (document.readyState === 'loading') return;
+    document.removeEventListener('readystatechange', rs);
+    go();
+  });
+  document.addEventListener('DOMContentLoaded', go);
 })();
