@@ -63,6 +63,31 @@ export function start(host, opts = {}) {
   flash.position.set(0, 0.6, 2.5);
   scene.add(flash);
 
+  /* A shine under the cursor. It lives IN the gold: every gold surface within a small radius of the pointer
+     catches a pale light (a few lines added to the gold materials' shader, below), so the light stays on the bars
+     and the gaps between them stay dark. A small pale light at the same spot adds a glint. It eases after the
+     pointer and fades in and out with it. */
+  const HEAT_Z = 0.9;
+  const heat = new THREE.PointLight(0xfff0d8, 0, 2.6, 2);
+  heat.position.set(0, 0, HEAT_Z);
+  scene.add(heat);
+  let heatX = 0, heatY = 0, heatTX = 0, heatTY = 0, heatOn = 0, heatWant = 0, heatSeen = false;
+  const ray = new THREE.Vector3();
+  function onPointer(e) {
+    const r = host.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    ray.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1, 0.5).unproject(camera).sub(camera.position).normalize();
+    const k = (HEAT_Z - camera.position.z) / ray.z;                 // where the pointer's ray meets the heat plane
+    heatTX = camera.position.x + ray.x * k; heatTY = camera.position.y + ray.y * k;
+    if (!heatSeen) { heatX = heatTX; heatY = heatTY; heatSeen = true; }
+    heatWant = 1;
+  }
+  const offPointer = () => { heatWant = 0; };
+  window.addEventListener('pointermove', onPointer, { passive: true });
+  window.addEventListener('pointerdown', onPointer, { passive: true });
+  document.addEventListener('pointerleave', offPointer);
+  window.addEventListener('blur', offPointer);
+
   // ── materials ──────────────────────────────────────────────────────
   const gold = new THREE.MeshPhysicalMaterial({ color: 0xd99a3e, metalness: 1, roughness: 0.26, clearcoat: 0.3, clearcoatRoughness: 0.25 });   // rich, warm gold
   const goldDeep = new THREE.MeshPhysicalMaterial({ color: 0xb47628, metalness: 1, roughness: 0.34 });
@@ -72,6 +97,33 @@ export function start(host, opts = {}) {
     iridescence: 0.85, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 520]
   });
   const disposables = [gold, goldDeep, pearl, envRT, pmrem];
+  // The shine is laid on after tone mapping, in screen colour (through the tone mapper it washed into the gold). It
+  // adds pale light in proportion to how lit each bit of bar already is, so the bars' own highlights flare and their
+  // shaded sides stay dark: polished metal catching the light, not hot metal. uHeatGain: how bright it gets.
+  const heatU = { uHeatPos: { value: new THREE.Vector3() }, uHeatAmt: { value: 0 }, uHeatR: { value: 1.6 }, uTime: { value: 0 }, uHeatGain: { value: 0.75 } };
+  function molten(mat) {
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, heatU);
+      const NL = String.fromCharCode(10);
+      sh.vertexShader = 'varying vec3 vHeatW;' + NL + sh.vertexShader.replace('#include <project_vertex>',
+        '#include <project_vertex>' + NL + '  vHeatW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = 'uniform vec3 uHeatPos; uniform float uHeatAmt; uniform float uHeatR; uniform float uTime; uniform float uHeatGain; varying vec3 vHeatW;' + NL +
+        sh.fragmentShader.replace('#include <colorspace_fragment>', [
+          '#include <colorspace_fragment>',
+          '{',
+          '  float d = distance(vHeatW.xy, uHeatPos.xy);',
+          '  float k = max(0.0, 1.0 - d / uHeatR);',
+          '  float h = clamp(uHeatAmt * uHeatGain * smoothstep(0.0, 1.0, k), 0.0, 1.0);',
+          '  vec3 sheen = mix(vec3(1.0, 0.91, 0.72), vec3(1.0, 0.99, 0.95), smoothstep(0.45, 0.95, k));',   // pale champagne, white at the centre
+          '  float lum = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));',
+          '  gl_FragColor.rgb = min(vec3(1.0), gl_FragColor.rgb + sheen * h * (0.12 + 0.88 * lum * lum));',   // rides each bar's own highlight, so they stay round',
+          '}'
+        ].join(NL));
+    };
+    mat.needsUpdate = true;
+  }
+  molten(gold);
+  molten(goldDeep);
 
   let veil = 0;                                               // see setVeil() below
   // ── the world behind the gates: a bank of light, drifting motes, Little Ace ──
@@ -198,7 +250,9 @@ export function start(host, opts = {}) {
     geos.push(pearlBig);
     for (const y of [topY(0) + 0.12, railMid, bottom + 0.1]) { const p = new THREE.Mesh(pearlBig, pearl); p.position.set(0.1, y, 0.05); g.add(p); }
     // half of the centre medallion: when the halves meet they make a full ring around a full spade
-    const R = Math.min(0.95, w * 0.3), cy = (railMid + railHigh) / 2;
+    // On a phone (portrait) the card sits at the top, over this medallion; raised to the high rail it stays hidden
+    // behind the card instead of its bottom peeking out underneath.
+    const R = Math.min(0.95, w * 0.3), cy = camera.aspect < 0.8 ? railHigh : (railMid + railHigh) / 2;
     const arc = add(new THREE.TorusGeometry(R, 0.075, 14, 48, Math.PI), gold, w - 0.02, cy, 0.04, Math.PI / 2);
     arc.rotation.y = 0;
     const hs = new THREE.Mesh(halfSpadeGeometry(), gold); hs.position.set(w - 0.02, cy, 0.05); hs.scale.setScalar(R * 0.62); g.add(hs);
@@ -239,8 +293,7 @@ export function start(host, opts = {}) {
     veil = v;
     sky.material.opacity = v;
     moteMat.opacity = 0.3 * v;
-    if (aceMat) aceMat.opacity = v;
-    if (aceShadow) aceShadow.material.opacity = 0.35 * v;
+    if (handT < 0) { if (aceMat) aceMat.opacity = v; if (aceShadow) aceShadow.material.opacity = 0.35 * v; }
   }
   function pose(a) { lastAngle = a; left.rotation.y = -a; right.rotation.y = a; }   // + a = swung toward the viewer
 
@@ -258,7 +311,7 @@ export function start(host, opts = {}) {
   let resolveClosed, resolveOpen;
   const closed = new Promise((r) => { resolveClosed = r; });
   let hitAt = -1;
-  let aceX = 0, aceDir = 1, aceT = 0;
+  let aceX = 0, aceDir = 1, aceT = 0, aceS = 1, handT = -1;   // aceS: size to match the page's Little Ace; handT: hand-off time
 
   function frame(now) {
     if (!alive) return;
@@ -289,6 +342,16 @@ export function start(host, opts = {}) {
     if (since < 0.25 && !reduced) camera.position.x = Math.sin(since * 90) * 0.035 * (1 - since / 0.25);
     else camera.position.x = 0;
 
+    // the shine follows the pointer, eased
+    heatX += (heatTX - heatX) * 0.22; heatY += (heatTY - heatY) * 0.22;
+    heatOn += (heatWant - heatOn) * 0.1;
+    heat.position.set(heatX, heatY, HEAT_Z);
+    const heatAmt = heatOn * Math.max(veil, 0.2);
+    heat.intensity = 8 * heatAmt;
+    heatU.uHeatPos.value.set(heatX, heatY, 0);
+    heatU.uHeatAmt.value = heatAmt;
+    heatU.uTime.value = t;
+
     // motes rise slowly and wrap
     const pa = moteGeo.attributes.position.array;
     for (let i = 0; i < MOTES; i++) {
@@ -307,7 +370,12 @@ export function start(host, opts = {}) {
         if (aceX > range) { aceX = range; aceDir = -1; }
         if (aceX < -range) { aceX = -range; aceDir = 1; }
         ace.position.x = aceX;
-        ace.scale.x = aceDir;                                // the art runs to the right; mirror for left
+        ace.scale.set(aceDir * aceS, aceS, 1);               // the art runs to the right; mirror for left
+        if (handT >= 0) {                                    // handed over from the page: in at full size, quickly
+          const o = Math.min(1, (t - handT) / 0.25);
+          if (aceMat) aceMat.opacity = o;
+          if (aceShadow) aceShadow.material.opacity = 0.35 * o;
+        }
         setCell(RUN[Math.floor(t * RUN_FPS) % RUN.length]);
         ace.children[0] && (ace.children[0].position.y = ACE_H / 2 - 0.06 + Math.abs(Math.sin(t * Math.PI * RUN_FPS / 4)) * 0.05);
       }
@@ -330,11 +398,29 @@ export function start(host, opts = {}) {
   return {
     closed,
     aceReady,
+    /* The floor he runs on, as a y in the host's px: where the page's Little Ace is handed over. */
+    floorY() {
+      const visAce = 2 * (CAM_Z - ACE_Z) * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+      return (1 - ace.position.y / (visAce / 2)) / 2 * (host.clientHeight || window.innerHeight);
+    },
+    /* Take over from the page's Little Ace: start at his screen x, at his drawn height, running left. */
+    handoff(screenX, screenH) {
+      const W = host.clientWidth || window.innerWidth, Hh = host.clientHeight || window.innerHeight;
+      const visAce = 2 * (CAM_Z - ACE_Z) * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+      aceS = Math.max(0.4, Math.min(2.5, (screenH / Hh) * visAce / ACE_H));
+      const range = ace.userData.range || 5;
+      aceX = Math.max(-range, Math.min(range, (screenX / W * 2 - 1) * (visAce / 2) * camera.aspect));
+      aceDir = -1;
+      handT = t0 ? (performance.now() - t0) / 1000 : 0;
+      aceT = handT;
+    },
     /* Swing shut now (gate.js calls this once the page's intro has played). Safe to call more than once. */
     close() {
       if (mode !== 'waiting') return;
       closeStart = t0 ? (performance.now() - t0) / 1000 : 0;
       mode = 'closing';
+      // He comes in from the right, where the page's own Little Ace was standing when the intro ended, running left.
+      aceX = (ace.userData.range || 5) * 0.8; aceDir = -1; aceT = closeStart;
     },
     open() {
       if (reduced || mode === 'done') return Promise.resolve();
@@ -344,6 +430,10 @@ export function start(host, opts = {}) {
       alive = false;
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('pointerleave', offPointer);
+      window.removeEventListener('blur', offPointer);
       document.removeEventListener('visibilitychange', onVis);
       built.forEach((g) => g.dispose());
       disposables.forEach((d) => d && d.dispose && d.dispose());

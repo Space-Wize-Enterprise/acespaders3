@@ -1120,7 +1120,8 @@
     at(3500, function () {
       var ace = window.AceCompanion;
       if (ace && ace.visit) {
-        aceBack = ace.visit(asset, { onPoint: startReheat, onLeave: rest }).then(function (went) {
+        // the line under "Ace Spaders" and the buttons arrive while he points (rest() runs once; onLeave is a backstop)
+        aceBack = ace.visit(asset, { onPoint: function () { startReheat(); rest(); }, onLeave: rest }).then(function (went) {
           if (!went) { startReheat(); at(REHEAT, rest); }
           else introDone();                          // he has landed back on his button: the gates close now
         });

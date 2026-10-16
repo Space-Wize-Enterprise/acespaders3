@@ -579,6 +579,13 @@ window.AceCompanion={
       visit={el,phase:'start',onPoint:opts&&opts.onPoint,onLeave:opts&&opts.onLeave,res,until:clock+9};
       climb=null;runGoal=null;pendingJump=null;waveUntil=0;pointUntil=0;scan();
     });
+  },
+  /* Where he is right now, read-only: centre x and feet y in viewport px, his drawn height, whether he is in the
+     air and falling, and whether he is on the way back from a visit. The waitlist gate uses it to hand him over
+     to the Little Ace running behind the gates at the very spot he will run in. */
+  where(){
+    return {x:state.x,y:state.y,h:SPRITE_H,airborne:state.ground===null,vy:state.vy,
+            returning:!!(visit&&visit.phase==='back')};
   }
 };
 const state={x:Math.max(70,innerWidth-160),y:innerHeight-20,vx:0,vy:0,ground:'floor'};

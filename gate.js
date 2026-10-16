@@ -68,7 +68,7 @@
   try {
     var pc = document.createElement('link'); pc.rel = 'preconnect'; pc.href = 'https://cdn.jsdelivr.net'; pc.crossOrigin = '';
     (document.head || root).appendChild(pc);
-    sceneMod = import('./gate-scene.js?v=1');
+    sceneMod = import('./gate-scene.js?v=2');
     sceneMod.catch(function () {});
   } catch (e) { sceneMod = null; }
 
@@ -90,30 +90,38 @@
     '#ace-gate .gate__ask{margin:-.35rem 0 0;font-family:"Archivo Black","Archivo",system-ui,sans-serif;font-weight:400;' +
       'font-size:clamp(1.7rem,5.6vw,2.7rem);line-height:1.12;letter-spacing:-.01em;color:#D9A441}' +
     '#ace-gate form{width:100%;display:grid;gap:.8rem;margin:0}' +
-    '#ace-gate .gate__row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}' +
-    '#ace-gate input[type=email]{flex:1 1 15rem;min-width:0;padding:.95rem 1rem;font-size:1.05rem;background:rgba(255,255,255,.06);' +
-      'color:#F1EDE6;border:1px solid rgba(241,237,230,.34);border-radius:0;outline:none}' +
-    '#ace-gate input[type=email]::placeholder{color:#A29C93}' +
-    '#ace-gate input[type=email]:focus{border-color:#D9A441}' +
-    '#ace-gate input[aria-invalid=true]{border-color:#E8836B}' +
-    '#ace-gate button{flex:0 0 auto;padding:.95rem 1.4rem;font:600 .95rem "Archivo",system-ui,sans-serif;letter-spacing:.06em;' +
-      'text-transform:uppercase;cursor:pointer;color:#100E0B;background:#D9A441;border:1px solid #D9A441;border-radius:0}' +
-    '#ace-gate button:hover,#ace-gate button:focus-visible{background:#EEBE63;border-color:#EEBE63}' +
-    '#ace-gate button[disabled]{opacity:.6;cursor:progress}' +
+    '#ace-gate .gate__row{display:flex;gap:1.25rem .6rem;flex-wrap:wrap;justify-content:center}' +   // more room above the button once it wraps under the field
+    // the field and button are the site's own: the contact form's field (.field input) and the gold .btn, ring and all
+    '#ace-gate .gate__row .field{flex:1 1 15rem;min-width:0}' +
+    '#ace-gate .field input{outline:none;text-align:left}' +
+    '#ace-gate .field input::placeholder{color:#A29C93}' +
+    '#ace-gate .field input[aria-invalid=true]{border-color:#E8836B}' +
+    '#ace-gate .gate__row .btn{flex:0 0 auto}' +
+    '#ace-gate .btn[disabled]{opacity:.6;cursor:progress}' +
     '#ace-gate .gate__msg{min-height:1.3em;margin:0;font-size:.9rem;color:#E8836B}' +
     '#ace-gate .gate__hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}' +
-    '@media (max-width:520px){#ace-gate button{flex:1 1 100%}}' +
+    '@media (max-width:520px){#ace-gate .gate__row .btn{flex:1 1 100%}}' +
     '#ace-gate .gate__scene{position:absolute;inset:0;z-index:0;overflow:hidden}' +
+    'html.gate-closing .ace-companion,html.gate-closing .ace-shadow{opacity:0!important;transition:opacity .25s ease!important}' +
     '#ace-gate .gate__card{position:relative;z-index:1}' +
     '#ace-gate.gate--scene{background:transparent;place-items:end center;padding-bottom:max(7vh,1.25rem)}' +
     '#ace-gate.gate--scene .gate__card{width:min(31rem,100%);gap:1.1rem}' +
+    // phones: the card sits at the top instead, the same distance from the top as it is from the bottom elsewhere
+    '@media (max-width:620px){#ace-gate.gate--scene{place-items:start center;padding-top:max(7vh,1.25rem,env(safe-area-inset-top));padding-bottom:max(1.25rem,env(safe-area-inset-bottom))}}' +
     '#ace-gate.gate--scene .gate__h,#ace-gate.gate--scene .gate__ask{font-size:clamp(1.3rem,3.6vw,2.05rem)}' +
     '#ace-gate.gate--scene .gate__mark{display:none}' +
-    '#ace-gate.gate--scene .gate__card{background:rgba(8,7,6,.8);border:1px solid rgba(217,164,65,.45);padding:clamp(1.4rem,4.5vw,2.6rem);' +
-      'box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 90px rgba(217,164,65,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);' +
+    // the site's form panel (.form): ink fill, dark hairline, the cursor-lit gold ring from .lit
+    '#ace-gate.gate--scene .gate__card{background:var(--ink-900,#0A0908);border:1px solid var(--line-dark,#2E2A26);padding:clamp(1.5rem,3vw,2.5rem);' +
+      'box-shadow:0 24px 70px rgba(0,0,0,.6);' +
       'opacity:0;transform:translateY(18px) scale(.94);pointer-events:none}' +
     '#ace-gate.gate--scene.gate--ready .gate__card{opacity:1;transform:none;pointer-events:auto;' +
       'transition:opacity .5s ease,transform .7s cubic-bezier(.2,1.35,.4,1)}' +
+    // once it has landed, it lifts on hover like the site's trays (.form:hover): up 6px, a gold border and a wide soft halo
+    '#ace-gate.gate--scene.gate--settled .gate__card{transition:transform var(--t-mid,.3s) var(--ease,ease),' +
+      'box-shadow var(--t-mid,.3s) var(--ease,ease),border-color var(--t-mid,.3s) var(--ease,ease)}' +
+    '@media (hover:hover){#ace-gate.gate--scene.gate--settled .gate__card:hover{transform:translateY(-6px);border-color:rgba(217,164,65,.45);' +
+      'box-shadow:0 0 0 1px rgba(217,164,65,.30),0 0 40px -6px rgba(217,164,65,.30),0 0 90px 8px rgba(217,164,65,.14),0 24px 70px rgba(0,0,0,.6)}}' +
+    '@media (prefers-reduced-motion:reduce){#ace-gate.gate--scene.gate--settled .gate__card:hover{transform:none}}' +
     '#ace-gate.gate--leaving .gate__card{opacity:0!important;transform:scale(.97)!important;transition:opacity .25s ease,transform .25s ease!important}' +
     '@media (prefers-reduced-motion:no-preference){#ace-gate{transition:opacity .35s ease}#ace-gate.gate--out{opacity:0}}';
   (document.head || root).appendChild(css);
@@ -134,8 +142,8 @@
         '<p class="gate__ask ll" id="ace-gate-ask">Get on the waitlist for 2027</p>' +
         '<form novalidate>' +
           '<div class="gate__row">' +
-            '<input type="email" name="email" placeholder="Your email address" autocomplete="email" inputmode="email" aria-label="Email address" aria-describedby="ace-gate-msg" required>' +
-            '<button type="submit">Join the waitlist</button>' +
+            '<div class="field"><input type="email" name="email" placeholder="Your email address" autocomplete="email" inputmode="email" aria-label="Email address" aria-describedby="ace-gate-msg" required></div>' +
+            '<button type="submit" class="btn btn--gold">Join the waitlist</button>' +
           '</div>' +
           '<div class="gate__hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>' +
           '<p class="gate__msg" id="ace-gate-msg" role="status" aria-live="polite"></p>' +
@@ -155,7 +163,7 @@
     var kids = document.body.children;
     for (var i = 0; i < kids.length; i++) kids[i].removeAttribute('inert');
     var done = function () {
-      root.classList.remove('gate-locked');
+      root.classList.remove('gate-locked', 'gate-closing');
       if (scene) { try { scene.dispose(); } catch (e) {} scene = null; }
       if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
       try { document.dispatchEvent(new Event('ace:gate-open')); } catch (e) {}   // main.js plays the home intro now
@@ -192,6 +200,7 @@
     function reveal() {
       if (shown) return; shown = true;
       gate.classList.add('gate--ready');
+      setTimeout(function () { gate.classList.add('gate--settled'); }, 750);   // after the pop-in, hover takes the site's easing
       card.removeAttribute('inert');
       setTimeout(function () { try { gate.querySelector('input[type=email]').focus({ preventScroll: true }); } catch (e) {} }, 120);
     }
@@ -211,18 +220,40 @@
         var asked = Date.now(), HOLD = 0;                 // close the instant the signal comes
         var home = !!document.querySelector('[data-hero]');
         var doneAt = 0, cued = false, poll = 0;
+        function cue(w) {
+          if (cued) return;
+          cued = true; clearTimeout(poll);
+          root.classList.add('gate-closing');              // the page's Little Ace fades as the gates swing in
+          scene.close();
+          if (w) scene.handoff(w.x, w.h);                  // ...and the one behind the gates carries on from that spot
+          setTimeout(reveal, 7000);                        // the card arrives even if the swing stalls
+        }
         function whenReady() {
           if (cued) return;
           var now = Date.now();
           if (!doneAt && (!home || root.hasAttribute('data-intro-done'))) doneAt = now;
           if (REDUCED || (doneAt && now - doneAt >= (home ? HOLD : 1200)) || now - asked > 25000) {
-            cued = true; clearTimeout(poll);
-            scene.close();
-            setTimeout(reveal, 7000);                          // the card arrives even if the swing stalls
+            // on the home page the hand-off still starts from wherever he is (normally just landed on his button)
+            var A = home && window.AceCompanion;
+            cue(A && A.where && !REDUCED ? A.where() : null);
             return;
           }
           poll = setTimeout(whenReady, 200);
         }
+        // The hand-off: on his jump back down from ASSET, the frame his feet cross the line the gate-screen Little
+        // Ace runs on, the page one fades and the gate one takes over there, mid-stride. His landing (above) is the
+        // backstop if he never crosses it.
+        // checked on a steady 16ms timer rather than on redraws, which a busy or throttled tab can space out
+        var jumpWatch = 0;
+        function watchJump() {
+          if (cued) { clearInterval(jumpWatch); return; }
+          var A = window.AceCompanion;
+          if (A && A.where) {
+            var w = A.where();
+            if (w.returning && w.airborne && w.vy > 0 && w.y >= scene.floorY()) { clearInterval(jumpWatch); cue(w); }
+          }
+        }
+        if (home && !REDUCED) jumpWatch = setInterval(watchJump, 16);
         document.addEventListener('ace:intro-done', whenReady);   // react on the very frame he lands
         whenReady();
         return scene.closed.then(function () { setTimeout(reveal, REDUCED ? 0 : 260); });
