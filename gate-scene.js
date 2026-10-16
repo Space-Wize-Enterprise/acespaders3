@@ -223,7 +223,7 @@ export function start(host, opts = {}) {
     const pts = [];
     for (let i = 0; i <= 24; i++) { const x = 0.1 + (w - 0.16) * (i / 24); pts.push(new THREE.Vector3(x, topY(x), 0)); }
     add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, 0.07, 12, false), gold, 0, 0);
-    // bars, with spade finials and pearls where they cross the middle rail
+    // bars, with spade ornaments mounted on the front of the arch and pearls where they cross the middle rail
     const n = Math.max(5, Math.round((w - 0.3) / 0.46));
     const step = (w - 0.3) / n;
     const spadeGeo = finialGeometry();
@@ -233,7 +233,7 @@ export function start(host, opts = {}) {
     for (let i = 1; i < n; i++) {
       const x = 0.15 + i * step, top = topY(x);
       add(new THREE.CylinderGeometry(r, r, top - bottom, 10), gold, x, (top + bottom) / 2);
-      const f = new THREE.Mesh(spadeGeo, gold); f.position.set(x, top + 0.16, 0); f.scale.setScalar(0.2); g.add(f);
+      const f = new THREE.Mesh(spadeGeo, gold); f.position.set(x, top + 0.03, 0.1); f.scale.setScalar(0.2); g.add(f);   // on the arch's face, not on top of it
       const p1 = new THREE.Mesh(pearlSmall, pearl); p1.position.set(x, railMid, 0.02); g.add(p1);
       const p2 = new THREE.Mesh(pearlSmall, pearl); p2.position.set(x, railLow, 0.02); p2.scale.setScalar(0.8); g.add(p2);
     }
@@ -255,9 +255,13 @@ export function start(host, opts = {}) {
     const R = Math.min(0.95, w * 0.3), cy = camera.aspect < 0.8 ? railHigh : (railMid + railHigh) / 2;
     const arc = add(new THREE.TorusGeometry(R, 0.075, 14, 48, Math.PI), gold, w - 0.02, cy, 0.04, Math.PI / 2);
     arc.rotation.y = 0;
-    const hs = new THREE.Mesh(halfSpadeGeometry(), gold); hs.position.set(w - 0.02, cy, 0.05); hs.scale.setScalar(R * 0.62); g.add(hs);
+    const hs = new THREE.Mesh(halfSpadeGeometry(), gold); hs.position.set(w, cy, 0.05); hs.scale.setScalar(R * 0.62); g.add(hs);
     geos.push(hs.geometry);
     const pc = new THREE.Mesh(pearlSmall, pearl); pc.position.set(w - 0.02 - R, cy, 0.06); pc.scale.setScalar(1.3); g.add(pc);
+    // half of a spade crowning the peak where the halves meet, its foot on the arch
+    const S2 = Math.min(0.34, w * 0.11) * 0.62, cy2 = topY(w) + S2 * 0.95;
+    const hs2 = new THREE.Mesh(halfSpadeGeometry(), gold); hs2.position.set(w, cy2, 0.05); hs2.scale.setScalar(S2); g.add(hs2);
+    geos.push(hs2.geometry);
     g.dispose = () => geos.forEach((x) => x.dispose());
     built.push(g);
     return g;
