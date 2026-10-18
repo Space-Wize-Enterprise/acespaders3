@@ -25,6 +25,7 @@ const CAM_Z = 14, FOV = 38;
 
 // Sprite sheet: 8 columns x 9 rows of 240x280 cells; the run cycle is cells 13-20 at 11fps (as in companion.js).
 const COLS = 8, ROWS = 9, RUN = [13, 14, 15, 16, 17, 18, 19, 20], RUN_FPS = 11, IDLE = 0;
+const FALL = [28, 29], LAND = [30, 31, 32, 33], LAND_FPS = 17, GRAVITY_PX = 1650;   // the page companion's clips and gravity
 
 export function start(host, opts = {}) {
   const reduced = !!opts.reduced;
@@ -91,10 +92,12 @@ export function start(host, opts = {}) {
   // ── materials ──────────────────────────────────────────────────────
   const gold = new THREE.MeshPhysicalMaterial({ color: 0xd99a3e, metalness: 1, roughness: 0.26, clearcoat: 0.3, clearcoatRoughness: 0.25 });   // rich, warm gold
   const goldDeep = new THREE.MeshPhysicalMaterial({ color: 0xb47628, metalness: 1, roughness: 0.34 });
+  // A warm cream, not white: a white base blew out to a flat white disc under the lights, and the sheen and the
+  // pink-green play of colour (iridescence) are what make it read as pearl rather than as a white ball.
   const pearl = new THREE.MeshPhysicalMaterial({
-    color: 0xf7f1e4, metalness: 0, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08,
-    sheen: 1, sheenColor: new THREE.Color(0xffe2bd), sheenRoughness: 0.35,
-    iridescence: 0.85, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 520]
+    color: 0xe6dac4, metalness: 0, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.06,
+    sheen: 0.7, sheenColor: new THREE.Color(0xffd9c2), sheenRoughness: 0.4,
+    iridescence: 1, iridescenceIOR: 1.4, iridescenceThicknessRange: [260, 480]
   });
   const disposables = [gold, goldDeep, pearl, envRT, pmrem];
   // The shine is laid on after tone mapping, in screen colour (through the tone mapper it washed into the gold). It
@@ -228,14 +231,22 @@ export function start(host, opts = {}) {
     const step = (w - 0.3) / n;
     const spadeGeo = finialGeometry();
     geos.push(spadeGeo);
-    const pearlSmall = new THREE.SphereGeometry(0.085, 20, 14);
+    const pearlSmall = new THREE.SphereGeometry(0.085, 32, 24);
     geos.push(pearlSmall);
+    // Where a bar crosses the middle and low rails, a pearl set in a fine gold bezel, like a jewel in its mount,
+    // rather than a bare ball stuck on the joint.
+    const bezel = new THREE.TorusGeometry(0.088, 0.02, 12, 40);
+    geos.push(bezel);
+    const setPearl = (x, y, s) => {
+      const p = new THREE.Mesh(pearlSmall, pearl); p.position.set(x, y, 0.045); p.scale.set(s, s, s * 0.85); g.add(p);
+      const b = new THREE.Mesh(bezel, gold); b.position.set(x, y, 0.045); b.scale.setScalar(s); g.add(b);
+    };
     for (let i = 1; i < n; i++) {
       const x = 0.15 + i * step, top = topY(x);
       add(new THREE.CylinderGeometry(r, r, top - bottom, 10), gold, x, (top + bottom) / 2);
       const f = new THREE.Mesh(spadeGeo, gold); f.position.set(x, top + 0.03, 0.1); f.scale.setScalar(0.2); g.add(f);   // on the arch's face, not on top of it
-      const p1 = new THREE.Mesh(pearlSmall, pearl); p1.position.set(x, railMid, 0.02); g.add(p1);
-      const p2 = new THREE.Mesh(pearlSmall, pearl); p2.position.set(x, railLow, 0.02); p2.scale.setScalar(0.8); g.add(p2);
+      setPearl(x, railMid, 0.85);
+      setPearl(x, railLow, 0.7);
     }
     // rings between the high rail and the arch, every other gap, each holding a pearl
     for (let i = 0; i < n; i += 2) {
@@ -281,7 +292,7 @@ export function start(host, opts = {}) {
     const dSky = CAM_Z - sky.position.z, visSky = 2 * dSky * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     sky.scale.set(visSky * camera.aspect * 1.08, visSky * 1.08, 1);
     const dAce = CAM_Z - ACE_Z, visAce = 2 * dAce * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    ace.position.y = -visAce * 0.31;
+    aceFloor = ace.position.y = -visAce * 0.31;
     ace.userData.range = visAce * camera.aspect * 0.42;
     pose(lastAngle);
   }
@@ -316,6 +327,9 @@ export function start(host, opts = {}) {
   const closed = new Promise((r) => { resolveClosed = r; });
   let hitAt = -1;
   let aceX = 0, aceDir = 1, aceT = 0, aceS = 1, handT = -1;   // aceS: size to match the page's Little Ace; handT: hand-off time
+  // Still in the air when handed over: he finishes the fall (height above the floor and its speed, world units),
+  // plays the landing, and only then runs. airG is the page's gravity in world units; landT the touchdown time.
+  let airY = 0, airVy = 0, airVx = 0, airG = 0, airborne = false, landT = -1, aceFloor = 0;
 
   function frame(now) {
     if (!alive) return;
@@ -370,18 +384,35 @@ export function start(host, opts = {}) {
       if (reduced) { setCell(IDLE); ace.position.x = range * 0.35; }
       else {
         const dt = Math.min(0.05, t - aceT); aceT = t;
-        aceX += aceDir * 2.1 * dt;
+        const landing = landT >= 0 && t - landT < LAND.length / LAND_FPS;
+        let face = aceDir;
+        if (airborne) {                                      // finishing the jump he was handed over in
+          airVy -= airG * dt; airY += airVy * dt; aceX += airVx * dt;
+          if (Math.abs(airVx) > 0.05) face = Math.sign(airVx);
+          if (airY <= 0) { airY = 0; airborne = false; landT = t; }
+        } else if (!landing) {
+          aceX += aceDir * 2.1 * dt;
+        }
         if (aceX > range) { aceX = range; aceDir = -1; }
         if (aceX < -range) { aceX = -range; aceDir = 1; }
         ace.position.x = aceX;
-        ace.scale.set(aceDir * aceS, aceS, 1);               // the art runs to the right; mirror for left
+        ace.position.y = aceFloor + airY;
+        ace.scale.set(face * aceS, aceS, 1);                 // the art faces right; mirror for left
+        if (aceShadow) {                                     // the shadow stays on the floor, smaller the higher he is
+          const s = 1 / (1 + airY * 0.8);
+          aceShadow.position.y = 0.02 - airY / aceS;
+          aceShadow.scale.set(s, 0.18 * s, 1);
+        }
         if (handT >= 0) {                                    // handed over from the page: in at full size, quickly
           const o = Math.min(1, (t - handT) / 0.25);
           if (aceMat) aceMat.opacity = o;
           if (aceShadow) aceShadow.material.opacity = 0.35 * o;
         }
-        setCell(RUN[Math.floor(t * RUN_FPS) % RUN.length]);
-        ace.children[0] && (ace.children[0].position.y = ACE_H / 2 - 0.06 + Math.abs(Math.sin(t * Math.PI * RUN_FPS / 4)) * 0.05);
+        let bob = 0;
+        if (airborne) setCell(FALL[Math.floor(t * 9) % FALL.length]);
+        else if (landT >= 0 && t - landT < LAND.length / LAND_FPS) setCell(LAND[Math.min(LAND.length - 1, Math.floor((t - landT) * LAND_FPS))]);
+        else { setCell(RUN[Math.floor(t * RUN_FPS) % RUN.length]); bob = Math.abs(Math.sin(t * Math.PI * RUN_FPS / 4)) * 0.05; }
+        ace.children[0] && (ace.children[0].position.y = ACE_H / 2 - 0.06 + bob);
       }
       ace.position.z = ACE_Z;
     }
@@ -407,14 +438,20 @@ export function start(host, opts = {}) {
       const visAce = 2 * (CAM_Z - ACE_Z) * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
       return (1 - ace.position.y / (visAce / 2)) / 2 * (host.clientHeight || window.innerHeight);
     },
-    /* Take over from the page's Little Ace: start at his screen x, at his drawn height, running left. */
-    handoff(screenX, screenH) {
+    /* Take over from the page's Little Ace: start at his screen x, at his drawn height. If he is still in the air
+       (screenY above the floor, falling at vy px/s, drifting at vx px/s) he finishes the fall, lands, then runs left. */
+    handoff(screenX, screenH, screenY, vy, vx) {
       const W = host.clientWidth || window.innerWidth, Hh = host.clientHeight || window.innerHeight;
       const visAce = 2 * (CAM_Z - ACE_Z) * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
       aceS = Math.max(0.4, Math.min(2.5, (screenH / Hh) * visAce / ACE_H));
       const range = ace.userData.range || 5;
       aceX = Math.max(-range, Math.min(range, (screenX / W * 2 - 1) * (visAce / 2) * camera.aspect));
       aceDir = -1;
+      const k = visAce / Hh;                                 // world units per screen px at his depth
+      const up = screenY == null ? 0 : (this.floorY() - screenY) * k;
+      if (up > 0.02 && !reduced) {
+        airborne = true; airY = up; airVy = -(vy || 0) * k; airVx = (vx || 0) * k; airG = GRAVITY_PX * k;
+      }
       handT = t0 ? (performance.now() - t0) / 1000 : 0;
       aceT = handT;
     },

@@ -68,7 +68,7 @@
   try {
     var pc = document.createElement('link'); pc.rel = 'preconnect'; pc.href = 'https://cdn.jsdelivr.net'; pc.crossOrigin = '';
     (document.head || root).appendChild(pc);
-    sceneMod = import('./gate-scene.js?v=2');
+    sceneMod = import('./gate-scene.js?v=4');
     sceneMod.catch(function () {});
   } catch (e) { sceneMod = null; }
 
@@ -77,6 +77,7 @@
   var css = document.createElement('style');
   css.textContent =
     'html.gate-locked,html.gate-locked body{overflow:hidden!important}' +
+    'html.gate-locked{scrollbar-gutter:stable}' +              // locking must not widen the page (styles.css reserves it too)
     '#ace-gate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;' +
       'padding:max(1.25rem,env(safe-area-inset-top)) max(1.25rem,env(safe-area-inset-right)) max(1.25rem,env(safe-area-inset-bottom)) max(1.25rem,env(safe-area-inset-left));' +
       'overflow:auto;visibility:visible;color:#F1EDE6;font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;' +
@@ -99,6 +100,7 @@
     '#ace-gate .gate__row .btn{flex:0 0 auto}' +
     '#ace-gate .btn[disabled]{opacity:.6;cursor:progress}' +
     '#ace-gate .gate__msg{min-height:1.3em;margin:0;font-size:.9rem;color:#E8836B}' +
+    '#ace-gate .gate__msg:empty{display:none}' +                 // no blank line under the button until there is something to say
     '#ace-gate .gate__hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}' +
     '@media (max-width:520px){#ace-gate .gate__row .btn{flex:1 1 100%}}' +
     '#ace-gate .gate__scene{position:absolute;inset:0;z-index:0;overflow:hidden}' +
@@ -225,7 +227,8 @@
           cued = true; clearTimeout(poll);
           root.classList.add('gate-closing');              // the page's Little Ace fades as the gates swing in
           scene.close();
-          if (w) scene.handoff(w.x, w.h);                  // ...and the one behind the gates carries on from that spot
+          // ...and the one behind the gates carries on from that spot: if still in the air he finishes the fall, lands, then runs
+          if (w) scene.handoff(w.x, w.h, w.airborne ? w.y : null, w.vy, w.vx);
           setTimeout(reveal, 7000);                        // the card arrives even if the swing stalls
         }
         function whenReady() {
@@ -240,9 +243,9 @@
           }
           poll = setTimeout(whenReady, 200);
         }
-        // The hand-off: on his jump back down from ASSET, the frame his feet cross the line the gate-screen Little
-        // Ace runs on, the page one fades and the gate one takes over there, mid-stride. His landing (above) is the
-        // backstop if he never crosses it.
+        // The hand-off: on his jump back down from ASSET, once he is falling, the page one fades and the gate one
+        // takes over mid-fall, lands on the line it runs on, then runs. His landing on the button (above) is the
+        // backstop if the drop is missed.
         // checked on a steady 16ms timer rather than on redraws, which a busy or throttled tab can space out
         var jumpWatch = 0;
         function watchJump() {
@@ -250,7 +253,9 @@
           var A = window.AceCompanion;
           if (A && A.where) {
             var w = A.where();
-            if (w.returning && w.airborne && w.vy > 0 && w.y >= scene.floorY()) { clearInterval(jumpWatch); cue(w); }
+            // falling and either near that line or well into the drop (his button can sit above the line, so he
+            // may never reach it on the page; the gate one then finishes the fall down to it)
+            if (w.returning && w.airborne && w.vy > 0 && (w.y >= scene.floorY() - w.h * 0.6 || w.vy > 260)) { clearInterval(jumpWatch); cue(w); }
           }
         }
         if (home && !REDUCED) jumpWatch = setInterval(watchJump, 16);

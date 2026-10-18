@@ -584,7 +584,7 @@ window.AceCompanion={
      air and falling, and whether he is on the way back from a visit. The waitlist gate uses it to hand him over
      to the Little Ace running behind the gates at the very spot he will run in. */
   where(){
-    return {x:state.x,y:state.y,h:SPRITE_H,airborne:state.ground===null,vy:state.vy,
+    return {x:state.x,y:state.y,h:SPRITE_H,airborne:state.ground===null,vy:state.vy,vx:state.vx,
             returning:!!(visit&&visit.phase==='back')};
   }
 };

@@ -1065,10 +1065,17 @@
       // ends on the headline's own (tight) spacing, or it snaps when the
       // animation is released
       var ls = getComputedStyle(meet).letterSpacing;
-      anim(meet, [
+      // Held at its finished width while it squeezes in, so the wide start spills sideways instead of pushing
+      // ASSET onto a new line: that reflow grew the headline, and the centred hero jumped up then dropped back.
+      // (Only when it is on one line; where it already wraps, as on a narrow phone, it is left alone.)
+      var mr = meet.getBoundingClientRect(), lh = parseFloat(getComputedStyle(meet).lineHeight) || mr.height;
+      if (mr.height < lh * 1.5) { meet.style.width = mr.width + 'px'; meet.style.whiteSpace = 'nowrap'; }
+      var squeeze = anim(meet, [
         { opacity: 0, letterSpacing: '.45em', filter: 'blur(14px)' },
         { opacity: 1, letterSpacing: ls === 'normal' ? '0px' : ls, filter: 'blur(0px)' }
       ], { duration: 950, easing: EASE });
+      var unhold = function () { meet.style.width = ''; meet.style.whiteSpace = ''; };
+      if (squeeze) squeeze.finished.then(unhold, unhold); else unhold();
     });
 
     // 2 → ASSET, forged a letter at a time

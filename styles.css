@@ -85,7 +85,9 @@
 
 /* ── RESET / BASE ───────────────────────────────────────────── */
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip}
+/* scrollbar-gutter: the scrollbar's strip is always reserved, so the page never widens or narrows by its width
+   when scrolling is locked (the home intro, the waitlist gate) and released. */
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip;scrollbar-gutter:stable}
 /* The fixed header sits on top of every section (z-index:100, no reserved
    space above the content), so a bare anchor jump lands each target's
    heading partly hidden behind it — confirmed on #process, but every
