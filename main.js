@@ -1008,8 +1008,19 @@
     }
 
     /* The intro plays on load for everyone. A first-time visitor watches it with the waitlist gates (gate.js)
-       standing open at the screen edges; the gates swing shut once it has finished. */
-    play();
+       standing open at the screen edges; the gates swing shut once it has finished. Someone already on the list
+       comes in through the gates instead (html.gate-entry): it plays once they have swung open. */
+    if (root.classList.contains('gate-entry')) {
+      var entered = false;
+      var enter = function () {
+        if (entered) return;
+        entered = true;
+        document.removeEventListener('ace:gate-open', enter);
+        play();
+      };
+      document.addEventListener('ace:gate-open', enter);
+      setTimeout(enter, 9000);                       // never hold it for long
+    } else play();
 
     function play() {
     if (!root.classList.contains('intro')) { handOver(); introDone(); return; }
@@ -1180,9 +1191,10 @@
      When the waitlist gates open (gate.js fires 'ace:gate-open'), the headline catches the light for a moment:
      a heat band sweeps across the steel words, letter by letter, and the gold line flares. The intro itself is
      not replayed; the visitor already watched it before the gates closed. */
-  function heroShine() {
+  function heroShine(e) {
     var hero = document.querySelector('[data-hero]');
     if (!hero || reduce.matches) return;
+    if (e && e.detail && e.detail.entry) return;      // an entrance: the intro plays instead (heroIntro)
     var steel = [].slice.call(hero.querySelectorAll('.hero__steel'));
     var gold = hero.querySelector('.hero__line--gold');
     if (!steel.length && !gold) return;

@@ -18,6 +18,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js/+esm';
 
 const OPEN = 1.57;            // rad: each half stands open edge-on to the viewer (90deg), out of sight at the screen edge
+const OUT = 2.3;              // rad: how far they swing when they open for good: past edge-on, out of the frame entirely
+const OUT_SWING = 1.7;        // s: that swing
 const SWING = 2.6;            // s from open to the moment the halves meet: slow and heavy
 const SETTLE = 0.9;           // s of rebound after they meet
 const DELAY = 0;              // s before the swing starts (the gates stand out of sight, so there is nothing to wait for)
@@ -226,28 +228,31 @@ export function start(host, opts = {}) {
     const pts = [];
     for (let i = 0; i <= 24; i++) { const x = 0.1 + (w - 0.16) * (i / 24); pts.push(new THREE.Vector3(x, topY(x), 0)); }
     add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, 0.07, 12, false), gold, 0, 0);
-    // bars, with spade ornaments mounted on the front of the arch and pearls where they cross the middle rail
+    // bars, with spade ornaments mounted on the front of the arch
     const n = Math.max(5, Math.round((w - 0.3) / 0.46));
     const step = (w - 0.3) / n;
     const spadeGeo = finialGeometry();
     geos.push(spadeGeo);
     const pearlSmall = new THREE.SphereGeometry(0.085, 32, 24);
     geos.push(pearlSmall);
-    // Where a bar crosses the middle and low rails, a pearl set in a fine gold bezel, like a jewel in its mount,
-    // rather than a bare ball stuck on the joint.
-    const bezel = new THREE.TorusGeometry(0.088, 0.02, 12, 40);
-    geos.push(bezel);
-    const setPearl = (x, y, s) => {
-      const p = new THREE.Mesh(pearlSmall, pearl); p.position.set(x, y, 0.045); p.scale.set(s, s, s * 0.85); g.add(p);
-      const b = new THREE.Mesh(bezel, gold); b.position.set(x, y, 0.045); b.scale.setScalar(s); g.add(b);
-    };
+    // Collars: a rounded gold knuckle wrapping every joint, as forged ironwork has, so no bar is seen cutting
+    // straight through a rail (the bare cylinder-through-cylinder seams are what read as parts pushed together).
+    const knuckleGeo = new THREE.SphereGeometry(1, 20, 14);
+    geos.push(knuckleGeo);
+    const knuckle = (x, y, rad) => { const k = new THREE.Mesh(knuckleGeo, gold); k.position.set(x, y, 0); k.scale.set(rad, rad, rad * 0.85); g.add(k); };
+    const rails = [bottom, railLow, railMid, railHigh];
     for (let i = 1; i < n; i++) {
       const x = 0.15 + i * step, top = topY(x);
       add(new THREE.CylinderGeometry(r, r, top - bottom, 10), gold, x, (top + bottom) / 2);
       const f = new THREE.Mesh(spadeGeo, gold); f.position.set(x, top + 0.03, 0.1); f.scale.setScalar(0.2); g.add(f);   // on the arch's face, not on top of it
-      setPearl(x, railMid, 0.85);
-      setPearl(x, railLow, 0.7);
+      for (const y of rails) knuckle(x, y, 0.074);
+      knuckle(x, top, 0.088);
     }
+    // where the rails and the arch meet the stiles, and a gold knob capping the hinge stile
+    for (const y of rails) { knuckle(0.1, y, 0.12); knuckle(w - 0.06, y, 0.095); }
+    knuckle(0.1, topY(0.1), 0.12);
+    knuckle(w - 0.06, topY(w - 0.06), 0.1);
+    knuckle(0.1, topY(0) + 0.2, 0.15);
     // rings between the high rail and the arch, every other gap, each holding a pearl
     for (let i = 0; i < n; i += 2) {
       const x = 0.15 + (i + 0.5) * step;
@@ -256,10 +261,6 @@ export function start(host, opts = {}) {
       add(new THREE.TorusGeometry(rad, 0.03, 10, 40), gold, x, y);
       const p = new THREE.Mesh(pearlSmall, pearl); p.position.set(x, y, 0.02); p.scale.setScalar(1.15); g.add(p);
     }
-    // pearl hinge caps
-    const pearlBig = new THREE.SphereGeometry(0.16, 24, 16);
-    geos.push(pearlBig);
-    for (const y of [topY(0) + 0.12, railMid, bottom + 0.1]) { const p = new THREE.Mesh(pearlBig, pearl); p.position.set(0.1, y, 0.05); g.add(p); }
     // half of the centre medallion: when the halves meet they make a full ring around a full spade
     // On a phone (portrait) the card sits at the top, over this medallion; raised to the high rail it stays hidden
     // behind the card instead of its bottom peeking out underneath.
@@ -345,10 +346,11 @@ export function start(host, opts = {}) {
       if (tt >= SWING && hitAt < 0) { hitAt = t; }
       if (tt >= SWING + SETTLE) { mode = 'idle'; pose(0); resolveClosed(); }
     } else if (mode === 'opening') {
-      const p = Math.min(1, (t - openStart) / 1.05);
+      // they swing all the way open, out past the screen edges, and are gone: nothing fades
+      const p = Math.min(1, (t - openStart) / OUT_SWING);
       const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      pose(OPEN * e);
-      setVeil(1 - e);
+      pose(OUT * e);
+      setVeil(1 - Math.min(1, e * 1.25));
       if (p >= 1) { mode = 'done'; resolveOpen(); }
     }
 
@@ -421,10 +423,12 @@ export function start(host, opts = {}) {
   }
 
   resize();
-  pose(reduced ? 0 : OPEN);
-  setVeil(reduced ? 1 : 0);
+  // opts.closed: start shut, the world behind them showing (a returning visitor, who only sees them open)
+  const startShut = reduced || !!opts.closed;
+  pose(startShut ? 0 : OPEN);
+  setVeil(startShut ? 1 : 0);
   renderer.clear();
-  if (reduced) { resolveClosed(); }
+  if (startShut) { mode = 'idle'; resolveClosed(); }
   raf = requestAnimationFrame(frame);
 
   const onVis = () => { if (document.hidden) cancelAnimationFrame(raf); else if (alive) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } };

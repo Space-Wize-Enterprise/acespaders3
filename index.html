@@ -30,17 +30,17 @@
    then goes dark. Skipped for reduced motion and for links to a section
    further down. A back/forward return restored from the browser's cache
    runs no scripts, so that case reloads to play it too. The timeout is a
-   failsafe: if main.js never runs, nothing stays hidden or locked. */
+   failsafe: if main.js never runs, nothing stays hidden or locked (long enough for a visitor already on the waitlist to come in through the gates first). */
 addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.reload();});
 (function(){try{
   var d=document.documentElement;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||location.hash)return;
   if('scrollRestoration' in history)history.scrollRestoration='manual';
   d.classList.add('intro','intro-lock');
-  setTimeout(function(){d.classList.remove('intro','intro-lock');},12000);
+  setTimeout(function(){d.classList.remove('intro','intro-lock');},22000);
 }catch(e){}})();
 </script>
-<script src="gate.js?v=6"></script>
+<script src="gate.js?v=9"></script>
 </head>
 <body>
 <div class="hero-intro" aria-hidden="true"><i></i></div>
