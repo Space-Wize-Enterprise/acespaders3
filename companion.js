@@ -15,7 +15,15 @@
    ═══════════════════════════════════════════════════════════════ */
 (() => {
 'use strict';
-const knowledge=window.AceKnowledge,physics=window.AcePhysics;if(!knowledge||!physics)return;
+const physics=window.AcePhysics;if(!physics)return;
+/* knowledge.js (~350 KB) is only needed once someone talks to him, so it
+   loads when the chat first opens rather than with every page. */
+let knowledge=window.AceKnowledge||null,knowledgeLoad=null;
+function loadKnowledge(){
+ if(knowledge)return Promise.resolve(knowledge);
+ if(!knowledgeLoad)knowledgeLoad=new Promise((res,rej)=>{const s=document.createElement('script');s.src='knowledge.js?v=2';
+  s.onload=()=>{knowledge=window.AceKnowledge||null;knowledge?res(knowledge):rej();};s.onerror=()=>{knowledgeLoad=null;s.remove();rej();};document.head.append(s);});
+ return knowledgeLoad;}
 
 /* The walkable strip. state.x is his centre, so he has to stop this far
    short of either edge or half of him leaves the viewport. Named because
@@ -35,7 +43,7 @@ const shadow=document.createElement('div');shadow.className='ace-shadow';shadow.
    this darkens without taking the page hostage. */
 const scrim=document.createElement('div');scrim.className='ace-scrim';scrim.ariaHidden='true';document.body.append(scrim);
 const launcher=document.createElement('button');launcher.type='button';launcher.className='ace-launcher';launcher.innerHTML='<span aria-hidden="true"><img class="ace-spade" src="assets/icons/favicon-192.png" alt=""></span><span>Ask Little Ace</span>';launcher.setAttribute('aria-controls','ace-chat');launcher.setAttribute('aria-expanded','false');document.body.append(launcher);
-const panel=document.createElement('section');panel.id='ace-chat';panel.className='ace-chat';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','false');panel.setAttribute('aria-labelledby','ace-chat-title');panel.innerHTML='<div class="ace-chat-head"><span class="ace-chat-symbol" aria-hidden="true"><img class="ace-spade" src="assets/icons/favicon-192.png" alt=""></span><div><h2 id="ace-chat-title">Little Ace</h2><p>Your guide to Ace Spaders</p></div><button type="button" class="ace-chat-close" aria-label="Close chat">×</button></div><div class="ace-chat-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation"></div><div class="ace-chat-suggestions" aria-label="Suggested questions"><button type="button">Advisory fees</button><button type="button">About Ace</button><button type="button">Upcoming events</button></div><form class="ace-chat-form"><label class="ace-sr" for="ace-question">Ask about Ace or the website</label><input id="ace-question" name="question" maxlength="600" autocomplete="off" placeholder="Ask about Ace, services, events…" required><button type="submit" aria-label="Send question">↑</button></form><div class="ace-chat-foot"><span>Published-site answers · questions logged anonymously</span><button class="ace-park" type="button">Park Little Ace</button></div>';document.body.append(panel);
+const panel=document.createElement('section');panel.id='ace-chat';panel.className='ace-chat';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','false');panel.setAttribute('aria-labelledby','ace-chat-title');panel.innerHTML='<div class="ace-chat-head"><span class="ace-chat-symbol" aria-hidden="true"><img class="ace-spade" src="assets/icons/favicon-192.png" alt=""></span><div><h2 id="ace-chat-title">Little Ace</h2><p>Your guide to Ace Spaders</p></div><button type="button" class="ace-chat-close" aria-label="Close chat">×</button></div><div class="ace-chat-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation"></div><div class="ace-chat-suggestions" aria-label="Suggested questions"><button type="button">Advisory fees</button><button type="button">About Ace</button><button type="button">Upcoming events</button></div><form class="ace-chat-form"><label class="ace-sr" for="ace-question">Ask about Ace or the website</label><input id="ace-question" name="question" maxlength="600" autocomplete="off" placeholder="Ask about Ace, services, events…" required><button type="submit" aria-label="Send question">↑</button></form><div class="ace-chat-foot"><span>Published-site answers · questions logged anonymously</span><span class="ace-foot-actions"><button class="ace-park" type="button">Park Little Ace</button></span></div>';document.body.append(panel);
 const log=panel.querySelector('.ace-chat-messages'),input=panel.querySelector('input'),close=panel.querySelector('.ace-chat-close'),parkButton=panel.querySelector('.ace-park');
 
 /* Reduced motion parks him by default rather than hiding him: the chat is
@@ -157,7 +165,7 @@ function loadChatSheet(){
   if(chatAsked)return;
   chatAsked=true;
   chatImg.onload=()=>{chatReady=true;lastChatCell=-1;};
-  chatImg.src='assets/images/ace-chat-pose.webp';
+  chatImg.src=window.ACE_XMAS?'assets/images/ace-chat-pose-xmas.webp?v=1':'assets/images/ace-chat-pose.webp';
 }
 function renderChat(cell){
   if(!chatReady||cell===lastChatCell)return;
@@ -185,7 +193,7 @@ function chatLayout(){
 }
 function showChat(){
  clearTimeout(chatCloseTimer);
- previousFocus=document.activeElement;open=true;panel.hidden=false;launcher.hidden=true;pet.classList.add('is-chatting');pet.setAttribute('aria-expanded','true');launcher.setAttribute('aria-expanded','true');shadow.style.opacity='0';input.focus({preventScroll:true});log.scrollTop=log.scrollHeight;
+ loadKnowledge().catch(()=>{});previousFocus=document.activeElement;open=true;panel.hidden=false;launcher.hidden=true;pet.classList.add('is-chatting');pet.setAttribute('aria-expanded','true');launcher.setAttribute('aria-expanded','true');shadow.style.opacity='0';input.focus({preventScroll:true});log.scrollTop=log.scrollHeight;
  /* Fresh schedule every time the chat opens, so the 15s cap counts from
     when he actually appears, not from some earlier session. */
  /* Only fetch the big sheet where he is actually drawn from it. Below
@@ -237,7 +245,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('.js-ace-ask');i
    visitor's name, business and budget, and rotates wordings (knowledge.js).
    The page itself is context — "how much is it?" on the poker page means
    the buy-in. */
-const chat=knowledge.createSession();
+let chat=null;
 const PAGE_TOPIC={'aces-poker-night':'poker','aces-running-group':'running','all-aces-networking-events':'networking','premium-pickup-transport':'transport',
  'mastermind-membership':'MASTERMIND','mastermind-application':'MASTERMIND','public-speaking':'SPEAKING','private-working-session':'start','advisory':'ONGOING'};
 const pageTopic=PAGE_TOPIC[(location.pathname.split('/').pop()||'').replace(/\.html$/,'')]||null;
@@ -266,7 +274,8 @@ let turn=0,lastQ='';
 const scrubPII=t=>t.replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g,'[email]').replace(/(\+?\d[\d ().-]{7,}\d)/g,'[phone]');
 /* The engine rotates its wording, so the flags match against every variant
    it can say rather than one sentence copied from it. */
-const INTERIM=(knowledge.LINES&&knowledge.LINES.interim)||[],MISSED=(knowledge.LINES&&knowledge.LINES.frustrated)||[];
+let INTERIM=[],MISSED=[];
+function startChat(){if(chat)return;chat=knowledge.createSession();INTERIM=(knowledge.LINES&&knowledge.LINES.interim)||[];MISSED=(knowledge.LINES&&knowledge.LINES.frustrated)||[];}
 const says=(text,list)=>list.some(l=>text.includes(l));
 const words=t=>new Set(t.toLowerCase().replace(/[^a-z0-9$ ]/g,' ').split(/\s+/).filter(w=>w.length>2));
 function similar(a,b){const A=words(a),B=words(b);if(!A.size||!B.size)return false;let n=0;for(const w of A)if(B.has(w))n++;return n/(A.size+B.size-n)>=.6;}
@@ -286,6 +295,12 @@ function logTurn(q,a,source){
 function ask(q,source='typed'){q=q.trim();if(!q)return;
  if(typingEl){clearTimeout(typingTimer);typingEl.remove();typingEl=null;}
  addMessage(q,'user');input.value='';input.focus({preventScroll:true});
+ if(!knowledge){showTyping();
+  loadKnowledge().then(()=>{if(typingEl){typingEl.remove();typingEl=null;}answer(q,source);},
+   ()=>{if(typingEl){typingEl.remove();typingEl=null;}addMessage("Little Ace couldn't load his answers. Check your connection, then ask again.",'bot');});
+  return;}
+ answer(q,source);}
+function answer(q,source){startChat();
  const a=chat.reply(q,{pageTopic});if(!a)return;
  logTurn(q,a,source);
  const wait=calm.matches?0:Math.min(1600,380+a.text.length*6);
@@ -295,6 +310,7 @@ function ask(q,source='typed'){q=q.trim();if(!q)return;
 panel.querySelector('form').addEventListener('submit',e=>{e.preventDefault();ask(input.value);});panel.querySelectorAll('.ace-chat-suggestions button').forEach(b=>b.addEventListener('click',()=>ask(b.textContent,'chip')));
 function updatePark(){parkButton.textContent=parked?'Let Little Ace roam':'Park Little Ace';}
 parkButton.addEventListener('click',()=>{parked=!parked;try{sessionStorage.setItem('ace-parked',parked?'yes':'no');}catch{}updatePark();if(!parked){state.ground=null;state.vy=0;nextDecision=clock+.5;}});updatePark();
+/* (The chat's serif-type and 3D-headline switches live on the temp site only; this site has no styles for them yet.) */
 
 /* ── SPRITE ────────────────────────────────────────────────────
    The atlas is a uniform grid, built offline by
@@ -323,8 +339,11 @@ const SPRITE_W=CELL_W/2,SPRITE_H=CELL_H/2;   // CSS px; the canvas is 2x this
    either way (the front-on idle and wave) or must never be mirrored (the
    climb, which is drawn from behind). */
 const CLIPS={
-  idle  :{f:[0,1,2,3,4,5,6,7],       fps:2.5,loop:true, dir:0},
-  wave  :{f:[8,9,10,11,12],          fps:9,  loop:true, dir:0},
+  /* Idle, cells 0-7: eight frames from the painterly sheet. 3 and 7 are the
+     blinks, 4-6 the side glances. 3.8fps gives a 2.1s loop. */
+  idle  :{f:[0,1,2,3,4,5,6,7],       fps:3.8,loop:true, dir:0},
+  /* Wave: eight frames (cells 8-12, then 83-85): hand up, wave, hand down. */
+  wave  :{f:[8,9,10,11,12,83,84,85], fps:10, loop:true, dir:0},
   /* A real eight-frame gait, played whole and in order at 11fps — the
      planted foot genuinely swings from ahead of the hips to behind them
      across the sheet. The rear shoe is missing from frame 6 as generated;
@@ -384,7 +403,7 @@ img.onload=()=>{
 img.onerror=()=>{pet.hidden=true;shadow.hidden=true;};
 /* WebP, not the PNG the build writes: 435KB against 1.8MB, with the alpha
    identical and colour within ~1.5/255 on average. Re-export after a rebuild. */
-img.src='assets/images/ace-atlas.webp?v=6';   // bump when the sheet changes: the page caches it
+img.src=window.ACE_ATLAS||'assets/images/ace-atlas.webp?v=11';   // bump when the sheet changes: the page caches it
 
 function play(name){if(clipName!==name){clipName=name;clipStart=clock;}}
 /* Where a clip has got to. A looping clip wraps; a one-shot holds its last
@@ -505,6 +524,7 @@ function findPerches(){
 }
 
 const perches=findPerches();
+window.AcePerches=perches;   // read-only: xmas.js lays snow on these ledges and hangs icicles off the boxes
 /* A button is a ledge like any other, but it is also the one thing on the
    page worth drawing attention to — see the pointing behaviour below. */
 const BUTTONISH='.btn,button,.copy,.tier__cta,.circle__link';
@@ -586,10 +606,58 @@ window.AceCompanion={
   where(){
     return {x:state.x,y:state.y,h:SPRITE_H,airborne:state.ground===null,vy:state.vy,vx:state.vx,
             returning:!!(visit&&visit.phase==='back')};
-  }
+  },
+  /* Show a thought bubble now (the next line from THOUGHTS, or the text given). For trying it out. */
+  think(text){think(text);}
 };
 const state={x:Math.max(70,innerWidth-160),y:innerHeight-20,vx:0,vy:0,ground:'floor'};
 let cursorX=innerWidth/2;document.addEventListener('pointermove',e=>{cursorX=e.clientX;},{passive:true});
+
+/* ── THOUGHTS ──────────────────────────────────────────────────
+   Every five minutes of the page actually being looked at (thinkClock,
+   below, only counts while it is on screen), a thought bubble rises over his head
+   for a few seconds and follows him while it is up. THOUGHTS is the list
+   it works through, one line for now. It holds off while the chat is
+   open, while he is being dragged, while the waitlist gate is up and
+   while the home intro plays, and tries again a few seconds later.
+   Decorative, so it is hidden from screen readers rather than
+   announced every five minutes. */
+const THOUGHTS=['I’m so cute and you know it.... but don’t call me that!'];
+const THINK_EVERY=300,THINK_FOR=7;
+const bubble=document.createElement('div');bubble.className='ace-think';bubble.setAttribute('aria-hidden','true');
+bubble.innerHTML='<p></p><i class="ace-think__dot ace-think__dot--a"></i><i class="ace-think__dot ace-think__dot--b"></i>';
+document.body.append(bubble);
+/* Its own clock, in real seconds the page is on screen. Little Ace's `clock` caps each frame's step, so on a
+   slow or busy device it runs behind the wall clock and "every five minutes" would stretch. Time with the tab
+   hidden is left out (the clock restarts from the moment it is shown again), and any single gap counts for at
+   most five seconds, so a sleeping laptop does not fast-forward it. */
+let thinkClock=0,thinkLast=0;
+document.addEventListener('visibilitychange',()=>{thinkLast=0;});
+let nextThought=THINK_EVERY,thinkUntil=-1,thoughtIx=0;
+function think(text){
+  bubble.querySelector('p').textContent=text||THOUGHTS[thoughtIx++%THOUGHTS.length];
+  thinkUntil=thinkClock+THINK_FOR;placeBubble();bubble.classList.add('is-on');
+}
+function quiet(){thinkUntil=-1;bubble.classList.remove('is-on');}
+/* Up and to his right, off the top of his cap; to his left where the right side has no room. */
+function placeBubble(){
+  const w=bubble.offsetWidth,h=bubble.offsetHeight,head=state.y-FEET_Y/2;
+  const left=state.x>innerWidth-w-70;
+  bubble.classList.toggle('is-left',left);
+  let x=left?state.x-24-w:state.x+24,y=head-h+4;
+  x=Math.max(8,Math.min(innerWidth-w-8,x));y=Math.max(70,y);
+  bubble.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+}
+// started on the next frame, not now: `dragging` is declared further down this file
+requestAnimationFrame(function thinkLoop(now){
+  if(thinkLast&&!document.hidden)thinkClock+=Math.min(5,(now-thinkLast)/1000);
+  thinkLast=now;
+  const html=document.documentElement;
+  const busy=!ready||open||dragging||html.classList.contains('gate-locked')||html.classList.contains('intro');
+  if(thinkUntil>=0){if(busy||thinkClock>=thinkUntil){quiet();nextThought=thinkClock+THINK_EVERY;}else placeBubble();}
+  else if(thinkClock>=nextThought){if(busy)nextThought=thinkClock+5;else think();}
+  requestAnimationFrame(thinkLoop);
+});
 
 /* ── PACE ─────────────────────────────────────────────────────
    He takes his energy from the visitor. While they are moving (pointer,
@@ -950,6 +1018,376 @@ function choose(busy){
    rewinds the clock and strands every one of them in the future at once.
    That leaves him frozen mid-gesture with no decisions, alive but stuck,
    which is exactly the state he was found in. */
+/* ── POWER-UP ─────────────────────────────────────────────────
+   Once in a blue moon: he powers up in gold (hair gold, eyes blue), turns
+   side-on, charges and fires a blue beam across the page, then is back to
+   normal. Twenty-four frames from their own sheet (assets/images/ace-power.webp,
+   6x4 cells of 264x300, loaded only the first time it plays), drawn on a
+   canvas that sits over him while his normal sprite is hidden. The beam is
+   not in the artwork: it is drawn here so it can reach whatever edge of the
+   page is in front of him, whatever the width.
+   Triggers: Shift + A + C + E (held together or typed in order), or on the shared timer (one big moment per POWER_EVERY seconds of roaming), or on its
+   own every POWER_EVERY seconds of visible time, but only when he is
+   standing about with nothing else going on. Never while the chat is open,
+   the gate is up, he is being carried, or the visitor prefers reduced motion. */
+const POWER_SHEET=window.ACE_XMAS?'assets/images/ace-power-xmas.webp?v=1':'assets/images/ace-power.webp?v=1',POWER_EVERY=150,POWER_SLOW=1.25;   // POWER_EVERY: after this much normal roaming, one big moment (power-up, or the sleigh at Christmas)
+const POWER_CW=264,POWER_CH=300,POWER_COLS=6;
+const POWER_MS=[150,120,100,120,100,90,90,90,90,90,80,100,100,100,60,60,60,60,60,60,70,80,100,150];
+const POWER_HANDS=window.ACE_XMAS?{"15": [182, 183], "16": [188, 178], "17": [186, 177], "18": [181, 178], "19": [188, 175], "20": [187, 175], "21": [178, 194]}:{"15": [176, 181], "16": [186, 178], "17": [185, 178], "18": [180, 179], "19": [188, 176], "20": [187, 176], "21": [177, 109]};     // fingertips per beam frame (frame number -> x,y in the cell), side facing right
+const POWER_TOTAL=POWER_MS.reduce((a,b)=>a+b,0)*POWER_SLOW/1000;
+const pwCv=document.createElement('canvas');pwCv.width=POWER_CW;pwCv.height=POWER_CH;pwCv.className='ace-power';pwCv.setAttribute('aria-hidden','true');
+const beamCv=document.createElement('canvas');beamCv.className='ace-beam';beamCv.setAttribute('aria-hidden','true');
+const pwZ=getComputedStyle(pet).zIndex;
+pwCv.style.cssText='position:fixed;left:0;top:0;width:'+POWER_CW/2+'px;height:'+POWER_CH/2+'px;pointer-events:none;display:none;will-change:transform;z-index:'+(pwZ==='auto'?'60':pwZ);
+beamCv.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;display:none;z-index:'+(pwZ==='auto'?'60':pwZ);
+document.body.append(beamCv,pwCv);
+const pwCtx=pwCv.getContext('2d'),bmCtx=beamCv.getContext('2d');
+let power=null,pwImg=null,pwReady=false,pwClock=0,pwLast=0,nextAuto=POWER_EVERY,powerQueue=false,powerQueueKind='power',powerQueueUntil=0,beamDpr=1,lastBig='';
+function powerOk(){
+  const h=document.documentElement;
+  return ready&&!open&&!dragging&&!parked&&!motionPaused&&!calm.matches&&state.ground!==null&&!climb&&!pendingJump&&!visit
+    &&!h.classList.contains('gate-locked')&&!h.classList.contains('intro')&&clock>=waveUntil&&!holdingPoint();
+}
+function sizeBeam(){beamDpr=Math.min(2,window.devicePixelRatio||1);beamCv.style.width=innerWidth+'px';beamCv.style.height=innerHeight+'px';beamCv.width=Math.round(innerWidth*beamDpr);beamCv.height=Math.round(innerHeight*beamDpr);}
+function beginPower(){
+  if(!pwImg){pwImg=new Image();pwImg.onload=()=>{pwReady=true;};pwImg.src=POWER_SHEET;}
+  if(!pwReady){powerQueue=true;powerQueueKind='power';powerQueueUntil=pwClock+10;return;}
+  power={t:0,dir:state.x>innerWidth/2?-1:1};
+  waveUntil=clock+POWER_TOTAL+.3;nextDecision=Math.max(nextDecision,clock+POWER_TOTAL+1.2);runGoal=null;
+  pet.style.visibility='hidden';pwCv.style.display='block';beamCv.style.display='block';sizeBeam();
+}
+function endPower(){
+  power=null;pwCv.style.display='none';beamCv.style.display='none';bmCtx.clearRect(0,0,beamCv.width,beamCv.height);
+  pet.style.visibility='';nextAuto=pwClock+POWER_EVERY;waveUntil=Math.min(waveUntil,clock+.1);
+}
+/* Beam strength by (fractional) frame position p: length and thickness as a share of the maximum. */
+const BEAM_KEYS=[[14,0,0],[15,.30,.55],[16,.70,.85],[17,1,1],[18,1,.92],[19,1,.85],[20,1,.30],[20.6,1,0]];
+function beamAt(p){
+  if(p<BEAM_KEYS[0][0]||p>=BEAM_KEYS[BEAM_KEYS.length-1][0])return null;
+  for(let i=1;i<BEAM_KEYS.length;i++){
+    const a=BEAM_KEYS[i-1],b=BEAM_KEYS[i];
+    if(p<=b[0]){const u=(p-a[0])/(b[0]-a[0]);return{l:a[1]+(b[1]-a[1])*u,w:a[2]+(b[2]-a[2])*u};}
+  }
+  return null;
+}
+function drawBeam(p,dir,ox,oy,t){
+  const c=bmCtx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,beamCv.width,beamCv.height);c.setTransform(beamDpr,0,0,beamDpr,0,0);
+  if(p<14||p>=21)return;
+  c.globalCompositeOperation='lighter';
+  const flash=Math.max(0,1-(p-14)/3);
+  // shock ring at the hands as it fires
+  if(p<17){const rr=(p-14)*38,a=Math.max(0,1-(p-14)/3)*.7;c.strokeStyle='rgba(170,225,255,'+a+')';c.lineWidth=3;c.beginPath();c.ellipse(ox,oy,rr*.8,rr*1.2,0,0,Math.PI*2);c.stroke();}
+  const k=beamAt(p);
+  const maxLen=(dir>0?innerWidth-ox:ox)+80;
+  if(k&&k.w>0){
+    const W=54*k.w,len=maxLen*k.l,step=8,top=[],bot=[];
+    for(let s=0;s<=len;s+=step){
+      const h=(W/2)*(0.5+0.5*Math.min(1,s/70))*(1+0.07*Math.sin(s*0.09-t*38)+0.03*Math.sin(s*0.23+t*61));
+      const x=ox+dir*s;top.push([x,oy-h]);bot.push([x,oy+h]);
+    }
+    const pass=(scale,col,blur)=>{
+      c.save();c.shadowColor='rgba(63,182,255,.9)';c.shadowBlur=blur;c.fillStyle=col;
+      c.beginPath();c.moveTo(top[0][0],oy+(top[0][1]-oy)*scale);
+      for(const q of top)c.lineTo(q[0],oy+(q[1]-oy)*scale);
+      for(let i=bot.length-1;i>=0;i--)c.lineTo(bot[i][0],oy+(bot[i][1]-oy)*scale);
+      c.closePath();c.fill();c.restore();
+    };
+    const g=c.createLinearGradient(ox,0,ox+dir*Math.max(len,1),0);
+    g.addColorStop(0,'rgba(120,205,255,1)');g.addColorStop(.7,'rgba(63,182,255,.95)');g.addColorStop(1,'rgba(63,182,255,.55)');
+    pass(1.9,'rgba(63,182,255,.22)',34);
+    pass(1.0,g,16);
+    pass(.46,'rgba(255,255,255,.96)',8);
+  }
+  // bright flare where it leaves his hands
+  const fr=22+54*(k?k.w:0)*.6+flash*26,rg=c.createRadialGradient(ox,oy,0,ox,oy,fr);
+  rg.addColorStop(0,'rgba(255,255,255,'+(0.55+0.4*flash)+')');rg.addColorStop(.35,'rgba(130,210,255,.55)');rg.addColorStop(1,'rgba(63,182,255,0)');
+  c.fillStyle=rg;c.beginPath();c.arc(ox,oy,fr,0,Math.PI*2);c.fill();
+  c.globalCompositeOperation='source-over';
+}
+function stepPower(dt){
+  const h=document.documentElement;
+  if(open||dragging||h.classList.contains('gate-locked')){endPower();return;}
+  power.t+=dt;
+  let acc=0,idx=POWER_MS.length-1,frac=1;
+  for(let i=0;i<POWER_MS.length;i++){
+    const d=POWER_MS[i]*POWER_SLOW/1000;
+    if(power.t<acc+d){idx=i;frac=(power.t-acc)/d;break;}
+    acc+=d;
+  }
+  if(power.t>=POWER_TOTAL){endPower();return;}
+  pwCv.style.transform='translate3d('+(state.x-POWER_CW/4).toFixed(1)+'px,'+(state.y-FEET_Y/2).toFixed(1)+'px,0)';
+  const flip=power.dir<0&&idx>=10&&idx<=20;      // frames 11-21 are the side-on ones, drawn facing right
+  pwCtx.clearRect(0,0,POWER_CW,POWER_CH);
+  const sx=(idx%POWER_COLS)*POWER_CW,sy=Math.floor(idx/POWER_COLS)*POWER_CH;
+  if(flip){pwCtx.save();pwCtx.translate(POWER_CW,0);pwCtx.scale(-1,1);pwCtx.drawImage(pwImg,sx,sy,POWER_CW,POWER_CH,0,0,POWER_CW,POWER_CH);pwCtx.restore();}
+  else pwCtx.drawImage(pwImg,sx,sy,POWER_CW,POWER_CH,0,0,POWER_CW,POWER_CH);
+  // the beam starts at frame 15 (index 14) from his fingertips
+  const hf=Math.min(Math.max(idx+1,15),20),hd=POWER_HANDS[String(hf)];
+  if(hd){
+    const hx=(flip?POWER_CW-hd[0]:hd[0])-10*(flip?-1:1),hy=hd[1];
+    const ox=state.x-POWER_CW/4+hx/2,oy=state.y-FEET_Y/2+hy/2;
+    drawBeam(idx+frac,power.dir,ox,oy,power.t);
+  }
+}
+/* ── SANTA'S SLEIGH ───────────────────────────────────────────
+   The second of the big moments (see POWER-UP above; they share one scheduler). He runs off the
+   page on the left, a few moments later flies across the top of the page in a sleigh pulled by two
+   mechanical reindeer, waving, in an arc that ends off the right edge, and a few moments after
+   that runs back in from the right edge. Six frames from their own sheet
+   (assets/images/ace-sleigh.webp, 2x3 cells of 562x250, loaded the first time it plays).
+   While it runs he is moved from here, not by the roaming code: tick() just draws whatever clip
+   and facing this asks for. Triggers: Shift + S, A, N, T, A typed in order, or the shared timer
+   (Christmas only). Same guards as the power-up; if the chat opens or he is picked up it ends at once. */
+const SLEIGH_SHEET='assets/images/ace-sleigh.webp?v=1',SL_CW=562,SL_CH=250,SL_FPS=9,SL_RUN=1.15;
+const slCv=document.createElement('canvas');slCv.width=SL_CW;slCv.height=SL_CH;slCv.setAttribute('aria-hidden','true');
+slCv.style.cssText='position:fixed;left:0;top:0;pointer-events:none;display:none;will-change:transform;z-index:120';
+document.body.append(slCv);
+const slCtx=slCv.getContext('2d');
+let sleigh=null,slImg=null,slReady=false;
+function beginSleigh(){
+  if(!slImg){slImg=new Image();slImg.onload=()=>{slReady=true;};slImg.src=SLEIGH_SHEET;}
+  if(!slReady){powerQueue=true;powerQueueKind='sleigh';powerQueueUntil=pwClock+10;return;}
+  sleigh={phase:'out',t:0,wait:0,hidden:false,clip:'run',facing:-1,y0:state.y,drop:state.ground==='floor'?0:1,goal:0,fi:-1,sparks:[],tint:0};
+  state.ground='floor';state.vx=state.vy=0;runGoal=null;pendingJump=null;climb=null;
+  nextDecision=clock+99;waveUntil=0;
+}
+function endSleigh(abort){
+  sleigh=null;slCv.style.display='none';beamCv.style.display='none';beamCv.style.zIndex=pwZ==='auto'?'60':pwZ;
+  bmCtx.setTransform(1,0,0,1,0,0);bmCtx.clearRect(0,0,beamCv.width,beamCv.height);
+  pet.style.visibility='';
+  state.ground='floor';state.vx=state.vy=0;state.y=innerHeight-16;state.x=clampX(state.x);
+  runGoal=null;pendingJump=null;nextDecision=clock+1.2;
+  if(!abort)waveUntil=clock+1.3;
+  nextAuto=pwClock+POWER_EVERY;
+}
+function stepSleigh(dt){
+  const h=document.documentElement;
+  if(open||dragging||h.classList.contains('gate-locked')){endSleigh(true);return;}
+  const s=sleigh,fl=innerHeight-16;s.t+=dt;
+  if(s.phase==='out'){
+    s.facing=-1;
+    if(s.drop&&s.t<.5){state.y=s.y0+(fl-s.y0)*(s.t/.5);s.clip='fall';}
+    else{state.y=fl;s.clip='run';state.x-=RUN_SPEED*SL_RUN*dt;}
+    if(state.x<-SPRITE_W/2-10){s.phase='gap1';s.t=0;s.hidden=true;pet.style.visibility='hidden';s.wait=1.4+Math.random()*.9;}
+  }else if(s.phase==='gap1'){
+    if(s.t>=s.wait){s.phase='fly';s.t=0;slCv.style.display='block';sizeBeam();beamCv.style.zIndex='119';beamCv.style.display='block';}
+  }else if(s.phase==='fly'){
+    const W=Math.max(300,Math.min(575,innerWidth*.475)),Hh=W*SL_CH/SL_CW;
+    const dur=(innerWidth+2*W)/(innerWidth<700?320:400),u=Math.min(1,s.t/dur);
+    const top=Math.max(10,innerHeight*.06),base=Math.min(innerHeight*.36,top+innerHeight*.30);
+    const X=u=>-W+(innerWidth+2*W)*u,Y=u=>base-(base-top)*(1-Math.pow(2*u-1,2));
+    const x=X(u),y=Y(u),ang=Math.atan2(Y(Math.min(1,u+.02))-Y(Math.max(0,u-.02)),X(Math.min(1,u+.02))-X(Math.max(0,u-.02)))*.7;
+    slCv.style.width=W+'px';slCv.style.height=Hh+'px';slCv.style.transformOrigin='50% 60%';
+    slCv.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotate('+ang.toFixed(3)+'rad)';
+    const fi=Math.floor(s.t*SL_FPS)%6;
+    if(fi!==s.fi){s.fi=fi;slCtx.clearRect(0,0,SL_CW,SL_CH);slCtx.drawImage(slImg,(fi%2)*SL_CW,Math.floor(fi/2)*SL_CH,SL_CW,SL_CH,0,0,SL_CW,SL_CH);}
+    // a trail of gold sparkles drifting off the runners and hooves
+    const c=bmCtx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,beamCv.width,beamCv.height);c.setTransform(beamDpr,0,0,beamDpr,0,0);
+    if(u<1)for(let i=0;i<3;i++)s.sparks.push({x:x+W*(.05+Math.random()*.85),y:y+Hh*(.5+Math.random()*.45),vx:-(25+Math.random()*60),vy:8+Math.random()*40,l:0,m:.6+Math.random()*.7,r:1.4+Math.random()*2.4,w:Math.random()<.35});
+    c.globalCompositeOperation='lighter';
+    for(let i=s.sparks.length-1;i>=0;i--){
+      const p=s.sparks[i];p.l+=dt;if(p.l>=p.m){s.sparks.splice(i,1);continue;}
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;
+      const k=1-p.l/p.m,g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);
+      g.addColorStop(0,p.w?'rgba(255,255,255,'+k+')':'rgba(255,214,120,'+k+')');g.addColorStop(1,'rgba(255,190,70,0)');
+      c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,p.r*3,0,Math.PI*2);c.fill();
+    }
+    c.globalCompositeOperation='source-over';
+    if(u>=1&&!s.sparks.length){s.phase='gap2';s.t=0;slCv.style.display='none';beamCv.style.display='none';s.wait=1.2+Math.random()*.9;}
+  }else if(s.phase==='gap2'){
+    if(s.t>=s.wait){
+      s.phase='in';s.t=0;state.x=innerWidth+SPRITE_W/2+10;state.y=fl;s.facing=-1;s.clip='run';
+      s.goal=Math.max(EDGE+60,innerWidth-(160+Math.random()*260));
+      pet.style.visibility='';s.hidden=false;
+    }
+  }else if(s.phase==='in'){
+    s.facing=-1;s.clip='run';state.y=fl;state.x-=RUN_SPEED*SL_RUN*dt;
+    if(state.x<=s.goal)endSleigh(false);
+  }
+}
+
+/* ── SUPER SAIYAN FLOAT ───────────────────────────────────────
+   The other half of the power-up: he powers up on the spot, floats up into the air, hovers there for a moment
+   in his gold aura, then comes back down where he was and powers back down to normal. Shares the power-up's
+   triggers: Shift + A + C + E and the hold on the button pick the beam or this (never the same twice running),
+   and the big-moment timer chooses between them too. Not at Christmas (these frames have no Santa hat).
+   Frames: assets/images/ace-flight.webp, 6x4 cells of 240x280 (the same size as the atlas), loaded the first time.
+     0-4 power up on the ground, 6 rising, 14-17 hover loop, 18 coming down, 19-23 touch-down and power down
+     (23 = his idle pose). The gold aura, flames, sparks and flashes are drawn here, on the beam canvas.
+   While it runs his page sprite is hidden and the roaming code leaves him alone. Opening the chat, picking him up
+   or the gate coming up ends it at once. */
+const FLIGHT_SHEET='assets/images/ace-flight.webp?v=1',FL_PIVOT=52.5;    // FL_PIVOT: his body centre, px above his feet
+const FL_RISE=110,FL_RISE_T=1.1,FL_HOVER_T=3.2,FL_DOWN_T=1.0;            // how high (px), and how long each part takes (s)
+const FL_UP=[[0,.30],[1,.22],[2,.40],[3,.55],[4,.28]];                  // power-up frames and how long each is held (s)
+const FL_LAND=[[19,.16],[20,.26],[21,.34],[22,.32],[23,.30]];            // touch-down and power-down
+const flCv=document.createElement('canvas');flCv.width=400;flCv.height=400;flCv.setAttribute('aria-hidden','true');
+flCv.style.cssText='position:fixed;left:0;top:0;width:200px;height:200px;pointer-events:none;display:none;will-change:transform;z-index:'+(pwZ==='auto'?'60':pwZ);
+document.body.append(flCv);
+const flCtx=flCv.getContext('2d');
+let flight=null,flImg=null,flReady=false;
+function beginFlight(){
+  if(!flImg){flImg=new Image();flImg.onload=()=>{flReady=true;};flImg.src=FLIGHT_SHEET;}
+  if(!flReady){powerQueue=true;powerQueueKind='flight';powerQueueUntil=pwClock+10;return;}
+  const top=Math.max(90,state.y-FL_PIVOT-FL_RISE);                     // not up into the header
+  flight={phase:'up',t:0,fx:state.x,fy:state.y,g0:state.ground,px:state.x,py:state.y-FL_PIVOT,hy:top,vx:0,vy:0,
+          frame:0,ang:0,flipH:false,flipV:false,aura:0,sparks:[],flashes:[]};
+  runGoal=null;pendingJump=null;climb=null;waveUntil=0;nextDecision=clock+99;state.vx=state.vy=0;
+  pet.style.visibility='hidden';flCv.style.display='block';sizeBeam();beamCv.style.display='block';
+}
+function endFlight(abort){
+  const f=flight;flight=null;
+  flCv.style.display='none';beamCv.style.display='none';
+  bmCtx.setTransform(1,0,0,1,0,0);bmCtx.clearRect(0,0,beamCv.width,beamCv.height);
+  pet.style.visibility='';state.vx=state.vy=0;
+  if(f){state.x=clampX(f.fx);state.y=f.fy;}
+  // back where he stood: the floor, or (on a ledge, which may have scrolled) a short drop onto whatever is under him
+  if(!f||f.g0==='floor'||abort){state.ground='floor';state.y=innerHeight-16;}else state.ground=null;
+  runGoal=null;pendingJump=null;nextDecision=clock+(abort?.4:1.2);
+  nextAuto=pwClock+POWER_EVERY;
+}
+function stepFlight(dt){
+  const h=document.documentElement;
+  if(open||dragging||h.classList.contains('gate-locked')){endFlight(true);return;}
+  const f=flight;f.t+=dt;f.flipH=false;f.flipV=false;f.ang=0;
+  const base=f.fy-FL_PIVOT,ease=u=>u*u*(3-2*u),oy=f.py;
+  if(f.phase==='up'){
+    let acc=0,idx=FL_UP.length-1;
+    for(let i=0;i<FL_UP.length;i++){if(f.t<acc+FL_UP[i][1]){idx=i;break;}acc+=FL_UP[i][1];}
+    f.frame=FL_UP[idx][0];f.py=base;
+    if(f.frame>=3&&!f.flashed){f.flashed=true;f.flashes.push({x:f.px,y:f.py,t:0});}
+    f.aura=f.frame>=3?Math.min(1,f.aura+dt*2.5):f.frame===2?.25:0;
+    if(f.t>=FL_UP.reduce((a,b)=>a+b[1],0)){f.phase='rise';f.t=0;}
+  }else if(f.phase==='rise'){                                      // floats up
+    const u=Math.min(1,f.t/FL_RISE_T);f.frame=u<.35?6:14+Math.floor(f.t*7)%4;f.aura=1;
+    f.py=base+(f.hy-base)*ease(u);
+    if(u>=1){f.phase='hover';f.t=0;}
+  }else if(f.phase==='hover'){                                     // hangs there, bobbing gently
+    f.frame=14+Math.floor(f.t*7)%4;f.aura=1;f.py=f.hy+Math.sin(f.t*2.6)*4;
+    if(f.t>=FL_HOVER_T){f.phase='down';f.t=0;f.dy0=f.py;}
+  }else if(f.phase==='down'){                                      // comes back down where he was
+    const u=Math.min(1,f.t/FL_DOWN_T);f.frame=18;f.aura=1;
+    f.py=f.dy0+(base-f.dy0)*ease(u);
+    if(u>=1){f.phase='land';f.t=0;}
+  }else if(f.phase==='land'){
+    let acc=0,idx=FL_LAND.length-1;
+    for(let i=0;i<FL_LAND.length;i++){if(f.t<acc+FL_LAND[i][1]){idx=i;break;}acc+=FL_LAND[i][1];}
+    f.frame=FL_LAND[idx][0];f.py=base;
+    if(f.frame>=21&&!f.flashedDown){f.flashedDown=true;f.flashes.push({x:f.px,y:f.py,t:0,small:true});}
+    f.aura=f.frame>=21?Math.max(0,f.aura-dt*3):1;
+    if(f.t>=FL_LAND.reduce((a,b)=>a+b[1],0)){endFlight(false);return;}
+  }
+  f.vx=0;f.vy=(f.py-oy)/Math.max(dt,1e-3);
+  drawFlight(dt);
+}
+function drawFlight(dt){
+  const f=flight;
+  // the sprite: a 200x200 canvas centred on his body, the cell drawn at half size with his body centre on the pivot
+  flCv.style.transform='translate3d('+(f.px-100).toFixed(1)+'px,'+(f.py-100).toFixed(1)+'px,0)';
+  const c=flCtx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,400,400);
+  c.translate(200,200);c.rotate(f.ang);if(f.flipV)c.scale(1,-1);if(f.flipH)c.scale(-1,1);
+  const fr=f.frame;c.drawImage(flImg,(fr%6)*240,Math.floor(fr/6)*280,240,280,-120,-168,240,280);
+  // the aura, flames, sparks and flashes, behind him
+  const b=bmCtx;b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,beamCv.width,beamCv.height);b.setTransform(beamDpr,0,0,beamDpr,0,0);
+  b.globalCompositeOperation='lighter';
+  const t=pwClock,a=f.aura;
+  if(a>0.01){
+    // a tall oval of light about as big as the power-up sheet's painted glow: well past his shoulders, head and feet
+    const r=70*(1+.05*Math.sin(t*19));
+    b.save();b.translate(f.px,f.py);b.scale(1,1.28);
+    const g=b.createRadialGradient(0,0,0,0,0,r);
+    g.addColorStop(0,'rgba(255,236,170,'+(.55*a)+')');g.addColorStop(.45,'rgba(255,208,100,'+(.34*a)+')');
+    g.addColorStop(.8,'rgba(255,186,60,'+(.12*a)+')');g.addColorStop(1,'rgba(255,170,40,0)');
+    b.fillStyle=g;b.beginPath();b.arc(0,0,r,0,Math.PI*2);b.fill();b.restore();
+    const sp=Math.hypot(f.vx,f.vy),moving=sp>60;
+    const back=moving?Math.atan2(-f.vy,-f.vx):-Math.PI/2;          // flames stream behind him in flight, rise when he hovers
+    for(let i=0;i<9;i++){
+      const an=back+(i-4)*(moving?.18:.32)+.16*Math.sin(t*13+i*1.9);
+      const len=(moving?110:104)*(.75+.25*Math.sin(t*17+i*2.3))*a,w=moving?16:20;
+      const dx=Math.cos(an),dy=Math.sin(an),nx=-dy,ny=dx;
+      const sx=f.px-dx*14,sy=f.py-dy*14;
+      const fg=b.createLinearGradient(sx,sy,sx+dx*len,sy+dy*len);
+      fg.addColorStop(0,'rgba(255,240,180,'+(.38*a)+')');fg.addColorStop(.5,'rgba(255,196,70,'+(.20*a)+')');fg.addColorStop(1,'rgba(255,170,40,0)');
+      b.fillStyle=fg;b.beginPath();b.moveTo(sx+nx*w,sy+ny*w);
+      b.quadraticCurveTo(sx+dx*len*.55+nx*w*.6,sy+dy*len*.55+ny*w*.6,sx+dx*len,sy+dy*len);
+      b.quadraticCurveTo(sx+dx*len*.55-nx*w*.6,sy+dy*len*.55-ny*w*.6,sx-nx*w,sy-ny*w);b.closePath();b.fill();
+    }
+    if(moving||Math.random()<.7)for(let i=0;i<(moving?3:2);i++)f.sparks.push({x:f.px+(Math.random()-.5)*(moving?30:110),y:f.py+(Math.random()-.5)*(moving?30:150),
+      vx:(moving?-f.vx*.15:0)+(Math.random()-.5)*40,vy:(moving?-f.vy*.15:-40)+(Math.random()-.5)*40,l:0,m:.45+Math.random()*.5,r:1.3+Math.random()*2,w:Math.random()<.3,blue:Math.random()<.3});
+  }
+  for(let i=f.sparks.length-1;i>=0;i--){
+    const p=f.sparks[i];p.l+=dt;if(p.l>=p.m){f.sparks.splice(i,1);continue;}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;const k=1-p.l/p.m;
+    const sg=b.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);
+    sg.addColorStop(0,p.blue?'rgba(150,215,255,'+k+')':p.w?'rgba(255,255,255,'+k+')':'rgba(255,214,120,'+k+')');sg.addColorStop(1,p.blue?'rgba(120,200,255,0)':'rgba(255,190,70,0)');
+    b.fillStyle=sg;b.beginPath();b.arc(p.x,p.y,p.r*3,0,Math.PI*2);b.fill();
+  }
+  for(let i=f.flashes.length-1;i>=0;i--){                          // the gold flash as he transforms (and a small one as he powers down)
+    const q=f.flashes[i];q.t+=dt;const D=q.small?.45:.7;if(q.t>=D){f.flashes.splice(i,1);continue;}
+    const u=q.t/D,R=(q.small?60:120)*Math.pow(u,.6),al=(1-u)*(q.small?.5:.85);
+    const fg=b.createRadialGradient(q.x,q.y,0,q.x,q.y,R+30);
+    fg.addColorStop(0,'rgba(255,250,220,'+al+')');fg.addColorStop(.6,'rgba(255,205,90,'+al*.5+')');fg.addColorStop(1,'rgba(255,190,60,0)');
+    b.fillStyle=fg;b.beginPath();b.arc(q.x,q.y,R+30,0,Math.PI*2);b.fill();
+    b.strokeStyle='rgba(255,236,170,'+al+')';b.lineWidth=3;b.beginPath();b.arc(q.x,q.y,R,0,Math.PI*2);b.stroke();
+  }
+  b.globalCompositeOperation='source-over';
+}
+
+requestAnimationFrame(function powerLoop(now){
+  const dt=pwLast?Math.min(.1,(now-pwLast)/1000):0;pwLast=now;
+  if(!document.hidden){
+    pwClock+=dt;
+    if(power)stepPower(dt);
+    else if(sleigh)stepSleigh(dt);
+    else if(flight)stepFlight(dt);
+    else{
+      if(powerQueue&&pwClock>powerQueueUntil)powerQueue=false;
+      if(powerQueue&&powerOk()){powerQueue=false;startBig(powerQueueKind);}
+      else if(pwClock>=nextAuto){if(powerOk())startBig(pickBig());else nextAuto=pwClock+4;}
+    }
+  }
+  requestAnimationFrame(powerLoop);
+});
+/* Shift + A + C + E: held together, or typed one after another within about two seconds. */
+const pwKeys=new Set();let pwSeq=[];
+const typing=t=>t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+function startBig(kind){if(kind==='sleigh')beginSleigh();else if(kind==='flight')beginFlight();else beginPower();}
+function pickBig(){const pool=window.ACE_XMAS?['power','sleigh']:['power','flight'],c=pool.filter(k=>k!==lastBig),from=c.length?c:pool;lastBig=from[Math.floor(Math.random()*from.length)];return lastBig;}   // never the same one twice running
+/* The ace code (and the hold on the button): the beam or the flight, never the same one twice running. */
+function pickAce(){if(window.ACE_XMAS)return 'power';lastBig=lastBig==='power'?'flight':lastBig==='flight'?'power':(Math.random()<.5?'power':'flight');return lastBig;}
+function askPower(kind){if(power||sleigh||flight||powerQueue)return;kind=kind||'power';if(powerOk())startBig(kind);else{powerQueue=true;powerQueueKind=kind;powerQueueUntil=pwClock+20;}}   // a deliberate trigger waits up to 20s for him to finish a climb or jump
+addEventListener('keydown',e=>{
+  if(typing(e.target)||e.repeat)return;
+  pwKeys.add(e.code);
+  if(!e.shiftKey)return;
+  const ch={KeyA:'a',KeyC:'c',KeyE:'e',KeyS:'s',KeyN:'n',KeyT:'t'}[e.code]||'';
+  if(!ch){pwSeq=[];return;}
+  const now=performance.now();pwSeq=pwSeq.filter(s=>now-s.t<3000);pwSeq.push({ch,t:now});
+  const typed=pwSeq.slice(-3).map(s=>s.ch).join('')==='ace';
+  const held=pwKeys.has('KeyA')&&pwKeys.has('KeyC')&&pwKeys.has('KeyE');
+  if(typed||held){pwSeq=[];askPower(pickAce());}
+  else if(pwSeq.slice(-5).map(s=>s.ch).join('')==='santa'){pwSeq=[];askPower('sleigh');}      // Shift + S, A, N, T, A
+});
+addEventListener('keyup',e=>{pwKeys.delete(e.code);});
+addEventListener('blur',()=>{pwKeys.clear();pwSeq=[];});
+addEventListener('resize',()=>{if(power||sleigh||flight)sizeBeam();});
+/* Touch and mouse: hold the "Ask Little Ace" button for 2 seconds. A normal tap
+   still opens the chat; a hold that sets it off swallows the click that follows
+   the release so the chat does not open as well. Moving the finger or letting
+   go early cancels it. */
+const POWER_HOLD_MS=2000,POWER_HOLD_SLOP=12;
+let holdTimer=0,holdX=0,holdY=0,holdFired=false;
+const holdCancel=()=>{clearTimeout(holdTimer);holdTimer=0;};
+launcher.style.cssText+=';-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation';
+launcher.addEventListener('pointerdown',e=>{
+  if(e.button>0)return;
+  holdFired=false;holdX=e.clientX;holdY=e.clientY;holdCancel();
+  holdTimer=setTimeout(()=>{holdTimer=0;holdFired=true;if(navigator.vibrate)try{navigator.vibrate(40);}catch{}askPower(pickAce());},POWER_HOLD_MS);
+});
+launcher.addEventListener('pointermove',e=>{if(holdTimer&&Math.hypot(e.clientX-holdX,e.clientY-holdY)>POWER_HOLD_SLOP)holdCancel();});
+for(const ev of ['pointerup','pointercancel','pointerleave'])launcher.addEventListener(ev,holdCancel);
+launcher.addEventListener('contextmenu',e=>e.preventDefault());
+launcher.addEventListener('click',e=>{if(holdFired){holdFired=false;e.stopImmediatePropagation();e.preventDefault();}},true);
+
 function tick(ts){const dt=Math.min(.035,Math.max(0,(ts-last)/1000||.016));last=ts;if(document.hidden){requestAnimationFrame(tick);return;}clock+=dt;
  if(visit&&clock>visit.until){if(visit.phase!=='back'&&visit.onLeave)visit.onLeave();endVisit(false);}
  if(!open&&ready){
@@ -966,6 +1404,8 @@ function tick(ts){const dt=Math.min(.035,Math.max(0,(ts-last)/1000||.016));last=
     play('drag');renderSprite(facing);
   }
   else if(stationary){state.x=innerWidth-85;state.y=innerHeight-68;state.vx=0;state.vy=0;state.ground=null;play('idle');renderSprite(1);}
+  else if(sleigh){scroll=scrollY;facing=sleigh.facing;play(sleigh.clip);renderSprite(facing);}
+  else if(flight){scroll=scrollY;}   // flying: drawn by stepFlight on its own canvas, the page sprite is hidden   // the sleigh sequence moves him (stepSleigh); this only draws
   else{
    const dy=scrollY-scroll;scroll=scrollY;
    if(clock-lastSurfaceUpdate>.12||dy){scan();lastSurfaceUpdate=clock;}
@@ -1097,7 +1537,7 @@ function tick(ts){const dt=Math.min(.035,Math.max(0,(ts-last)/1000||.016));last=
     ?-RUN_BOB*Math.abs(Math.sin((clock-clipStart)*Math.PI*2*CLIPS.run.fps/CLIPS.run.f.length))
     :0;
   pet.style.transform=`translate3d(${(state.x-SPRITE_W/2).toFixed(1)}px,${(state.y-FEET_Y/2+bob).toFixed(1)}px,0)`;
-  const shadowY=state.ground!==null?state.y:innerHeight-16;const distance=Math.max(0,shadowY-state.y);shadow.style.opacity=stationary?'0':String(Math.max(.08,.6-distance/450));shadow.style.transform=`translate3d(${state.x-26}px,${shadowY-3}px,0) scale(${Math.max(.35,1-distance/600)},1)`;
+  const shadowY=state.ground!==null?state.y:innerHeight-16;const distance=Math.max(0,shadowY-state.y);shadow.style.opacity=(stationary||flight||(sleigh&&sleigh.hidden))?'0':String(Math.max(.08,.6-distance/450));shadow.style.transform=`translate3d(${state.x-26}px,${shadowY-3}px,0) scale(${Math.max(.35,1-distance/600)},1)`;
  }else if(open&&ready){
   /* Chatting: parked beside the panel rather than roaming, and drawn from
      the big sheet rather than the atlas. He eases into place — a glide,
