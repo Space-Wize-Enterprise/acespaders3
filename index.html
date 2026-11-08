@@ -11,19 +11,44 @@
 <meta name="description" content="Matthew &quot;Ace Spaders&quot; Ferguson takes ownership of the work that stalls without it — project management, mastermind facilitation, and representation. A small number of engagements a year, by application.">
 <meta name="theme-color" content="#0A0908">
 
-<!-- REPLACE: canonical + social URLs and share image before launch -->
+<!-- Share preview. og:title and og:description are the original wording: check they still say what you want shared. -->
 <meta property="og:type" content="profile">
+<meta property="og:site_name" content="Ace Spaders">
 <meta property="og:title" content="Ace Spaders — Leadership Operator">
 <meta property="og:description" content="You don't need more advice. You need someone in the room.">
-<meta property="og:image" content="assets/og.jpg">
+<meta property="og:url" content="https://acespaders.com/">
+<meta property="og:image" content="https://acespaders.com/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://acespaders.com/assets/og.jpg">
 <link rel="canonical" href="https://acespaders.com/">
 
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "Ace Spaders",
+  "url": "https://acespaders.com/",
+  "image": "https://acespaders.com/assets/og.jpg",
+  "logo": "https://acespaders.com/assets/icons/favicon-192.png",
+  "email": "info@acespaders.com",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "1628 W 1st Ave",
+    "addressLocality": "Vancouver",
+    "addressRegion": "BC",
+    "postalCode": "V6J 1G1",
+    "addressCountry": "CA"
+  }
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="companion.css?v=2">
-<script>document.documentElement.classList.replace('no-js','js');</script>
+<script>document.documentElement.classList.replace('no-js','js');try{var d=document.documentElement,s=localStorage;if(s.getItem('ace-type')==='serif')d.setAttribute('data-type','serif');if(s.getItem('ace-depth')==='flat')d.setAttribute('data-depth','flat')}catch(e){}</script>
 <script>
 /* Home hero intro (heroIntro() in main.js), on every load of the page.
    Decided here, before first paint, so the page never flashes composed and
@@ -40,7 +65,7 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
   setTimeout(function(){d.classList.remove('intro','intro-lock');},22000);
 }catch(e){}})();
 </script>
-<script src="gate.js?v=14"></script>
+<script src="gate.js?v=30"></script>
 </head>
 <body>
 <div class="hero-intro" aria-hidden="true"><i></i></div>
@@ -88,9 +113,6 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
           <ul class="nav__sub">
             <li><a href="mastermind-application.html">Apply</a></li>
             <li><a href="group-activities.html">Activities</a></li>
-            <li><a class="nav__sub-in" href="aces-poker-night.html">Aces Poker Night</a></li>
-            <li><a class="nav__sub-in" href="aces-running-group.html">Aces Running Group</a></li>
-            <li><a class="nav__sub-in" href="all-aces-networking-events.html">All Aces Networking Events</a></li>
           </ul>
         </li>
       </ul>
@@ -127,9 +149,6 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
           <li><a href="mastermind-membership.html">Membership</a></li>
           <li><a href="mastermind-application.html">Apply</a></li>
           <li><a href="group-activities.html">Ace’s Group Activities</a></li>
-          <li><a class="mnav__in" href="aces-poker-night.html">Aces Poker Night</a></li>
-          <li><a class="mnav__in" href="aces-running-group.html">Aces Running Group</a></li>
-          <li><a class="mnav__in" href="all-aces-networking-events.html">All Aces Networking Events</a></li>
         </ul>
       </li>
     </ul>
@@ -152,7 +171,7 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
          decodes while the pointer is over the stage. -->
     <video class="hero__plate" data-hero-video aria-hidden="true"
            muted playsinline preload="metadata" disablepictureinpicture>
-      <source src="assets/video/timeline-1.mp4" type="video/mp4">
+      <source src="assets/video/timeline-1.mp4?v=2" type="video/mp4">
     </video>
     <div class="hero__scrim" aria-hidden="true"></div>
     <div class="grain" aria-hidden="true"></div>
@@ -165,7 +184,7 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
         <span class="hero__line"><span class="hero__meet">Meet Your</span> <span class="hero__asset">ASSET</span></span>
         <span class="hero__line hero__line--gold ll">Ace Spaders</span>
       </h1>
-      <h3 class="hero__h3">Ace Success Strategist, Evaluator &amp; Transformationalist</h3>
+      <p class="hero__h3">Ace Success Strategist, Evaluator &amp; Transformationalist</p>
 
       <div class="hero__cta">
         <a class="btn btn--gold" href="private-working-session.html">Request a Working Session</a>
@@ -291,7 +310,7 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
   </div>
   <div class="wrap about__grid">
     <figure class="portrait">
-      <div class="portrait__art" style="--plate-src:url('assets/images/about-portrait.jpg')"></div>
+      <div class="portrait__art" style="--plate-src:url('assets/images/about-portrait.webp')"></div>
       <div class="grain" aria-hidden="true"></div>
       <figcaption class="portrait__cap">Matthew Ferguson AKA "Ace Spaders"</figcaption>
     </figure>
@@ -444,6 +463,21 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
 </section>
 
 
+<!-- ══════════════ 10. LOGO STRIP ══════════════
+     Add a logo: drop the file in assets/images/logos/ and copy an <li>.
+     Good News Coffee is a temporary placeholder mark. -->
+<section class="logos" aria-label="Businesses">
+  <div class="wrap">
+    <ul class="logos__row lit">
+      <li class="logos__tile"><img src="assets/images/logos/deoro.png" alt="Deoro Property Maintenance Ltd." width="560" height="160" loading="lazy"></li>
+      <li class="logos__tile"><img src="assets/images/logos/space-wize-circle.webp" alt="Space Wize Enterprise" width="320" height="320" loading="lazy"></li>
+      <li class="logos__tile"><img src="assets/images/logos/it-works.png" alt="IT Works Computer Support" width="240" height="240" loading="lazy"></li>
+      <li class="logos__tile"><img src="assets/images/logos/make-life-better.png" alt="Make Life Better Events Inc." width="320" height="316" loading="lazy"></li>
+      <li class="logos__tile"><img src="assets/images/logos/good-news-coffee.svg" alt="Good News Coffee" width="300" height="120" loading="lazy"></li>
+    </ul>
+  </div>
+</section>
+
 
 <!-- ══════════════ 11. FINAL CTA / APPLICATION ══════════════ -->
 <section class="section cta" id="contact" aria-labelledby="cta-h">
@@ -586,15 +620,6 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
             <li><a href="public-speaking.html">Public Speaking</a></li>
           </ul>
         </nav>
-
-        <nav class="foot__nav foot__nav--stacked" aria-label="Aces Group Activities">
-          <p class="foot__h">Aces Group Activities</p>
-          <ul>
-            <li><a href="aces-poker-night.html">Aces Poker Night</a></li>
-            <li><a href="aces-running-group.html">Aces Running Group</a></li>
-            <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
-          </ul>
-        </nav>
       </div>
 
       <div class="foot__col">
@@ -625,10 +650,9 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
 </footer>
 
 <script src="main.js" defer></script>
-<!-- Little Ace. knowledge and physics have to be parsed before
-     companion.js runs, and all three are deferred so none of them
-     block the page. -->
-<script src="knowledge.js?v=2" defer></script>
+<!-- Little Ace. physics has to be parsed before companion.js runs; both
+     are deferred so neither blocks the page. companion.js fetches
+     knowledge.js itself when the chat first opens. -->
 <script src="physics.js" defer></script>
 <script src="companion.js?v=2" defer></script>
 </body>

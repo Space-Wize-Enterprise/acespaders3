@@ -8,15 +8,23 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Premium Pickup & Transport — Ace Spaders</title>
+<link rel="canonical" href="https://acespaders.com/premium-pickup-transport.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ace Spaders">
+<meta property="og:title" content="Premium Pickup & Transport — Ace Spaders">
+<meta property="og:url" content="https://acespaders.com/premium-pickup-transport.html">
+<meta property="og:image" content="https://acespaders.com/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="companion.css?v=2">
-<script>document.documentElement.classList.replace('no-js','js');</script>
-<script src="gate.js?v=14"></script>
+<script>document.documentElement.classList.replace('no-js','js');try{var d=document.documentElement,s=localStorage;if(s.getItem('ace-type')==='serif')d.setAttribute('data-type','serif');if(s.getItem('ace-depth')==='flat')d.setAttribute('data-depth','flat')}catch(e){}</script>
+<script src="gate.js?v=30"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0"><defs>
   <symbol id="i-spade" viewBox="0 0 24 24"><image href="assets/icons/favicon-192.png" x="0" y="0" width="24" height="24"/></symbol>
@@ -53,9 +61,6 @@
           <ul class="nav__sub">
             <li><a href="mastermind-application.html">Apply</a></li>
             <li><a href="group-activities.html">Activities</a></li>
-            <li><a class="nav__sub-in" href="aces-poker-night.html">Aces Poker Night</a></li>
-            <li><a class="nav__sub-in" href="aces-running-group.html">Aces Running Group</a></li>
-            <li><a class="nav__sub-in" href="all-aces-networking-events.html">All Aces Networking Events</a></li>
           </ul>
         </li>
       </ul>
@@ -92,9 +97,6 @@
           <li><a href="mastermind-membership.html">Membership</a></li>
           <li><a href="mastermind-application.html">Apply</a></li>
           <li><a href="group-activities.html">Ace’s Group Activities</a></li>
-          <li><a class="mnav__in" href="aces-poker-night.html">Aces Poker Night</a></li>
-          <li><a class="mnav__in" href="aces-running-group.html">Aces Running Group</a></li>
-          <li><a class="mnav__in" href="all-aces-networking-events.html">All Aces Networking Events</a></li>
         </ul>
       </li>
     </ul>
@@ -102,6 +104,7 @@
   <a class="btn btn--gold mnav__cta" href="contact.html">Start the Conversation</a>
 </div>
 
+<main id="main" class="page">
 <!-- The home hero, exactly: same stage, same spotlight, same type ramp. No
      [data-hero], so heroChoreography() stays unbound — see styles.css.
      One white title line, no gold second line. -->
@@ -201,6 +204,8 @@
   </div>
 </section>
 
+</main>
+
 <!-- ══════════════ 11. FOOTER ══════════════ -->
 <footer class="foot">
   <div class="wrap">
@@ -246,15 +251,6 @@
             <li><a href="public-speaking.html">Public Speaking</a></li>
           </ul>
         </nav>
-
-        <nav class="foot__nav foot__nav--stacked" aria-label="Aces Group Activities">
-          <p class="foot__h">Aces Group Activities</p>
-          <ul>
-            <li><a href="aces-poker-night.html">Aces Poker Night</a></li>
-            <li><a href="aces-running-group.html">Aces Running Group</a></li>
-            <li><a href="all-aces-networking-events.html">All Aces Networking Events</a></li>
-          </ul>
-        </nav>
       </div>
 
       <div class="foot__col">
@@ -285,10 +281,9 @@
 </footer>
 
 <script src="main.js" defer></script>
-<!-- Little Ace. knowledge and physics have to be parsed before
-     companion.js runs, and all three are deferred so none of them
-     block the page. -->
-<script src="knowledge.js?v=2" defer></script>
+<!-- Little Ace. physics has to be parsed before companion.js runs; both
+     are deferred so neither blocks the page. companion.js fetches
+     knowledge.js itself when the chat first opens. -->
 <script src="physics.js" defer></script>
 <script src="companion.js?v=2" defer></script>
 </body>
