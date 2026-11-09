@@ -457,7 +457,7 @@ img.onload=()=>{
 img.onerror=()=>{pet.hidden=true;shadow.hidden=true;};
 /* WebP, not the PNG the build writes: 435KB against 1.8MB, with the alpha
    identical and colour within ~1.5/255 on average. Re-export after a rebuild. */
-img.src=window.ACE_ATLAS||'assets/images/ace-atlas.webp?v=13';   // bump when the sheet changes: the page caches it
+img.src=window.ACE_ATLAS||'assets/images/ace-atlas.webp?v=14';   // bump when the sheet changes: the page caches it
 
 /* The buried "Ahh!" loop (Christmas only) has its own six-cell strip, loaded once; until it arrives he holds his idle frame. */
 let stuckImg=null,stuckReady=false;
@@ -480,6 +480,10 @@ function clipFrame(){
    legs (LEGS_X in cell px, where every idle frame is aligned) rather than
    the cell centre, or he would hop ~5px sideways every glance. */
 const IDLE_LOOK=new Set([3,4,5]),LEGS_X=115;
+/* The spade on his jacket is on his right chest (screen-right), so a frame that is simply mirrored would put it on the wrong
+   side. The frames where it shows (the idle glances and the slip) have a ready-made mirrored copy in the atlas, in row 12,
+   with the spade rubbed out on the wrong side and put back on the right one: they are drawn as they are, not flipped. */
+const MIRROR_CELL={3:96,4:97,5:98,80:99,88:100,81:101,82:102,87:103};
 function renderSprite(facing){
   if(!ready)return;
   const cell=clipFrame();
@@ -487,13 +491,16 @@ function renderSprite(facing){
   const look=clipName==='idle'&&IDLE_LOOK.has(cell)&&state.x>innerWidth/2;
   const flip=(dir!==0&&facing!==dir)||look;
   const own=(clipName==='stuck'||clipName==='shiver')&&stuckReady;      // drawn from the stuck strip instead of the atlas
-  const key=own?100+cell:cell;
+  const mc=(!own&&(flip||look))?MIRROR_CELL[cell]:undefined;     // a ready-made mirrored copy, if there is one
+  const key=own?100+cell:(mc!==undefined?200+mc:cell);
   if(key===lastCell&&flip===lastFlip)return;   // nothing changed, skip the blit
   lastCell=key;lastFlip=flip;
-  const sx=own?cell*CELL_W:(cell%ATLAS_COLS)*CELL_W,sy=own?0:Math.floor(cell/ATLAS_COLS)*CELL_H;
+  const dc=mc!==undefined?mc:cell;
+  const sx=own?cell*CELL_W:(dc%ATLAS_COLS)*CELL_W,sy=own?0:Math.floor(dc/ATLAS_COLS)*CELL_H;
   ctx.clearRect(0,0,CELL_W,CELL_H);
   ctx.save();
-  if(look){ctx.translate(LEGS_X*2,0);ctx.scale(-1,1);}
+  if(mc!==undefined){}
+  else if(look){ctx.translate(LEGS_X*2,0);ctx.scale(-1,1);}
   else if(flip){ctx.translate(CELL_W,0);ctx.scale(-1,1);}
   ctx.drawImage(own?stuckImg:img,sx,sy,CELL_W,CELL_H,0,0,CELL_W,CELL_H);
   ctx.restore();
