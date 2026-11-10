@@ -45,7 +45,7 @@ const shadow=document.createElement('div');shadow.className='ace-shadow';shadow.
    this darkens without taking the page hostage. */
 const scrim=document.createElement('div');scrim.className='ace-scrim';scrim.ariaHidden='true';document.body.append(scrim);
 const launcher=document.createElement('button');launcher.type='button';launcher.className='ace-launcher';launcher.innerHTML='<span aria-hidden="true"><img class="ace-spade" src="assets/icons/favicon-192.png" alt=""></span><span>Ask Little Ace</span>';launcher.setAttribute('aria-controls','ace-chat');launcher.setAttribute('aria-expanded','false');document.body.append(launcher);
-const panel=document.createElement('section');panel.id='ace-chat';panel.className='ace-chat';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','false');panel.setAttribute('aria-labelledby','ace-chat-title');panel.innerHTML='<div class="ace-chat-head"><span class="ace-chat-symbol" aria-hidden="true"><img class="ace-spade" src="assets/icons/favicon-192.png" alt=""></span><div><h2 id="ace-chat-title">Little Ace</h2><p>Your guide to Ace Spaders</p></div><button type="button" class="ace-chat-close" aria-label="Close chat">×</button></div><div class="ace-chat-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation"></div><div class="ace-chat-suggestions" aria-label="Suggested questions"><button type="button">Advisory fees</button><button type="button">About Ace</button><button type="button">Group Activities</button></div><form class="ace-chat-form"><label class="ace-sr" for="ace-question">Ask about Ace or the website</label><input id="ace-question" name="question" maxlength="600" autocomplete="off" placeholder="Ask a short, simple question…" required><button type="submit" aria-label="Send question">↑</button></form><div class="ace-chat-foot"><span>Published-site answers · questions logged anonymously</span><span class="ace-foot-actions"><button class="ace-xmas" type="button" aria-pressed="false" aria-label="Christmas mode"></button><button class="ace-park" type="button">Park Little Ace</button></span></div>';document.body.append(panel);
+const panel=document.createElement('section');panel.id='ace-chat';panel.className='ace-chat';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','false');panel.setAttribute('aria-labelledby','ace-chat-title');panel.innerHTML='<div class="ace-chat-head"><span class="ace-chat-symbol" aria-hidden="true"><img class="ace-spade" src="assets/icons/favicon-192.png" alt=""></span><div><h2 id="ace-chat-title">Little Ace</h2><p>Your guide to Ace Spaders</p></div><button type="button" class="ace-chat-close" aria-label="Close chat">×</button></div><div class="ace-chat-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation"></div><div class="ace-chat-suggestions" aria-label="Suggested questions"><button type="button">Advisory fees</button><button type="button">About Ace</button><button type="button">Group Activities</button></div><form class="ace-chat-form"><label class="ace-sr" for="ace-question">Ask about Ace or the website</label><input id="ace-question" name="question" maxlength="600" autocomplete="off" placeholder="Ask a short, simple question…" required><button type="submit" aria-label="Send question">↑</button></form><div class="ace-chat-foot"><span>Published-site answers · questions logged anonymously</span><span class="ace-foot-actions"><button class="ace-xmas" type="button" aria-pressed="false" aria-label="Christmas mode"></button><button class="ace-blizzard ace-cheats" type="button" aria-label="Cheat codes" title="Cheat codes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10.5v3M5.5 12h3"/><circle cx="15.5" cy="11" r=".6" fill="currentColor"/><circle cx="17.5" cy="13" r=".6" fill="currentColor"/></svg></button><button class="ace-park" type="button">Park Little Ace</button></span></div>';document.body.append(panel);
 const log=panel.querySelector('.ace-chat-messages'),input=panel.querySelector('input'),close=panel.querySelector('.ace-chat-close'),parkButton=panel.querySelector('.ace-park');
 
 /* Reduced motion parks him by default rather than hiding him: the chat is
@@ -309,6 +309,9 @@ function answer(q,source){startChat();
  showTyping();
  typingTimer=setTimeout(()=>{if(typingEl){typingEl.remove();typingEl=null;}addMessage(a.text,'bot',a.links,a.suggest);},wait);}
 panel.querySelector('form').addEventListener('submit',e=>{e.preventDefault();ask(input.value);});panel.querySelectorAll('.ace-chat-suggestions button').forEach(b=>b.addEventListener('click',()=>ask(b.textContent,'chip')));
+/* Cheat codes: just the list, no descriptions. Keep it in step with the keydown handler (search SHIFT CODES). */
+const CHEATS=['Shift + ACE','Shift + FLY','Shift + THOR','Shift + SANTA','Shift + SLIP'];
+panel.querySelector('.ace-cheats').addEventListener('click',()=>{addMessage('Cheat codes','user');addMessage(CHEATS.join(String.fromCharCode(10)),'bot');const m=log.lastElementChild&&log.lastElementChild.querySelector('p');if(m)m.style.whiteSpace='pre-line';});
 function updatePark(){parkButton.textContent=parked?'Let Little Ace roam':'Park Little Ace';}
 parkButton.addEventListener('click',()=>{parked=!parked;try{sessionStorage.setItem('ace-parked',parked?'yes':'no');}catch{}updatePark();if(!parked){state.ground=null;state.vy=0;nextDecision=clock+.5;}});updatePark();
 /* Christmas mode: a switch visitors can use, kept in this browser (localStorage "ace-xmas"). gate.js reads that choice
@@ -353,7 +356,7 @@ if(window.ACE_XMAS){
 }
 document.addEventListener('ace:snowfull',()=>{
   if(!window.ACE_XMAS||stuck)return;
-  const hold=setInterval(()=>{if(power||sleigh||flight)return;clearInterval(hold);stuck=true;try{sessionStorage.setItem(STUCK_KEY,'1');}catch(e){}},300);   // wait for a big moment to finish first
+  const hold=setInterval(()=>{if(power||sleigh||flight||summon)return;clearInterval(hold);stuck=true;try{sessionStorage.setItem(STUCK_KEY,'1');}catch(e){}},300);   // wait for a big moment to finish first
 });
 
 /* ── SPRITE ────────────────────────────────────────────────────
@@ -610,7 +613,7 @@ for(const p of perches)p.button=p.edge==='top'&&p.el.matches(BUTTONISH);
 function findClimbables(){
   const out=[];
   for(const el of document.body.querySelectorAll('h1,h2,h3,p,li,blockquote')){
-    if(el.closest('.site-head,.mnav,.foot,#ace-chat,.ace-companion,[data-hero] .hero__content'))continue;
+    if(el.closest('.site-head,.mnav,.foot,#ace-chat,.ace-companion,[data-hero] .hero__content,.tier__price,.tier__name,.btn,button'))continue;   // not the copy inside cards: he looked stuck on their sides
     if(el.querySelector('h1,h2,h3,p,li'))continue;      // containers, not text
     if(!el.textContent.trim())continue;
     const r=el.getBoundingClientRect();
@@ -677,25 +680,51 @@ window.AceCompanion={
     return {x:state.x,y:state.y,h:SPRITE_H,airborne:state.ground===null,vy:state.vy,vx:state.vx,
             returning:!!(visit&&visit.phase==='back')};
   },
-  /* Show a thought bubble now (the next line from THOUGHTS, or the text given). For trying it out. */
-  think(text){think(text);}
+  /* Show a thought bubble now (the next line from THOUGHTS, or the text or {t,href} given). For trying it out. */
+  think(line){think(line);}
 };
 const state={x:Math.max(70,innerWidth-160),y:innerHeight-20,vx:0,vy:0,ground:'floor'};
 let cursorX=innerWidth/2;document.addEventListener('pointermove',e=>{cursorX=e.clientX;},{passive:true});
 
 /* ── THOUGHTS ──────────────────────────────────────────────────
-   Every five minutes of the page actually being looked at (thinkClock,
-   below, only counts while it is on screen), a thought bubble rises over his head
+   At a random moment 20 to 45 seconds after the last one went away (thinkGap; time only counts while the page is on
+   screen, see thinkClock below), a thought bubble rises over his head
    for a few seconds and follows him while it is up. THOUGHTS is the list
-   it works through, one line for now. It holds off while the chat is
+   it works through: a plain string is a joke, {t,href} is a line that links to a
+   page, {t,xmas:true} only shows at Christmas. It carries on through the list from page to page (ACE_THOUGHT_KEY), starting
+   somewhere random, and skips a link to the page you are already on. It holds off while the chat is
    open, while he is being dragged, while the waitlist gate is up and
    while the home intro plays, and tries again a few seconds later.
-   Decorative, so it is hidden from screen readers rather than
-   announced every five minutes. */
-const THOUGHTS=['I’m so cute and you know it.... but don’t call me that!'];
-const THINK_EVERY=300,THINK_FOR=7;
+   A joke is decorative, so it is hidden from screen readers. A link is a real link: while the pointer
+   or keyboard focus is on it the bubble stops following him and stays up, so it can be clicked. */
+const THOUGHTS=[
+  {t:'One problem. One meeting with Ace. That’s a Private Working Session.',href:'private-working-session.html'},
+  'Ace has meetings. I have buttons.',
+  {t:'Want Ace in your corner every month? Ask about Ongoing Private Advisory.',href:'advisory.html'},
+  {t:'Mastermind members get monthly meetings and, depending on the tier, direct time with Ace.',href:'mastermind-membership.html'},
+  'I’ve been running for hours and I’m still here.',
+  {t:'Airport run? Investor meeting? Ace can get you there on time, in your style.',href:'premium-pickup-transport.html'},
+  {t:'Ace talks resilience, personal development and networking. Book him for your room.',href:'public-speaking.html'},
+  {t:'Who keeps shovelling snow onto this website?',xmas:true},
+  'Please stop throwing me. …Okay, one more.',
+  {t:'Two roads and no idea which one to take? A Private Working Session is $500 CAD.',href:'private-working-session.html'},
+  {t:'Got something that needs fixing? Start the Conversation with Ace.',href:'contact.html'},
+  {t:'There’s a private, application-only group called the Invested Aces Mastermind. Join them.',href:'mastermind-membership.html'},
+  {t:'Personal or business? Ace doesn’t make you pick. Ongoing Private Advisory from Ace is currently undervalued.',href:'advisory.html'},
+  {t:'Need an arrival that carries some weight? Ace drives. Premium Pickup & Transport.',href:'premium-pickup-transport.html'},
+  {t:'Need a speaker with a memorable presence? Book Ace before it\'s too late.',href:'public-speaking.html'},
+  {t:'You can apply to the Invested Aces Mastermind right here.',href:'mastermind-application.html'},
+  {t:'Need the unfiltered report on a team, a location or an opportunity? Ask about On-Site Assignments.',href:'contact.html'},
+  {t:'Not sure where to start? Everything starts with a 30-minute assessment call.',href:'contact.html'},
+  'Press Shift + ACE and see what happens.',
+  'Press Shift + FLY and see what happens.',
+  {t:'Press Shift + THOR and see what happens.',normal:true},
+  'Press Shift + SANTA and see what happens.',
+  {t:'Press Shift + SLIP and see what happens.',xmas:true},
+].map(l=>typeof l==='string'?{t:l}:l).filter(l=>(!l.xmas||window.ACE_XMAS)&&(!l.normal||!window.ACE_XMAS)&&(!l.href||l.href.split('#')[0]!==(location.pathname.split('/').pop()||'index.html')));
+const THINK_GAP_MIN=20,THINK_GAP_MAX=45,thinkGap=()=>THINK_GAP_MIN+Math.random()*(THINK_GAP_MAX-THINK_GAP_MIN),THINK_FOR=7,THINK_LINK_FOR=11,ACE_THOUGHT_KEY='ace-thought';
 const bubble=document.createElement('div');bubble.className='ace-think';bubble.setAttribute('aria-hidden','true');
-bubble.innerHTML='<p></p><i class="ace-think__dot ace-think__dot--a"></i><i class="ace-think__dot ace-think__dot--b"></i>';
+bubble.innerHTML='<p></p><i class="ace-think__dot ace-think__dot--a"></i><i class="ace-think__dot ace-think__dot--b"></i><i class="ace-think__tear ace-think__tear--a"></i><i class="ace-think__tear ace-think__tear--b"></i>';
 document.body.append(bubble);
 /* Its own clock, in real seconds the page is on screen. Little Ace's `clock` caps each frame's step, so on a
    slow or busy device it runs behind the wall clock and "every five minutes" would stretch. Time with the tab
@@ -703,12 +732,31 @@ document.body.append(bubble);
    most five seconds, so a sleeping laptop does not fast-forward it. */
 let thinkClock=0,thinkLast=0;
 document.addEventListener('visibilitychange',()=>{thinkLast=0;});
-let nextThought=THINK_EVERY,thinkUntil=-1,thoughtIx=0;
-function think(text){
-  bubble.querySelector('p').textContent=text||THOUGHTS[thoughtIx++%THOUGHTS.length];
-  thinkUntil=thinkClock+THINK_FOR;placeBubble();bubble.classList.add('is-on');
+let nextThought=thinkGap(),thinkUntil=-1;
+let thoughtIx=Math.floor(Math.random()*THOUGHTS.length);
+try{const n=parseInt(sessionStorage.getItem(ACE_THOUGHT_KEY),10);if(n>=0)thoughtIx=n;}catch(e){}
+const ACE_T=s=>window.ACE_TR?window.ACE_TR(s):s;   /* the translated line, when the page is in another language */
+function think(line){
+  if(typeof line==='string')line={t:line};
+  if(!line){line=THOUGHTS[thoughtIx++%THOUGHTS.length];try{sessionStorage.setItem(ACE_THOUGHT_KEY,String(thoughtIx%THOUGHTS.length));}catch(e){}}
+  const p=bubble.querySelector('p');p.textContent='';
+  if(line.href){const a=document.createElement('a');a.href=line.href;a.textContent=ACE_T(line.t);p.append(a);bubble.removeAttribute('aria-hidden');}
+  else{p.textContent=ACE_T(line.t);bubble.setAttribute('aria-hidden','true');}
+  bubble.classList.toggle('has-link',!!line.href);
+  bubble.classList.toggle('is-red',Math.random()<THINK_RED);bubble.classList.remove('is-glitch');
+  nextGlitch=thinkClock+.6+Math.random();
+  thinkUntil=thinkClock+(line.href?THINK_LINK_FOR:THINK_FOR);placeBubble();bubble.classList.add('is-on');
 }
-function quiet(){thinkUntil=-1;bubble.classList.remove('is-on');}
+/* Now and then the edge of the bubble tears for a third of a second (.is-glitch in companion.css): the bars land somewhere new each time. */
+const THINK_RED=.25,glitchRand=(a,b)=>a+Math.random()*(b-a);
+let nextGlitch=0,glitchOff=0;
+function glitchBubble(){
+  for(const t of bubble.querySelectorAll('.ace-think__tear')){t.style.setProperty('--y',glitchRand(10,82)+'%');t.style.setProperty('--w',glitchRand(20,32)+'px');t.style.setProperty('--h',glitchRand(2,5)+'px');}
+  bubble.classList.remove('is-glitch');void bubble.offsetWidth;bubble.classList.add('is-glitch');
+  clearTimeout(glitchOff);glitchOff=setTimeout(()=>bubble.classList.remove('is-glitch'),360);
+}
+let thinkHeld=false;   // the pickup line: stays up while he is being carried
+function quiet(){thinkUntil=-1;thinkHeld=false;bubble.classList.remove('is-on','has-link','is-glitch');bubble.setAttribute('aria-hidden','true');}
 /* Up and to his right, off the top of his cap; to his left where the right side has no room. */
 function placeBubble(){
   const w=bubble.offsetWidth,h=bubble.offsetHeight,head=state.y-FEET_Y/2;
@@ -724,7 +772,8 @@ requestAnimationFrame(function thinkLoop(now){
   thinkLast=now;
   const html=document.documentElement;
   const busy=!ready||open||dragging||html.classList.contains('gate-locked')||html.classList.contains('intro');
-  if(thinkUntil>=0){if(busy||thinkClock>=thinkUntil){quiet();nextThought=thinkClock+THINK_EVERY;}else placeBubble();}
+  const held=bubble.classList.contains('has-link')&&(bubble.matches(':hover')||bubble.contains(document.activeElement));   // being read or clicked: it stays up and stays put
+  if(thinkUntil>=0){if((busy&&!(thinkHeld&&dragging))||(thinkClock>=thinkUntil&&!held)){quiet();nextThought=thinkClock+thinkGap();}else{if(!held)placeBubble();if(thinkClock>=nextGlitch){glitchBubble();nextGlitch=thinkClock+glitchRand(1.2,3.8);}}}
   else if(thinkClock>=nextThought){if(busy)nextThought=thinkClock+5;else think();}
   requestAnimationFrame(thinkLoop);
 });
@@ -804,6 +853,7 @@ addEventListener('pointermove',e=>{
   if(!dragging){
     if(Math.hypot(e.clientX-dragDownX,e.clientY-dragDownY)<DRAG_SLOP)return;
     dragging=true;suppressClick=true;
+    try{const n=(parseInt(sessionStorage.getItem('ace-pickups'),10)||0)+1;sessionStorage.setItem('ace-pickups',String(n));if(n%2===0){think('Please stop throwing me. …Okay, one more.');thinkHeld=true;}else if(thinkHeld)quiet();}catch(e){}   // every second pickup
     try{pet.setPointerCapture(dragPointer);}catch{}
     pet.classList.add('is-dragging');
     climb=null;runGoal=null;pendingJump=null;pointUntil=0;
@@ -948,6 +998,10 @@ function buttonAbove(){
 }
 
 const SURFACE_EDGE=60;
+/* Edges: he never stands, lands or stops within EDGE_KEEP px of a ledge's end, where the 'still on it' test and
+   the landing test disagree and he flickers between falling and landing. inward() gives a safe spot. */
+const EDGE_KEEP=30;
+const inward=(g,x)=>g.right-g.left<EDGE_KEEP*2?(g.left+g.right)/2:Math.max(g.left+EDGE_KEEP,Math.min(g.right-EDGE_KEEP,x));
 /* How often a decision made ON THE FLOOR is just "walk somewhere else
    along it" rather than a hunt for something to jump onto. The floor is
    exempt from the ledge rule below — it always has room, so applying that
@@ -966,6 +1020,7 @@ const CLIMB_SPEED=78;             // px/s up the face of a block of copy
 function climbTarget(){
   const best=[];
   for(const c of climbables){
+    if(clock<(c.rest||0))continue;                        // climbed (or fell off) lately: not straight back up it
     const r=c.el.getBoundingClientRect();
     if(r.top<90||r.bottom>innerHeight-40)continue;
     const rise=state.y-r.top;
@@ -1062,7 +1117,7 @@ function choose(busy){
  const p=scored[Math.min(scored.length-1,Math.random()<.25?1:0)].p;
  /* Spread landings across the ledge instead of always touching down where
     he took off, so a wide tray gets walked rather than stood on. */
- const x=Math.max(p.left+35,Math.min(p.right-35,state.x+(Math.random()-.5)*260));
+ const x=inward(p,Math.max(p.left+35,Math.min(p.right-35,state.x+(Math.random()-.5)*260)));
  target={id:p.id,x,y:p.y};
  const distance=Math.abs(x-state.x);
  /* Too far to jump: walk to the near end of the current surface first.
@@ -1205,6 +1260,80 @@ function stepPower(dt){
     beamSnow(idx+frac,power.dir,ox,oy,dt);
   }
 }
+/* ── SUMMON ─────────────────────────────────────────────────
+   Normal mode only (the art has his cap, not the Santa hat). He calls a shield and a hammer in from off the page, catches
+   them, holds the hammer up while lightning crackles around him, throws them off opposite sides of the page and goes back
+   to being chill. His frames are the top four rows of assets/images/ace-summon.webp (5 x 4 cells of 280x300, feet at 140,292);
+   the fifth row holds the shield and the hammer on their own, for the flights. Lightning and flights are drawn on the beam canvas.
+   SU_STEPS is [cell, milliseconds]. Shares the big-moment timer; Shift + T, H, O, R plays it. */
+const SUMMON_SHEET='assets/images/ace-summon.webp?v=1',SU_CW=280,SU_CH=300,SU_COLS=5,SU_FX=140,SU_FY=292;
+const SU_STEPS=[[0,120],[1,110],[2,110],[3,150],[4,250],[5,180],[6,200],[7,130],[8,100],[9,80],[10,110],[11,110],[10,110],[11,110],[10,110],[11,110],[12,270],[13,90],[14,100],[15,440],[16,170],[17,100],[18,110],[1,110],[19,850]];
+const SU_AT=[];{let t=0;for(const st of SU_STEPS){SU_AT.push(t);t+=st[1]/1000;}SU_AT.push(t);}
+const SU_TOTAL=SU_AT[SU_AT.length-1],SU_THROW=SU_AT[20],SU_THROW_SPEED=1700;
+const SU_SHIELD=[170,197],SU_HAMMER=[85,196],SU_SHIELD_OUT=[162,193],SU_HAMMER_OUT=[104,176],SU_BOLT=[91,100];   // in cell px
+const suCv=document.createElement('canvas');suCv.width=SU_CW;suCv.height=SU_CH;suCv.setAttribute('aria-hidden','true');
+suCv.style.cssText='position:fixed;left:0;top:0;width:'+SU_CW/2+'px;height:'+SU_CH/2+'px;pointer-events:none;display:none;will-change:transform;z-index:'+(pwZ==='auto'?'60':pwZ);
+document.body.append(suCv);
+const suCtx=suCv.getContext('2d');
+let summon=null,suImg=null,suReady=false;
+function beginSummon(){
+  if(!suImg){suImg=new Image();suImg.onload=()=>{suReady=true;};suImg.src=SUMMON_SHEET;}
+  if(!suReady){powerQueue=true;powerQueueKind='summon';powerQueueUntil=pwClock+10;return;}
+  summon={t:0,bolts:[],nextBolt:0};
+  waveUntil=clock+SU_TOTAL+.3;nextDecision=Math.max(nextDecision,clock+SU_TOTAL+1.2);runGoal=null;
+  pet.style.visibility='hidden';suCv.style.display='block';beamCv.style.display='block';sizeBeam();
+}
+function endSummon(){
+  summon=null;suCv.style.display='none';beamCv.style.display='none';bmCtx.setTransform(1,0,0,1,0,0);bmCtx.clearRect(0,0,beamCv.width,beamCv.height);
+  pet.style.visibility='';nextAuto=pwClock+POWER_EVERY;waveUntil=Math.min(waveUntil,clock+.1);
+}
+function suObject(c,which,x,y,rot,h){
+  const w=h*(which?123/200:195/200),sx=which*SU_CW+(SU_CW-(which?123:195))/2,sy=4*SU_CH+50;
+  c.save();c.translate(x,y);c.rotate(rot);c.drawImage(suImg,sx,sy,which?123:195,200,-w/2,-h/2,w,h);c.restore();
+}
+function suJag(x0,y0,x1,y1){
+  const pts=[[x0,y0]],n=7+Math.floor(Math.random()*4),len=Math.hypot(x1-x0,y1-y0),nx=-(y1-y0)/(len||1),ny=(x1-x0)/(len||1);
+  for(let i=1;i<n;i++){const u=i/n,off=(Math.random()-.5)*len*.22;pts.push([x0+(x1-x0)*u+nx*off,y0+(y1-y0)*u+ny*off]);}
+  pts.push([x1,y1]);return pts;
+}
+function stepSummon(dt){
+  const h=document.documentElement;
+  if(open||dragging||h.classList.contains('gate-locked')){endSummon();return;}
+  const s=summon;s.t+=dt;
+  if(s.t>=SU_TOTAL){endSummon();return;}
+  let idx=SU_STEPS.length-1;for(let i=0;i<SU_STEPS.length;i++)if(s.t<SU_AT[i+1]){idx=i;break;}
+  const cell=SU_STEPS[idx][0],ox=state.x-SU_FX/2,oy=state.y-SU_FY/2,px=p=>[ox+p[0]/2,oy+p[1]/2];
+  suCv.style.transform='translate3d('+ox.toFixed(1)+'px,'+oy.toFixed(1)+'px,0)';
+  suCtx.clearRect(0,0,SU_CW,SU_CH);
+  suCtx.drawImage(suImg,(cell%SU_COLS)*SU_CW,Math.floor(cell/SU_COLS)*SU_CH,SU_CW,SU_CH,0,0,SU_CW,SU_CH);
+  const c=bmCtx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,beamCv.width,beamCv.height);c.setTransform(beamDpr,0,0,beamDpr,0,0);
+  const flyIn=(from,to,a,b,which,sz,spins)=>{
+    if(s.t<a||s.t>=b)return;
+    const u=(s.t-a)/(b-a),e=u*u*(3-2*u);
+    suObject(c,which,from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e,(1-e)*spins*6.283,sz);
+  };
+  flyIn([innerWidth+60,oy-40],px(SU_SHIELD),SU_AT[3],SU_AT[5],0,34,3);
+  flyIn([-60,oy-40],px(SU_HAMMER),SU_AT[5],SU_AT[7],1,40,3);
+  if(s.t>=SU_THROW){
+    const d=s.t-SU_THROW,a=px(SU_SHIELD_OUT),b=px(SU_HAMMER_OUT);
+    suObject(c,0,a[0]+SU_THROW_SPEED*d,a[1]-90*d,d*22,34);
+    suObject(c,1,b[0]-SU_THROW_SPEED*d,b[1]-90*d,-d*22,40);
+  }
+  if(idx>=10&&idx<=15){                                          // lightning: fresh bolts every few hundredths of a second
+    const hp=px(SU_BOLT),cx=state.x,cy=state.y-60;
+    if(s.t>=s.nextBolt){
+      s.nextBolt=s.t+.065;s.bolts=[suJag(hp[0],hp[1],hp[0]+(Math.random()-.5)*90,-20)];
+      for(let i=0;i<5;i++){const a=Math.random()*6.283,r=55+Math.random()*85;s.bolts.push(suJag(i%2?hp[0]:cx,i%2?hp[1]:cy,cx+Math.cos(a)*r,cy+Math.sin(a)*r*.9));}
+    }
+    c.globalCompositeOperation='lighter';c.lineJoin='round';c.lineCap='round';
+    const line=(p,col,w,blur)=>{c.strokeStyle=col;c.lineWidth=w;c.shadowColor='rgba(110,180,255,.95)';c.shadowBlur=blur;c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();};
+    for(const b of s.bolts){line(b,'rgba(95,165,255,.55)',4,14);line(b,'rgba(240,248,255,.95)',1.4,5);}
+    c.shadowBlur=0;
+    const g=c.createRadialGradient(hp[0],hp[1],0,hp[0],hp[1],46);g.addColorStop(0,'rgba(225,240,255,.8)');g.addColorStop(1,'rgba(90,160,255,0)');
+    c.fillStyle=g;c.beginPath();c.arc(hp[0],hp[1],46,0,6.283);c.fill();
+    c.globalCompositeOperation='source-over';
+  }
+}
 /* ── SANTA'S SLEIGH ───────────────────────────────────────────
    The second of the big moments (see POWER-UP above; they share one scheduler). He runs off the
    page on the left, a few moments later flies across the top of the page in a sleigh pulled by two
@@ -1286,13 +1415,13 @@ function stepSleigh(dt){
    The other half of the power-up: he powers up on the spot, floats up into the air, hovers there for a moment
    in his gold aura, then comes back down where he was and powers back down to normal. Shares the power-up's
    triggers: Shift + A + C + E and the hold on the button pick the beam or this (never the same twice running),
-   and the big-moment timer chooses between them too. Not at Christmas (these frames have no Santa hat).
+   and the big-moment timer chooses between them too. At Christmas the frames come from ace-flight-xmas.webp (Santa hat).
    Frames: assets/images/ace-flight.webp, 6x4 cells of 240x280 (the same size as the atlas), loaded the first time.
      0-4 power up on the ground, 6 rising, 14-17 hover loop, 18 coming down, 19-23 touch-down and power down
      (23 = his idle pose). The gold aura, flames, sparks and flashes are drawn here, on the beam canvas.
    While it runs his page sprite is hidden and the roaming code leaves him alone. Opening the chat, picking him up
    or the gate coming up ends it at once. */
-const FLIGHT_SHEET='assets/images/ace-flight.webp?v=1',FL_PIVOT=52.5;    // FL_PIVOT: his body centre, px above his feet
+const FLIGHT_SHEET=window.ACE_XMAS?'assets/images/ace-flight-xmas.webp?v=1':'assets/images/ace-flight.webp?v=1',FL_PIVOT=52.5;    // FL_PIVOT: his body centre, px above his feet
 const FL_RISE=110,FL_RISE_T=1.1,FL_HOVER_T=3.2,FL_DOWN_T=1.0;            // how high (px), and how long each part takes (s)
 const FL_UP=[[0,.30],[1,.22],[2,.40],[3,.55],[4,.28]];                  // power-up frames and how long each is held (s)
 const FL_LAND=[[19,.16],[20,.26],[21,.34],[22,.32],[23,.30]];            // touch-down and power-down
@@ -1301,21 +1430,24 @@ flCv.style.cssText='position:fixed;left:0;top:0;width:200px;height:200px;pointer
 document.body.append(flCv);
 const flCtx=flCv.getContext('2d');
 let flight=null,flImg=null,flReady=false;
-function beginFlight(){
+function beginFlight(escape){
   if(!flImg){flImg=new Image();flImg.onload=()=>{flReady=true;};flImg.src=FLIGHT_SHEET;}
-  if(!flReady){powerQueue=true;powerQueueKind='flight';powerQueueUntil=pwClock+10;return;}
+  if(!flReady){if(!escape){powerQueue=true;powerQueueKind='flight';powerQueueUntil=pwClock+10;}return false;}
   const top=Math.max(90,state.y-FL_PIVOT-FL_RISE);                     // not up into the header
   flight={phase:'up',t:0,fx:state.x,fy:state.y,g0:state.ground,px:state.x,py:state.y-FL_PIVOT,hy:top,vy:0,
-          frame:0,aura:0,sparks:[],flashes:[]};
+          frame:0,aura:0,sparks:[],flashes:[],escape:!!escape};
+  if(escape){stuck=false;nextShiver=shiverUntil=0;floorLift=snowLift();f0Land();try{sessionStorage.removeItem(STUCK_KEY);}catch(e){}}
   runGoal=null;pendingJump=null;climb=null;waveUntil=0;nextDecision=clock+99;state.vx=state.vy=0;
   pet.style.visibility='hidden';flCv.style.display='block';sizeBeam();beamCv.style.display='block';
 }
+function f0Land(){flight.ly=innerHeight-16-floorLift;}   // escape: where his feet come down, on top of the snow
 function endFlight(abort){
   const f=flight;flight=null;
   flCv.style.display='none';beamCv.style.display='none';
   bmCtx.setTransform(1,0,0,1,0,0);bmCtx.clearRect(0,0,beamCv.width,beamCv.height);
   pet.style.visibility='';state.vx=state.vy=0;
   if(f){state.x=clampX(f.fx);state.y=f.fy;}
+  if(f&&f.escape){state.ground='floor';state.y=floorY();runGoal=null;pendingJump=null;nextDecision=clock+1.2;nextAuto=pwClock+POWER_EVERY;return;}
   // back where he stood: the floor, or (on a ledge, which may have scrolled) a short drop onto whatever is under him
   if(!f||f.g0==='floor'||abort){state.ground='floor';state.y=innerHeight-16;}else state.ground=null;
   runGoal=null;pendingJump=null;nextDecision=clock+(abort?.4:1.2);
@@ -1325,7 +1457,7 @@ function stepFlight(dt){
   const h=document.documentElement;
   if(open||dragging||h.classList.contains('gate-locked')){endFlight(true);return;}
   const f=flight;f.t+=dt;
-  const base=f.fy-FL_PIVOT,ease=u=>u*u*(3-2*u),oy=f.py;
+  const base=f.fy-FL_PIVOT,lbase=(f.escape?f.ly:f.fy)-FL_PIVOT,ease=u=>u*u*(3-2*u),oy=f.py;
   if(f.phase==='up'){
     let acc=0,idx=FL_UP.length-1;
     for(let i=0;i<FL_UP.length;i++){if(f.t<acc+FL_UP[i][1]){idx=i;break;}acc+=FL_UP[i][1];}
@@ -1342,12 +1474,12 @@ function stepFlight(dt){
     if(f.t>=FL_HOVER_T){f.phase='down';f.t=0;f.dy0=f.py;}
   }else if(f.phase==='down'){                                      // comes back down where he was
     const u=Math.min(1,f.t/FL_DOWN_T);f.frame=18;f.aura=1;
-    f.py=f.dy0+(base-f.dy0)*ease(u);
+    f.py=f.dy0+(lbase-f.dy0)*ease(u);
     if(u>=1){f.phase='land';f.t=0;}
   }else if(f.phase==='land'){
     let acc=0,idx=FL_LAND.length-1;
     for(let i=0;i<FL_LAND.length;i++){if(f.t<acc+FL_LAND[i][1]){idx=i;break;}acc+=FL_LAND[i][1];}
-    f.frame=FL_LAND[idx][0];f.py=base;
+    f.frame=FL_LAND[idx][0];f.py=lbase;
     if(f.frame>=21&&!f.flashedDown){f.flashedDown=true;f.flashes.push({x:f.px,y:f.py,t:0,small:true});}
     f.aura=f.frame>=21?Math.max(0,f.aura-dt*3):1;
     if(f.t>=FL_LAND.reduce((a,b)=>a+b[1],0)){endFlight(false);return;}
@@ -1415,6 +1547,7 @@ requestAnimationFrame(function powerLoop(now){
     if(power)stepPower(dt);
     else if(sleigh)stepSleigh(dt);
     else if(flight)stepFlight(dt);
+    else if(summon)stepSummon(dt);
     else{
       if(powerQueue&&pwClock>powerQueueUntil)powerQueue=false;
       if(powerQueue&&powerReady()){powerQueue=false;leaveSnow();startBig(powerQueueKind);}
@@ -1426,16 +1559,16 @@ requestAnimationFrame(function powerLoop(now){
 /* Shift + A + C + E: held together, or typed one after another within about two seconds. */
 const pwKeys=new Set();let pwSeq=[];
 const typing=t=>t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-function startBig(kind){if(kind==='sleigh')beginSleigh();else if(kind==='flight')beginFlight();else beginPower();}
-function pickBig(){const pool=window.ACE_XMAS?['power','sleigh']:['power','flight'],c=pool.filter(k=>k!==lastBig),from=c.length?c:pool;lastBig=from[Math.floor(Math.random()*from.length)];return lastBig;}   // never the same one twice running
+function startBig(kind){if(kind==='summon')beginSummon();else if(kind==='sleigh')beginSleigh();else if(kind==='flight')beginFlight();else beginPower();}
+function pickBig(){const pool=window.ACE_XMAS?['power','flight','sleigh']:['power','flight','summon'];lastBig=pool[(pool.indexOf(lastBig)+1)%pool.length];return lastBig;}   // takes turns: kamehameha, fly, then sleigh (Christmas) or shield and hammer
 /* The ace code (and the hold on the button): the beam or the flight, never the same one twice running. */
-function pickAce(){if(window.ACE_XMAS)return 'power';lastBig=lastBig==='power'?'flight':lastBig==='flight'?'power':(Math.random()<.5?'power':'flight');return lastBig;}
+function pickAce(){return pickBig();}
 /* A deliberate trigger (the codes, or holding the button) waits for powerReady(), not powerOk(): the snow is no reason
    to refuse it. Stuck in the snow it pulls him out first, as a drag does, and the moment starts from the top of the drift.
    Before, both the trigger and its queue waited on powerOk(), which the snow blocks, so the press was lost. */
 function leaveSnow(){if(stuck){stuck=false;nextShiver=shiverUntil=0;floorLift=snowLift();}}
 function askPower(kind){
-  if(power||sleigh||flight||powerQueue)return;kind=kind||'power';
+  if(power||sleigh||flight||summon||powerQueue)return;kind=kind||'power';
   if(powerReady()){leaveSnow();startBig(kind);}
   else{powerQueue=true;powerQueueKind=kind;powerQueueUntil=pwClock+20;}
 }   // a deliberate trigger waits up to 20s for him to finish a climb or jump
@@ -1452,7 +1585,7 @@ function maybeSlip(){
   if(!window.ACE_XMAS||slip||visit||!window.AceSnow||AceSnow.amount()<.4)return;
   if(!nextSlip){nextSlip=clock+SLIP_FIRST[0]+Math.random()*(SLIP_FIRST[1]-SLIP_FIRST[0]);return;}
   if(clock<nextSlip&&!slipWant)return;
-  if(state.ground===null||state.ground==='floor'||!standingOnButton()||pendingJump||climb||runGoal!==null||holdingPoint()||clock<waveUntil||clock<landingUntil||power||sleigh||flight||dragging){if(!slipWant)nextSlip=clock+6;return;}
+  if(state.ground===null||state.ground==='floor'||!standingOnButton()||pendingJump||climb||runGoal!==null||holdingPoint()||clock<waveUntil||clock<landingUntil||power||sleigh||flight||summon||dragging){if(!slipWant)nextSlip=clock+6;return;}
   slipWant=false;nextSlip=clock+SLIP_EVERY[0]+Math.random()*(SLIP_EVERY[1]-SLIP_EVERY[0]);
   slip={phase:'wobble',t:0,dir:Math.random()<.5?-1:1};
   runGoal=null;pendingJump=null;nextDecision=clock+99;facing=slip.dir;play('slip');
@@ -1480,18 +1613,20 @@ addEventListener('keydown',e=>{
   if(typing(e.target)||e.repeat)return;
   pwKeys.add(e.code);
   if(!e.shiftKey)return;
-  const ch={KeyA:'a',KeyC:'c',KeyE:'e',KeyS:'s',KeyN:'n',KeyT:'t',KeyL:'l',KeyI:'i',KeyP:'p'}[e.code]||'';
+  const ch={KeyA:'a',KeyC:'c',KeyE:'e',KeyS:'s',KeyN:'n',KeyT:'t',KeyL:'l',KeyI:'i',KeyP:'p',KeyH:'h',KeyO:'o',KeyR:'r',KeyF:'f',KeyY:'y'}[e.code]||'';
   if(!ch){pwSeq=[];return;}
   const now=performance.now();pwSeq=pwSeq.filter(s=>now-s.t<3000);pwSeq.push({ch,t:now});
   const typed=pwSeq.slice(-3).map(s=>s.ch).join('')==='ace';
   const held=pwKeys.has('KeyA')&&pwKeys.has('KeyC')&&pwKeys.has('KeyE');
-  if(typed||held){pwSeq=[];askPower(pickAce());}
+  if(typed||held){pwSeq=[];askPower('power');}                                                // Shift + A, C, E: the kamehameha
   else if(pwSeq.slice(-5).map(s=>s.ch).join('')==='santa'){pwSeq=[];askPower('sleigh');}      // Shift + S, A, N, T, A
+  else if(pwSeq.slice(-4).map(s=>s.ch).join('')==='thor'&&!window.ACE_XMAS){pwSeq=[];askPower('summon');}   // Shift + T, H, O, R
+  else if(pwSeq.slice(-3).map(s=>s.ch).join('')==='fly'){pwSeq=[];askPower('flight');}       // Shift + F, L, Y   (SHIFT CODES)
   else if(pwSeq.slice(-4).map(s=>s.ch).join('')==='slip'){pwSeq=[];slipWant=true;}            // Shift + S, L, I, P: slips the next time he is on a button
 });
 addEventListener('keyup',e=>{pwKeys.delete(e.code);});
 addEventListener('blur',()=>{pwKeys.clear();pwSeq=[];});
-addEventListener('resize',()=>{if(power||sleigh||flight)sizeBeam();});
+addEventListener('resize',()=>{if(power||sleigh||flight||summon)sizeBeam();});
 /* Touch and mouse: hold the "Ask Little Ace" button for 2 seconds. A normal tap
    still opens the chat; a hold that sets it off swallows the click that follows
    the release so the chat does not open as well. Moving the finger or letting
@@ -1529,8 +1664,9 @@ function tick(ts){const dt=Math.min(.035,Math.max(0,(ts-last)/1000||.016));last=
     scroll=scrollY;floorLift=stuckLift();state.vx=state.vy=0;state.ground='floor';state.y=floorY();state.x=clampX(state.x);
     runGoal=null;pendingJump=null;climb=null;nextDecision=clock+99;facing=1;
     if(!nextShiver)nextShiver=clock+5+Math.random()*7;
-    if(clock>=nextShiver&&!shiverUntil){shiverUntil=clock+2.25+Math.random()*1.5;play('shiver');}   // three or four chattering loops
-    if(shiverUntil&&clock>=shiverUntil){shiverUntil=0;nextShiver=clock+6+Math.random()*9;}
+    if(!flImg){flImg=new Image();flImg.onload=()=>{flReady=true;};flImg.src=FLIGHT_SHEET;}   // ready for the flight out
+    if(clock>=nextShiver&&!shiverUntil){shiverUntil=clock+2.25+Math.random()*1.5;play('shiver');}   // one shiver
+    if(shiverUntil&&clock>=shiverUntil){shiverUntil=0;nextShiver=clock+99;if(!(power||sleigh||summon)&&beginFlight(true)!==false){}else nextShiver=clock+1;}   // then he flies up out of the drift
     play(shiverUntil?'shiver':'stuck');renderSprite(facing);
   }
   else if(slip){stepSlip(dt);}
@@ -1552,6 +1688,7 @@ function tick(ts){const dt=Math.min(.035,Math.max(0,(ts-last)/1000||.016));last=
      const r=climb.el.getBoundingClientRect();
      const gone=r.bottom<60||r.top>innerHeight-30||r.width<100;
      if(gone){
+       const cc=climbables.find(c=>c.el===climb.el);if(cc)cc.rest=clock+25;
        climb=null;state.vy=Math.max(60,state.vy);nextDecision=clock+.4;
      }else if(Math.abs(state.x-climb.x)<12){
        ascending=true;
@@ -1564,6 +1701,7 @@ function tick(ts){const dt=Math.min(.035,Math.max(0,(ts-last)/1000||.016));last=
             standing on it — copy is not a perch anyone can jump to, but
             having climbed it he has to have somewhere to be. */
          state.y=r.top;textSurface={el:climb.el};state.ground='text';
+         const cc=climbables.find(c=>c.el===climb.el);if(cc)cc.rest=clock+25;
          climb=null;ascending=false;nextDecision=clock+.6;
        }
      }else{
@@ -1573,9 +1711,13 @@ function tick(ts){const dt=Math.min(.035,Math.max(0,(ts-last)/1000||.016));last=
 
    if(!ascending){
    let ground=currentSurface();
+   if(ground&&ground.id!=='floor'&&ground.id!=='visit'&&ground.id!=='launcher'&&!climb){
+     if(runGoal!==null&&runGoal>=ground.left&&runGoal<=ground.right)runGoal=inward(ground,runGoal);   // a walk along it, not off it
+     else if(runGoal===null&&!pendingJump){const safe=inward(ground,state.x);if(Math.abs(safe-state.x)>1)state.x+=Math.sign(safe-state.x)*Math.min(Math.abs(safe-state.x),RUN_SPEED*dt);}   // drifted to an end: back in
+   }
    if(ground){state.y=ground.y;if((ground.id!=='visit'&&state.y<120)||state.y>innerHeight+30||state.x<ground.left+6||state.x>ground.right-6){state.ground=null;state.y=Math.max(-15,Math.min(innerHeight-20,state.y));state.vy=100;ground=null;runGoal=null;pendingJump=null;}}
    else if(dy){state.y=Math.max(-15,Math.min(innerHeight-35,state.y-dy));if(Math.abs(dy)>60){state.vy=Math.max(100,state.vy);pendingJump=null;}}
-   if(pendingJump&&clock>=crouchUntil){const p=surfaces.find(p=>p.id===pendingJump.id);if(p){const tx=Math.max(p.left+30,Math.min(p.right-30,pendingJump.x));physics.jump(state,{x:tx,y:p.y});facing=Math.sign(state.vx)||facing;}pendingJump=null;ground=null;}
+   if(pendingJump&&clock>=crouchUntil){const p=surfaces.find(p=>p.id===pendingJump.id);if(p){const tx=inward(p,pendingJump.x);physics.jump(state,{x:tx,y:p.y});facing=Math.sign(state.vx)||facing;}pendingJump=null;ground=null;}
    if(state.ground!==null){
     if(holdingPoint()||clock<waveUntil){
       /* Holding a gesture (the point, or the hello wave): no walking, no

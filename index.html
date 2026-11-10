@@ -48,7 +48,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=4">
-<link rel="stylesheet" href="companion.css?v=5">
+<link rel="stylesheet" href="companion.css?v=8">
 <script>document.documentElement.classList.replace('no-js','js');try{var d=document.documentElement,s=localStorage;if(s.getItem('ace-type')==='serif')d.setAttribute('data-type','serif');if(s.getItem('ace-depth')==='flat')d.setAttribute('data-depth','flat')}catch(e){}</script>
 <script>
 /* Home hero intro (heroIntro() in main.js), on every load of the page.
@@ -605,18 +605,6 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
           </ul>
         </nav>
 
-        <nav class="foot__nav foot__nav--stacked foot__nav--text" aria-label="Representation">
-          <p class="foot__h">Representation</p>
-          <ul>
-            <li>Make Life Better Events Inc</li>
-            <li>Computer U-Teach</li>
-            <li>Deoro Property Maintenance Ltd</li>
-            <li>Good News Coffee</li>
-            <li>Space Wize Enterprise</li>
-          </ul>
-        </nav>
-      </div>
-      <div class="foot__col">
         <nav class="foot__nav" aria-label="Start">
           <p class="foot__h">Start</p>
           <ul>
@@ -633,6 +621,18 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
           </ul>
         </nav>
       </div>
+      <div class="foot__col">
+        <nav class="foot__nav foot__nav--stacked foot__nav--text" aria-label="Representation">
+          <p class="foot__h">Representation</p>
+          <ul>
+            <li>Deoro Property Maintenance Ltd</li>
+            <li>Make Life Better Events Inc</li>
+            <li>Space Wize Enterprise</li>
+            <li>Computer U-Teach</li>
+            <li>Good News Coffee</li>
+          </ul>
+        </nav>
+      </div>
     </div>
 
     <div class="foot__base">
@@ -646,8 +646,8 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
 <!-- Little Ace. physics has to be parsed before companion.js runs; both
      are deferred so neither blocks the page. companion.js fetches
      knowledge.js itself when the chat first opens. -->
-<script src="physics.js?v=2" defer></script>
-<script src="companion.js?v=36" defer></script>
+<script src="physics.js?v=3" defer></script>
+<script src="companion.js?v=52" defer></script>
 </body>
 </html>
 
