@@ -353,6 +353,16 @@ if(window.ACE_XMAS){
   xmasButton.after(bzButton);
   bzButton.addEventListener('click',()=>{hideChat();if(window.AceSnow&&window.AceSnow.blizzard)window.AceSnow.blizzard();});
 }
+/* The snow banks are fixed to the window, so the very end of the page (the "See the gate again" button under the footer) scrolled
+   in underneath them. A spacer after the page, about as tall as the back bank (it is roughly 1.5x the front drift's height),
+   lets the end of the page scroll up above the snow, and it grows with the snow. */
+if(window.ACE_XMAS){
+  const padStyle=document.createElement('style');padStyle.textContent='html.has-snow body::after{content:"";display:block;height:var(--snow-pad,0px);pointer-events:none}';document.head.append(padStyle);
+  document.documentElement.classList.add('has-snow');
+  let lastPad=-1;
+  const syncPad=()=>{if(!window.AceSnow||!AceSnow.top)return;const c=Math.round(AceSnow.top()*1.55+14);if(c!==lastPad){lastPad=c;document.documentElement.style.setProperty('--snow-pad',c+'px');}};
+  syncPad();setInterval(syncPad,500);
+}
 document.addEventListener('ace:snowfull',()=>{
   if(!window.ACE_XMAS||stuck)return;
   const hold=setInterval(()=>{if(power||sleigh||flight||summon)return;clearInterval(hold);stuck=true;try{sessionStorage.setItem(STUCK_KEY,'1');}catch(e){}},300);   // wait for a big moment to finish first
@@ -1166,7 +1176,7 @@ function choose(busy){
    own every POWER_EVERY seconds of visible time, but only when he is
    standing about with nothing else going on. Never while the chat is open,
    the gate is up, he is being carried, or the visitor prefers reduced motion. */
-const POWER_SHEET=window.ACE_XMAS?'assets/images/ace-power-xmas.webp?v=1':'assets/images/ace-power.webp?v=1',POWER_EVERY=150,POWER_SLOW=1.25;   // POWER_EVERY: after this much normal roaming, one big moment (power-up, or the sleigh at Christmas)
+const POWER_SHEET=window.ACE_XMAS?'assets/images/ace-power-xmas.webp?v=1':'assets/images/ace-power.webp?v=1',POWER_EVERY=90,POWER_SLOW=1.25;   // POWER_EVERY: after this much normal roaming, one big moment (power-up, or the sleigh at Christmas)
 const POWER_CW=264,POWER_CH=300,POWER_COLS=6;
 const POWER_MS=[150,120,100,120,100,90,90,90,90,90,80,100,100,100,60,60,60,60,60,60,70,80,100,150];
 const POWER_HANDS=window.ACE_XMAS?{"15": [182, 183], "16": [188, 178], "17": [186, 177], "18": [181, 178], "19": [188, 175], "20": [187, 175], "21": [178, 194]}:{"15": [176, 181], "16": [186, 178], "17": [185, 178], "18": [180, 179], "19": [188, 176], "20": [187, 176], "21": [177, 109]};     // fingertips per beam frame (frame number -> x,y in the cell), side facing right
@@ -1178,7 +1188,12 @@ pwCv.style.cssText='position:fixed;left:0;top:0;width:'+POWER_CW/2+'px;height:'+
 beamCv.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;display:none;z-index:'+(pwZ==='auto'?'60':pwZ);
 document.body.append(beamCv,pwCv);
 const pwCtx=pwCv.getContext('2d'),bmCtx=beamCv.getContext('2d');
-let power=null,pwImg=null,pwReady=false,pwClock=0,pwLast=0,nextAuto=POWER_EVERY,powerQueue=false,powerQueueKind='power',powerQueueUntil=0,beamDpr=1,lastBig='';
+/* The big moments carry across pages: the last one played (so the next is never the same) and when it started (so
+   moving to another page does not restart the 90 seconds). */
+const BIG_KEY='ace-last-big',BIG_AT_KEY='ace-big-at';
+function storedBig(){try{return sessionStorage.getItem(BIG_KEY)||'';}catch(e){return '';}}
+function bigWait(){try{const t=Number(sessionStorage.getItem(BIG_AT_KEY));if(t>0){const since=(Date.now()-t)/1000;if(since>=0&&since<POWER_EVERY)return Math.max(8,POWER_EVERY-since);}}catch(e){}return POWER_EVERY;}
+let power=null,pwImg=null,pwReady=false,pwClock=0,pwLast=0,nextAuto=bigWait(),powerQueue=false,powerQueueKind='power',powerQueueUntil=0,beamDpr=1,lastBig=storedBig();
 /* Everything a big moment needs except the snow: the automatic timer also needs him out of it (powerOk). */
 function powerReady(){
   const h=document.documentElement;
@@ -1468,7 +1483,7 @@ function endFlight(abort){
   bmCtx.setTransform(1,0,0,1,0,0);bmCtx.clearRect(0,0,beamCv.width,beamCv.height);
   pet.style.visibility='';state.vx=state.vy=0;
   if(f){state.x=clampX(f.fx);state.y=f.fy;}
-  if(f&&f.escape){state.ground='floor';state.y=floorY();runGoal=null;pendingJump=null;nextDecision=clock+1.2;nextAuto=pwClock+POWER_EVERY;return;}
+  if(f&&f.escape){state.ground='floor';state.y=floorY();runGoal=null;pendingJump=null;nextDecision=clock+1.2;return;}
   // back where he stood: the floor, or (on a ledge, which may have scrolled) a short drop onto whatever is under him
   if(!f||f.g0==='floor'||abort){state.ground='floor';state.y=innerHeight-16;}else state.ground=null;
   runGoal=null;pendingJump=null;nextDecision=clock+(abort?.4:1.2);
@@ -1572,7 +1587,7 @@ requestAnimationFrame(function powerLoop(now){
     else{
       if(powerQueue&&pwClock>powerQueueUntil)powerQueue=false;
       if(powerQueue&&powerReady()){powerQueue=false;leaveSnow();startBig(powerQueueKind);}
-      else if(pwClock>=nextAuto){if(powerOk())startBig(pickBig());else nextAuto=pwClock+4;}
+      else if(pwClock>=nextAuto){if(powerReady()){leaveSnow();startBig(pickBig());}else nextAuto=pwClock+4;}
     }
   }
   requestAnimationFrame(powerLoop);
@@ -1580,8 +1595,8 @@ requestAnimationFrame(function powerLoop(now){
 /* Shift + A + C + E: held together, or typed one after another within about two seconds. */
 const pwKeys=new Set();let pwSeq=[];
 const typing=t=>t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-function startBig(kind){if(kind==='summon')beginSummon();else if(kind==='sleigh')beginSleigh();else if(kind==='flight')beginFlight();else beginPower();}
-function pickBig(){const pool=window.ACE_XMAS?['power','flight','sleigh']:['power','flight','summon'];lastBig=pool[(pool.indexOf(lastBig)+1)%pool.length];return lastBig;}   // takes turns: kamehameha, fly, then sleigh (Christmas) or shield and hammer
+function startBig(kind){lastBig=kind;try{sessionStorage.setItem(BIG_KEY,kind);sessionStorage.setItem(BIG_AT_KEY,String(Date.now()));}catch(e){}if(kind==='summon')beginSummon();else if(kind==='sleigh')beginSleigh();else if(kind==='flight')beginFlight();else beginPower();}
+function pickBig(){const pool=window.ACE_XMAS?['power','flight','sleigh']:['power','flight','summon'];const opts=pool.filter(k=>k!==lastBig);return opts[Math.floor(Math.random()*opts.length)];}   // random: the kamehameha, the flight, or the sleigh (Christmas) / shield and hammer, never the one that just played
 /* The ace code (and the hold on the button): the beam or the flight, never the same one twice running. */
 function pickAce(){return pickBig();}
 /* A deliberate trigger (the codes, or holding the button) waits for powerReady(), not powerOk(): the snow is no reason
@@ -1594,19 +1609,19 @@ function askPower(kind){
   else{powerQueue=true;powerQueueKind=kind;powerQueueUntil=pwClock+20;}
 }   // a deliberate trigger waits up to 20s for him to finish a climb or jump
 /* ── SLIPPING ──────────────────────────────────────────────────
-   Christmas only, once the snow is up, and only now and then: standing on a button he slips. Three frames of wobble (his
+   Christmas only, once the snow is up, and every minute or two: standing on anything he can walk on (a ledge, a button or the floor) he slips. Three frames of wobble (his
    feet go, he tips back), then he falls backwards off the button with the fourth frame, tipped right over (it can be spun as he
    falls: SLIP_SPIN is the degrees a second, 0 for now), and
    lands in the drift, which fluffs up in a cloud of dust, and he is stuck (the same stuck as the blizzard's). Shift + S, L,
-   I, P makes it happen the next time he is on a button (and again at any time he is, if the snow is up). Grabbing him or
+   I, P makes it happen the next time he is standing on anything (and again at any time he is, if the snow is up). Grabbing him or
    opening the chat ends it. */
-const SLIP_WOBBLE=.6,SLIP_SPIN=0,SLIP_FIRST=[70,90],SLIP_EVERY=[150,240];
+const SLIP_WOBBLE=.6,SLIP_SPIN=0,SLIP_FIRST=[30,50],SLIP_EVERY=[60,110];
 function standingOnButton(){const p=perches[Number(state.ground)];return state.ground==='launcher'||!!(p&&p.button);}
 function maybeSlip(){
   if(!window.ACE_XMAS||slip||visit||!window.AceSnow||AceSnow.amount()<.4)return;
   if(!nextSlip){nextSlip=clock+SLIP_FIRST[0]+Math.random()*(SLIP_FIRST[1]-SLIP_FIRST[0]);return;}
   if(clock<nextSlip&&!slipWant)return;
-  if(state.ground===null||state.ground==='floor'||!standingOnButton()||pendingJump||climb||runGoal!==null||holdingPoint()||clock<waveUntil||clock<landingUntil||power||sleigh||flight||summon||dragging){if(!slipWant)nextSlip=clock+6;return;}
+  if(state.ground===null||stuck||pendingJump||climb||runGoal!==null||holdingPoint()||clock<waveUntil||clock<landingUntil||power||sleigh||flight||summon||dragging){if(!slipWant)nextSlip=clock+6;return;}
   slipWant=false;nextSlip=clock+SLIP_EVERY[0]+Math.random()*(SLIP_EVERY[1]-SLIP_EVERY[0]);
   slip={phase:'wobble',t:0,dir:Math.random()<.5?-1:1};
   runGoal=null;pendingJump=null;nextDecision=clock+99;facing=slip.dir;play('slip');
