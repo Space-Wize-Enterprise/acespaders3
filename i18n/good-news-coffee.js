@@ -21,4 +21,11 @@ ACE_I18N({"soon":"Website coming soon!"},
 "el":{"soon":"Η ιστοσελίδα έρχεται σύντομα!"},
 "af":{"soon":"Webwerf binnekort beskikbaar!"},
 "pa":{"soon":"ਵੈਬਸਾਈਟ ਜਲਦੀ ਆ ਰਹੀ ਹੈ!"},
-"hi":{"soon":"वेबसाइट जल्द आ रही है!"}});
+"hi":{"soon":"वेबसाइट जल्द आ रही है!"},
+"no":{"soon":"Nettsiden kommer snart!"},
+"sv":{"soon":"Webbplatsen kommer snart!"},
+"gd":{"soon":"Làrach-lìn a' tighinn a dh'aithghearr!"},
+"ga":{"soon":"Suíomh gréasáin ag teacht go luath!"},
+"cy":{"soon":"Gwefan yn dod yn fuan!"},
+"en-IE":{"soon":"Website coming soon, so it is!"},
+"en-SC":{}});
