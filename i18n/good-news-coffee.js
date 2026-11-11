@@ -27,5 +27,7 @@ ACE_I18N({"soon":"Website coming soon!"},
 "gd":{"soon":"Làrach-lìn a' tighinn a dh'aithghearr!"},
 "ga":{"soon":"Suíomh gréasáin ag teacht go luath!"},
 "cy":{"soon":"Gwefan yn dod yn fuan!"},
+"sjn":{},
+"tlh":{"soon":"tugh 'Internet Daq tu'lu'!"},
 "en-IE":{"soon":"Website coming soon, so it is!"},
 "en-SC":{}});
