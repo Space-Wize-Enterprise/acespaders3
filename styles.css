@@ -1337,6 +1337,7 @@ html.intro .hero__cue{opacity:0}
 .circle__link:hover{border-bottom-color:#281B0A}
 /* Explore and Apply side by side, wrapping to two lines when narrow. */
 .circle__copy .circle__links{display:flex;flex-wrap:wrap;gap:0 var(--sp-4);max-width:none}
+
 /* The schedule and its link share one wrapper so the band stays a single
    row of three columns — align-items:center then has one row to centre,
    and the column rule runs past the list to the link below it. */
@@ -2078,6 +2079,206 @@ html.intro .hero__cue{opacity:0}
    follows a button row centres with it. */
 .hero--page .hero__cta{max-width:calc(var(--fs-lead) * 41.28);justify-content:center}
 .hero--page .hero__cta + .hero__note{max-width:calc(var(--fs-lead) * 41.28);text-align:center}
+/* two choices stacked, joined by a few words (Professional Representation) */
+.hero--page .hero__cta--or{flex-direction:column;align-items:center}
+.hero__or{font-size:var(--fs-sm);color:var(--on-dark-mute)}
+.spec__link{color:var(--gold-ink);text-decoration:underline;text-underline-offset:.25em}
+.spec__link:hover{color:var(--gold-hi)}
+
+/* ═══ 2027 EXCLUSIVE OPPORTUNITY ═══════════════════════════════
+   A video frame and a map frame the width of the text column, the starting
+   bid in gold, an OR between the two ways to bid, and a form whose
+   acknowledgments each have to be ticked. */
+.media{
+  position:relative;display:grid;place-items:center;overflow:hidden;
+  width:100%;max-width:calc(var(--fs-lead) * 41.28);aspect-ratio:16/9;
+  margin:var(--sp-3) 0 var(--sp-4);
+  background:var(--ink-800);border:1px solid rgba(217,164,65,.45);
+}
+.media > video,.media > iframe,.media > img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.media > img{object-fit:contain}
+.media__wait{
+  font-family:var(--f-util);font-variation-settings:"wdth" 112;
+  font-size:var(--fs-label);font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);
+}
+.hero__sub.bid__start{margin-top:var(--sp-3)}
+.bid__start strong{color:var(--gold-ink);font-weight:600}
+.hero__list + .hero__sub.bid__gap{margin-top:var(--sp-3)}
+.hero__or a{color:var(--gold-ink);text-decoration:underline;text-underline-offset:.25em}
+.hero__or a:hover{color:var(--gold-hi)}
+.bid__or{
+  display:flex;align-items:center;gap:var(--sp-2);
+  max-width:calc(var(--fs-lead) * 41.28);margin-top:var(--sp-4);
+  font-family:var(--f-util);font-size:var(--fs-label);font-weight:700;letter-spacing:.2em;color:var(--gold);
+}
+.bid__or::before,.bid__or::after{content:"";flex:1;height:1px;background:var(--line-dark)}
+.checks__grid.checks__grid--one{grid-template-columns:1fr}
+.checks--all.is-bad .check input[type="checkbox"]:checked{outline:0}
+.bid__send{text-align:center}
+/* The route map is shown at its own proportions, smaller than the text column; the image opens full size. */
+.media.media--map{display:block;aspect-ratio:auto;max-width:calc(30rem + 50px);background:none}
+.media--map a{display:block;line-height:0}
+.media.media--map > a > img{position:static;width:100%;height:auto;display:block}
+
+/* ═══ NAV: 2027 EXCLUSIVE OPPORTUNITY ═════════════════════════
+   Its own item left of About, in the molten gold (.ll, driven by
+   liquidLight() in main.js) with four small sparks twinkling around it.
+   navGlass() gives every nav link the steel fill; it is switched back off
+   here so the gold underneath shows. */
+.nav__opp,.mnav .nav__opp{position:relative;display:inline-block}
+.nav__opp.steel{
+  background:none;filter:none;
+  color:var(--gold);-webkit-text-fill-color:currentColor;
+}
+.nav__opp .nav__opp-t{display:inline-block;width:auto;white-space:nowrap}
+.nav__spark{position:absolute;inset:0;pointer-events:none}
+.nav__spark i{
+  position:absolute;width:9px;height:9px;opacity:0;
+  background:radial-gradient(circle,#FFFDF4 0,#FFE7A8 45%,#F2B04A 100%);
+  -webkit-clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+  animation:navSpark 2.8s ease-in-out infinite;
+}
+.nav__spark i:nth-child(1){left:-9px;top:1px}
+.nav__spark i:nth-child(2){right:-8px;bottom:2px;width:7px;height:7px;animation-delay:.7s}
+.nav__spark i:nth-child(3){left:34%;top:-3px;width:6px;height:6px;animation-delay:1.5s}
+.nav__spark i:nth-child(4){left:72%;bottom:-3px;width:5px;height:5px;animation-delay:2.1s}
+@keyframes navSpark{
+  0%,55%,100%{opacity:0;transform:scale(.2) rotate(0deg)}
+  75%{opacity:1;transform:scale(1) rotate(45deg)}
+}
+@media (prefers-reduced-motion:reduce){
+  .nav__spark i{animation:none}
+  .nav__spark i:nth-child(1),.nav__spark i:nth-child(2){opacity:.85}
+}
+/* Room is short on narrower desktops: the name goes on two lines and the header closes up. */
+@media (min-width:901px) and (max-width:1240px){
+  .site-head__in{gap:var(--sp-3)}
+  .nav__list{gap:var(--sp-3)}
+  .nav__list .nav__opp .nav__opp-t{max-width:19ch;white-space:normal;text-align:center;line-height:1.35}
+  .nav__list .nav__opp{padding-block:.15rem}
+  .site-head__cta{white-space:nowrap;padding-inline:1rem}
+  /* translated menu words run longer: smaller there, and the button may take two lines */
+  html:not([lang|="en"]) .nav__list a{letter-spacing:.07em;font-size:.66rem}
+  html:not([lang|="en"]) .site-head__cta{white-space:normal;max-width:12rem;text-align:center;line-height:1.3;letter-spacing:.07em;font-size:.66rem}
+}
+@media (min-width:901px) and (max-width:1020px){
+  .site-head__in{gap:var(--sp-2)}
+  .nav__list{gap:var(--sp-2)}
+  .nav__list a{letter-spacing:.07em;font-size:.66rem}
+  .site-head__cta{letter-spacing:.07em;padding-inline:.7rem;font-size:.66rem;white-space:nowrap}
+}
+/* Phone menu: first in the list, a size down so it sits on two tidy lines at most. */
+.mnav .nav__opp{display:block;font-size:clamp(1.3rem,5.6vw,2rem)}
+.mnav .nav__opp .nav__opp-t{white-space:normal}
+.mnav .nav__opp .nav__spark{right:auto;width:min(100%,15em)}
+
+/* ═══ 2027 AD STICKERS ═════════════════════════════════════════
+   Two stickers that link to the 2027 page. In the home hero, a fine-toothed
+   seal (steel face drawn as SVG in the page, 5px molten-gold edge, lettering
+   in the site's liquid gold, .ll) drifts around the upper right (two slow
+   animations, one per axis) and is seen only where the flashlight falls. On
+   the Three Ways Forward tray, a long pointed oval in the opposite colours
+   sits over the top right corner. */
+.ad-sticker{
+  --w:13rem;
+  position:relative;display:grid;place-items:center;width:var(--w);aspect-ratio:1;
+  border-radius:50%;text-decoration:none;isolation:isolate;
+  transition:scale .35s var(--ease),filter .35s var(--ease);
+}
+.ad-sticker__s{
+  position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;
+  filter:drop-shadow(0 12px 14px rgba(0,0,0,.6));
+}
+.ad-sticker__w{display:grid;justify-items:center;text-align:center;rotate:-9deg;width:74%}
+/* liquid gold, with a brighter base so it holds up on the steel */
+.ad-sticker .ll{
+  --base-a:#FFE39A;--base-b:#F2B04A;--base-c:#FFD478;
+  display:block;margin-inline:auto;text-transform:uppercase;font-family:var(--f-display);
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.9)) drop-shadow(0 0 3px rgba(0,0,0,.55));
+}
+.ad-sticker__yr{font-size:calc(var(--w) * .13);line-height:1.1;letter-spacing:.04em}
+.ad-sticker__big{font-size:calc(var(--w) * .118);line-height:1.05}
+.ad-sticker__sm{font-size:calc(var(--w) * .088);line-height:1.2}
+.ad-sticker__t{font-size:calc(var(--w) * .062);line-height:1.18;text-wrap:balance;overflow-wrap:anywhere;hyphens:auto}
+.ad-sticker:hover,.ad-sticker:focus-visible{scale:1.07}
+.ad-sticker:focus-visible{outline:3px solid #FFF6E0;outline-offset:6px}
+
+/* In the hero: the area it may wander, then one wrapper per axis. Only the
+   sticker itself takes the pointer, so nothing else in the hero is blocked. */
+.ad-light{position:absolute;inset:0;z-index:3;pointer-events:none}
+/* Where there is a flashlight (the same screens heroSpotlight() runs on), the
+   layer wears the clip's own spade mask, so the sticker is in the dark until
+   the light reaches it. A mask does not block the pointer, and the pointer is
+   the middle of the light, so whatever is clicked is lit. Keyboard focus
+   brings it out too. Phones have no flashlight: there it is simply shown. */
+@media (min-width:901px) and (hover:hover) and (prefers-reduced-motion:no-preference){
+  .ad-light{
+    opacity:0;transition:opacity var(--t-mid) var(--ease);
+    -webkit-mask-image:var(--spade-mask);mask-image:var(--spade-mask);
+    -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+    -webkit-mask-size:calc(var(--r) * 2) calc(var(--r) * 2);mask-size:calc(var(--r) * 2) calc(var(--r) * 2);
+    -webkit-mask-position:calc(var(--mx) - var(--r)) calc(var(--my) - var(--r));
+    mask-position:calc(var(--mx) - var(--r)) calc(var(--my) - var(--r));
+  }
+  .hero__stage:hover .ad-light{opacity:1}
+  .ad-light:focus-within{opacity:1;-webkit-mask-image:none;mask-image:none}
+}
+.ad-area{
+  position:absolute;pointer-events:none;
+  left:58%;right:3rem;top:6.5rem;height:46%;
+}
+.ad-x,.ad-y{width:100%;height:100%}
+.ad-x{animation:adX 12s ease-in-out -2.3s infinite alternate}
+.ad-y{animation:adY 7.4s ease-in-out -4.3s infinite alternate}
+@keyframes adX{from{transform:translateX(0)}to{transform:translateX(calc(100% - 12rem))}}
+@keyframes adY{from{transform:translateY(0)}to{transform:translateY(calc(100% - 12rem))}}
+.ad-area .ad-sticker{--w:12rem;position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer}
+.ad-area .ad-sticker:hover,.ad-area .ad-sticker:focus-visible{filter:brightness(1.12)}
+/* it holds still while you reach for it */
+.ad-area:hover .ad-x,.ad-area:hover .ad-y,.ad-area:focus-within .ad-x,.ad-area:focus-within .ad-y{animation-play-state:paused}
+
+/* On the Three Ways Forward tray: the hero seal's colours swapped round (gold
+   face, steel edge, dark steel lettering), drawn as a long pointed oval and
+   tilted the other way. */
+.ad-sticker--corner{--w:24rem;position:absolute;z-index:4;top:-5rem;right:-2rem;aspect-ratio:360/162;rotate:8deg}
+.ad-sticker--corner .ad-sticker__w{rotate:none;width:76%}
+.ad-sticker--corner .ad-sticker__t{
+  font-family:var(--f-display);font-size:calc(var(--w) * .048);line-height:1.14;text-transform:uppercase;
+  color:#23272D;text-shadow:0 1px 0 rgba(255,244,214,.6);
+}
+
+@media (min-width:901px) and (max-width:1240px){
+  .ad-sticker--corner{--w:20rem;top:-4.5rem;right:-1rem}
+}
+@media (max-width:900px){
+  .ad-area{left:1rem;right:1rem;top:5.25rem;height:15rem}
+  .ad-area .ad-sticker{--w:9rem}
+  @keyframes adX{from{transform:translateX(0)}to{transform:translateX(calc(100% - 9rem))}}
+  @keyframes adY{from{transform:translateY(0)}to{transform:translateY(calc(100% - 9rem))}}
+  /* no room beside the heading: it sits above it, to the right */
+  .ad-sticker--corner{--w:min(21rem,84vw);position:relative;top:auto;right:auto;grid-column:1/-1;justify-self:center;width:calc(100% + 3rem);max-width:21rem;min-width:0;margin:0 -1.5rem .75rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .ad-x,.ad-y{animation:none}
+}
+
+/* The same oval again under the client logo bar: level, centred and drawn
+   longer, with less room below it before the About section. */
+.ad-sticker.ad-sticker--band{--w:min(36rem,92vw);position:relative;top:auto;right:auto;rotate:none;width:var(--w);max-width:100%;height:10rem;aspect-ratio:auto;margin:var(--sp-4) auto 0}
+.ad-sticker--band .ad-sticker__t{font-size:clamp(.9rem,3.9vw,1.25rem)}
+.logos.logos--lead{padding-bottom:0}
+.logos--lead ~ .about{padding-top:var(--sp-4)}
+/* The hero seal again, small, inside the top right corner of the
+   Representation tile, its lettering tilted the other way from the hero's. */
+.ad-sticker.ad-sticker--tile{--w:5.25rem;position:absolute;z-index:3;top:.5rem;right:.5rem}
+.ad-sticker--tile .ad-sticker__w{rotate:9deg;width:90%}
+.ad-sticker--tile .ad-sticker__yr{font-size:calc(var(--w) * .14)}
+.ad-sticker--tile .ad-sticker__big{font-size:calc(var(--w) * .115)}
+.ad-sticker--tile .ad-sticker__sm{font-size:calc(var(--w) * .088)}
+
+/* the 2027 page's headline is a whole sentence: a size down so it sits in three lines or so */
+.hero--page .hero__h1.hero__h1--long{font-size:clamp(2rem,4.7vw,3.75rem);line-height:1.02;max-width:24ch;text-wrap:balance}
 
 /* ═══ 3D HEADLINE (a reader's choice, on unless switched off) ═════
    The hero headline gets a little depth: a short stack of one-step

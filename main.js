@@ -370,8 +370,26 @@
         setError(input, 'Use a full email address, like name@company.com.');
         return false;
       }
+      if (input.hasAttribute('data-min') && v) {
+        var n = parseFloat(((v.match(/\d[\d, ]*(\.\d+)?/) || [''])[0]).replace(/[, ]/g, ''));
+        if (!(n >= +input.getAttribute('data-min'))) {
+          setError(input, input.getAttribute('data-min-msg') || 'Enter a higher amount.');
+          return false;
+        }
+      }
       setError(input, '');
       return true;
+    }
+
+    /* A required tick box (the bid's acknowledgments) has to be ticked itself;
+       its fieldset shows one message while any of them is still empty. */
+    function validateTick(input) {
+      var set = input.closest('.checks'), e = set && set.querySelector('[data-err]');
+      var left = set ? set.querySelectorAll('input[required]:not(:checked)').length : 0;
+      input.setAttribute('aria-invalid', input.checked ? 'false' : 'true');
+      if (set) set.classList.toggle('is-bad', left > 0);
+      if (e) e.textContent = left ? (set.getAttribute('data-msg') || 'Tick every box.') : '';
+      return input.checked;
     }
 
     /* "Regarding" is a checkbox group: valid when at least one box is ticked.
@@ -393,6 +411,12 @@
 
     var fields = [].slice.call(form.querySelectorAll('input, select, textarea'));
     fields.forEach(function (f) {
+      if (f.type === 'checkbox' && f.required) {
+        f.addEventListener('change', function () {
+          if (f.closest('.checks.is-bad')) validateTick(f);
+        });
+        return;
+      }
       if (f.type === 'checkbox' || f.type === 'radio') {
         // only ever clears an error already showing — never scolds mid-choice
         f.addEventListener('change', function () {
@@ -413,7 +437,9 @@
       // walked in DOM order, so focus lands on the first problem down the page
       fields.forEach(function (f) {
         var good;
-        if (f.type === 'checkbox' || f.type === 'radio') {
+        if (f.type === 'checkbox' && f.required) {
+          good = validateTick(f);
+        } else if (f.type === 'checkbox' || f.type === 'radio') {
           if (groupChecked) return;              // the whole group counts once
           groupChecked = true;
           good = validateGroup();
@@ -439,7 +465,7 @@
           seen[f.name] = 1;
           lines.push(f.name, d.getAll(f.name).join(', ') || '—', '');
         });
-        offerMail(generic + ' — ' + d.get('Full name'), lines.join('\n'));
+        offerMail(generic + ' — ' + d.get(form.getAttribute('data-subject-field') || 'Full name'), lines.join('\n'));
         return;
       }
       // getAll, not get — "door" is now multi-valued, and a single-value read
