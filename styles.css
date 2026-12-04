@@ -2228,11 +2228,13 @@ html.intro .hero__cue{opacity:0}
   left:58%;right:3rem;top:6.5rem;height:46%;
 }
 .ad-x,.ad-y{width:100%;height:100%}
-.ad-x{animation:adX 12s ease-in-out -2.3s infinite alternate}
-.ad-y{animation:adY 7.4s ease-in-out -4.3s infinite alternate}
+.ad-x{animation:adX 9.5s ease-in-out -1.8s infinite alternate}
+.ad-y{animation:adY 5.8s ease-in-out -3.4s infinite alternate}
 @keyframes adX{from{transform:translateX(0)}to{transform:translateX(calc(100% - 12rem))}}
 @keyframes adY{from{transform:translateY(0)}to{transform:translateY(calc(100% - 12rem))}}
-.ad-area .ad-sticker{--w:12rem;position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer}
+.ad-area .ad-sticker{--w:12rem;position:absolute;left:0;top:0;cursor:pointer}
+/* only a circle in the middle takes the pointer, three quarters as wide as the seal */
+.ad-area .ad-sticker::after{content:"";position:absolute;inset:12.5%;border-radius:50%;pointer-events:auto}
 .ad-area .ad-sticker:hover,.ad-area .ad-sticker:focus-visible{filter:brightness(1.12)}
 /* it holds still while you reach for it */
 .ad-area:hover .ad-x,.ad-area:hover .ad-y,.ad-area:focus-within .ad-x,.ad-area:focus-within .ad-y{animation-play-state:paused}
