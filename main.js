@@ -338,14 +338,157 @@
   }
 
   /* ── APPLICATION FORM ──────────────────────────────────────────
-     Validates in place, then composes a pre-filled email so the form
-     works with no backend. To post to a real endpoint instead, set
-     the <form action> and delete the mailto branch below.          */
+     Validates in place. A form with data-google="key" then posts its
+     answers to that Google Form (GOOGLE_FORMS below), so the visitor
+     never leaves the page. Without it (or if sending fails) it composes
+     a pre-filled email with the mail chooser instead.                 */
   function applicationForm() {
     var form = document.querySelector('[data-form]');
     if (!form) return;
     var status = form.querySelector('[data-status]');
     var TO = 'info@acespaders.com';   // matches the address shown on the page
+
+    /* Where each form's answers go. url is the form's own response address;
+       entries maps an input's name to the Google question; options holds the
+       exact option text Google expects for the choice questions (a value it
+       does not know is rejected silently, so nothing else is ever sent). */
+    var GOOGLE_FORMS = {
+      "contact": {
+        "url": "https://docs.google.com/forms/d/e/1FAIpQLScKb4OcT-icQy5Rmav2xRrlmDDfYHfk6_KmvkzAJAiTr8RuxA/formResponse",
+        "email": "email",
+        "entries": {
+          "name": "entry.1613211296",
+          "email": "entry.1983546655",
+          "org": "entry.1566203370",
+          "door": "entry.102142914",
+          "what": "entry.1464915581",
+          "when": "entry.260596087"
+        },
+        "options": {
+          "door": [
+            "Ongoing Private Advisory",
+            "2027 Exclusive Opportunity",
+            "Professional Representation",
+            "The invested Aces Mastermind",
+            "Premium Pickup & Transport",
+            "Private Working Session",
+            "On-Site Assignments",
+            "Public Speaking",
+            "Other"
+          ],
+          "when": [
+            "I needed to start yesterday",
+            "At Ace's earliest convenience",
+            "I'm not too worried about it",
+            "As soon as possible",
+            "This week",
+            "This Month",
+            "This Quarter",
+            "Next Quarter"
+          ]
+        }
+      },
+      "mastermind": {
+        "url": "https://docs.google.com/forms/d/e/1FAIpQLSdHO41R5l7VvBnRCOKe0URgxDB19LQ34Y6dgW72kfAe6YP_JQ/formResponse",
+        "email": "Email",
+        "entries": {
+          "Full name": "entry.429463266",
+          "Email": "entry.373343280",
+          "Phone": "entry.1906244267",
+          "City / Area": "entry.689467368",
+          "Which membership tier are you applying for?": "entry.1682897317",
+          "How did you find this?": "entry.1733584582",
+          "What are you currently building, running, or working on?": "entry.1397657718",
+          "What barriers are you facing, if any?": "entry.1636393798",
+          "How strong are your roots?": "entry.1076883960",
+          "(Optional) What kind of person are you in a room of capable people?": "entry.315020466",
+          "(Optional) Anything Ace should know before the meeting?": "entry.852441220"
+        },
+        "options": {
+          "Which membership tier are you applying for?": [
+            "$1,000 / month",
+            "$2,000 / month",
+            "$4,000 / month",
+            "Not sure yet, I want to meet first."
+          ]
+        }
+      },
+      "speaking": {
+        "url": "https://docs.google.com/forms/d/e/1FAIpQLScU2eIH_enE8eBXn0y8qedO4BI_teo_jLhlFdUb4uJOdcbpGA/formResponse",
+        "email": "Email",
+        "entries": {
+          "Full name": "entry.1747198883",
+          "Email": "entry.1672742046",
+          "Phone": "entry.1862153372",
+          "(Optional) Company/ Organization": "entry.1985303359",
+          "What date(s) would you need Ace?": "entry.218649573",
+          "What topic do you want Ace to cover?": "entry.33808164",
+          "Where is the event, and what is the occasion?": "entry.688440035",
+          "Talk or full-day workshop, and roughly how long?": "entry.793284959",
+          "What do you want people to leave with?": "entry.2121528045",
+          "Who will be in the room?": "entry.2124838469",
+          "Number of attendees?": "entry.1194658324"
+        },
+        "options": {
+          "Number of attendees?": [
+            "5-20",
+            "20-50",
+            "50-200",
+            "200-500",
+            "500-2000",
+            "2000+"
+          ]
+        }
+      },
+      "bid": {
+        "url": "https://docs.google.com/forms/d/e/1FAIpQLSfOzgw5jpVRaITQkL4hKfgaAKVIr0-sX-izUQ2VYhKXPs_fWg/formResponse",
+        "email": "Email",
+        "entries": {
+          "Company name": "entry.1931910184",
+          "Primary contact name and title": "entry.592962101",
+          "Email": "entry.465926384",
+          "Phone": "entry.989059608",
+          "Monthly bid amount ($ + tax)": "entry.1448960129",
+          "Optional note (fit, priorities, or questions)": "entry.1008240032",
+          "Wrap cost acknowledgment 1 of 3": "entry.186531094",
+          "Wrap cost acknowledgment 2 of 3": "entry.1484379814",
+          "Wrap cost acknowledgment 3 of 3": "entry.633917820",
+          "Acknowledgment 1 of 5": "entry.2071411650",
+          "Acknowledgment 2 of 5": "entry.1741815563",
+          "Acknowledgment 3 of 5": "entry.1623473205",
+          "Acknowledgment 4 of 5": "entry.621913073",
+          "Acknowledgment 5 of 5": "entry.746889389",
+          "Submitted by (name)": "entry.110387671"
+        },
+        "options": {
+          "Wrap cost acknowledgment 1 of 3": [
+            "Confirmed"
+          ],
+          "Wrap cost acknowledgment 2 of 3": [
+            "Confirmed"
+          ],
+          "Wrap cost acknowledgment 3 of 3": [
+            "Confirmed"
+          ],
+          "Acknowledgment 1 of 5": [
+            "Confirmed"
+          ],
+          "Acknowledgment 2 of 5": [
+            "Confirmed"
+          ],
+          "Acknowledgment 3 of 5": [
+            "Confirmed"
+          ],
+          "Acknowledgment 4 of 5": [
+            "Confirmed"
+          ],
+          "Acknowledgment 5 of 5": [
+            "Confirmed"
+          ]
+        }
+      }
+    };
+    var sending = false;
 
     function fieldOf(input) { return input.closest('.field'); }
     function errOf(input) {
@@ -465,7 +608,7 @@
           seen[f.name] = 1;
           lines.push(f.name, d.getAll(f.name).join(', ') || '—', '');
         });
-        offerMail(generic + ' — ' + d.get(form.getAttribute('data-subject-field') || 'Full name'), lines.join('\n'));
+        deliver(generic + ' — ' + d.get(form.getAttribute('data-subject-field') || 'Full name'), lines.join('\n'));
         return;
       }
       // getAll, not get — "door" is now multi-valued, and a single-value read
@@ -482,8 +625,63 @@
         "What's stuck:",
         d.get('what')
       ].join('\n');
-      offerMail(subject, body);
+      deliver(subject, body);
     });
+
+    function normal(s) {
+      return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    /* Sends the answers to the Google Form, or hands over to the mail chooser. */
+    function deliver(subject, body) {
+      var cfg = GOOGLE_FORMS[form.getAttribute('data-google')];
+      if (!cfg) { offerMail(subject, body); return; }
+      if (sending) return;
+
+      var d = new FormData(form), out = new URLSearchParams(), known = true;
+      Object.keys(cfg.entries).forEach(function (name) {
+        var list = cfg.options && cfg.options[name];
+        d.getAll(name).forEach(function (v) {
+          v = String(v).trim();
+          if (!v) return;
+          if (list) {
+            var hit = list.filter(function (o) { return normal(o) === normal(v); })[0];
+            if (!hit) { known = false; return; }
+            v = hit;
+          }
+          out.append(cfg.entries[name], v);
+        });
+      });
+      out.append('emailAddress', String(d.get(cfg.email) || '').trim());
+      out.append('emailReceipt', 'true');
+      out.append('fvv', '1');
+      out.append('pageHistory', '0');
+
+      var btn = form.querySelector('button[type="submit"]'), label = btn && btn.textContent;
+      function again() { sending = false; if (btn) { btn.disabled = false; btn.textContent = label; } }
+      function failed() {
+        again();
+        offerMail(subject, body);
+        if (status) status.textContent = 'That did not go through. You can send it by email instead.';
+      }
+      if (!known || !window.fetch) { failed(); return; }
+
+      sending = true;
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending\u2026'; }
+      if (status) status.textContent = '';
+      var old = form.querySelector('[data-mailpick]');
+      if (old) old.remove();
+      /* no-cors: Google sends no CORS headers, so the answer is opaque. A network
+         failure still rejects, which is what the fallback listens for. */
+      fetch(cfg.url, { method: 'POST', mode: 'no-cors', credentials: 'omit', body: out }).then(function () {
+        again();
+        form.reset();
+        [].forEach.call(form.querySelectorAll('.is-bad'), function (n) { n.classList.remove('is-bad'); });
+        [].forEach.call(form.querySelectorAll('[data-err]'), function (n) { n.textContent = ''; });
+        [].forEach.call(fields, function (f) { f.removeAttribute('aria-invalid'); });
+        if (status) status.textContent = form.getAttribute('data-sent') || 'Your application is sent.';
+      }, failed);
+    }
 
     function offerMail(subject, body) {
       /* Offer the compose window rather than firing mailto: blind. A bare

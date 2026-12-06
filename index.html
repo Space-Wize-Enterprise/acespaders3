@@ -561,7 +561,7 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
 
     <!-- Wire `action` to your endpoint (Formspree, Basin, your own handler).
          Until then the form composes a pre-filled email in the visitor's mail client. -->
-    <form class="form" id="apply" novalidate data-form action="#" method="post">
+    <form class="form" id="apply" novalidate data-form data-google="contact" data-sent="Your application is sent." action="#" method="post">
       <div class="field">
         <label for="f-name">Name</label>
         <input id="f-name" name="name" type="text" autocomplete="name" required
@@ -718,7 +718,7 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
   </div>
 </footer>
 
-<script src="main.js?v=5" defer></script>
+<script src="main.js?v=6" defer></script>
 <!-- Little Ace. physics has to be parsed before companion.js runs; both
      are deferred so neither blocks the page. companion.js fetches
      knowledge.js itself when the chat first opens. -->
