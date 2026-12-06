@@ -23,7 +23,7 @@ const physics=window.AcePhysics;if(!physics)return;
 let knowledge=window.AceKnowledge||null,knowledgeLoad=null;
 function loadKnowledge(){
  if(knowledge)return Promise.resolve(knowledge);
- if(!knowledgeLoad)knowledgeLoad=new Promise((res,rej)=>{const s=document.createElement('script');s.src='knowledge.js?v=3';
+ if(!knowledgeLoad)knowledgeLoad=new Promise((res,rej)=>{const s=document.createElement('script');s.src='knowledge.js?v=4';
   s.onload=()=>{knowledge=window.AceKnowledge||null;knowledge?res(knowledge):rej();};s.onerror=()=>{knowledgeLoad=null;s.remove();rej();};document.head.append(s);});
  return knowledgeLoad;}
 
@@ -252,7 +252,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('.js-ace-ask');i
    the buy-in. */
 let chat=null;
 const PAGE_TOPIC={'aces-poker-night':'poker','aces-running-group':'running','all-aces-networking-events':'networking','premium-pickup-transport':'transport',
- 'mastermind-membership':'MASTERMIND','mastermind-application':'MASTERMIND','public-speaking':'SPEAKING','private-working-session':'start','advisory':'ONGOING'};
+ 'mastermind-membership':'MASTERMIND','mastermind-application':'MASTERMIND','public-speaking':'SPEAKING','private-working-session':'start','advisory':'ONGOING',
+ 'cybertruck':'OPPORTUNITY','professional-representation':'REPRESENTATION'};
 const pageTopic=PAGE_TOPIC[(location.pathname.split('/').pop()||'').replace(/\.html$/,'')]||null;
 /* A short "typing" pause, longer for longer answers, so replies arrive like
    someone wrote them rather than all at once. Skipped for reduced motion. */

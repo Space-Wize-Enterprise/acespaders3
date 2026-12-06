@@ -957,7 +957,7 @@
     }
     /* Where his vocabulary and the form's share no word at all. A working
        session is what the form calls a Meeting. */
-    var aliases = { session: 'meeting', working: 'meeting' };
+    var aliases = {};
 
     var want = words(wanted).map(function (w) { return aliases[w] || w; });
     if (!want.length) return;
