@@ -2605,3 +2605,28 @@ html:not([data-depth="flat"]) .hero__line--gold.ll{
 @media (min-width:621px) and (max-width:1240px){
   .form--apply .checks__grid:not(.checks__grid--one):has(> li:nth-child(4):last-child){grid-template-columns:repeat(2,1fr)}
 }
+
+/* Testimonials two across on tablets, keeping the checkerboard.
+   In two columns plain odd/even would make stripes, so the 3rd and 4th of
+   every four swap: dark = 1st and 4th, cream = 2nd and 3rd. */
+@media (min-width:621px) and (max-width:1080px){
+  .quotes{grid-template-columns:repeat(2,1fr)}
+  .quote:nth-child(4n+3){
+    background-color:var(--paper-2);border-color:var(--line-paper);border-top-color:var(--gold-on-paper);
+    background-image:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.7)),radial-gradient(120% 60% at 50% 0%,rgba(255,255,255,.45),transparent 65%),linear-gradient(180deg,transparent 55%,rgba(122,86,16,.07));
+    outline-color:rgba(122,86,16,.26);
+  }
+  .quote:nth-child(4n+3) .quote__body{color:var(--on-paper)}
+  .quote:nth-child(4n+3) .quote__by{border-top-color:var(--line-paper)}
+  .quote:nth-child(4n+3) .quote__by span:first-child{color:var(--on-paper)}
+  .quote:nth-child(4n+3) .quote__by span:last-child{color:var(--on-paper-mute)}
+  .quote:nth-child(4n+4){
+    background-color:var(--ink-900);border-color:var(--line-dark);border-top-color:var(--gold);
+    background-image:linear-gradient(rgba(255,236,200,.09),rgba(255,236,200,.09)),radial-gradient(120% 60% at 50% 0%,rgba(217,164,65,.075),transparent 62%),linear-gradient(180deg,rgba(255,230,190,.03),transparent 45%,rgba(0,0,0,.18));
+    outline-color:rgba(217,164,65,.16);
+  }
+  .quote:nth-child(4n+4) .quote__body{color:#DAD4CB}
+  .quote:nth-child(4n+4) .quote__by{border-top-color:var(--line-dark)}
+  .quote:nth-child(4n+4) .quote__by span:first-child{color:var(--on-dark)}
+  .quote:nth-child(4n+4) .quote__by span:last-child{color:var(--on-dark-mute)}
+}
