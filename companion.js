@@ -45,6 +45,17 @@ const shadow=document.createElement('div');shadow.className='ace-shadow';shadow.
    this darkens without taking the page hostage. */
 const scrim=document.createElement('div');scrim.className='ace-scrim';scrim.ariaHidden='true';document.body.append(scrim);
 const launcher=document.createElement('button');launcher.type='button';launcher.className='ace-launcher';launcher.innerHTML='<span aria-hidden="true"><img class="ace-spade" src="assets/icons/favicon-192.png" alt=""></span><span>Ask Little Ace</span>';launcher.setAttribute('aria-controls','ace-chat');launcher.setAttribute('aria-expanded','false');document.body.append(launcher);
+/* Phones and tablets: the launcher sits over the bottom-right corner, right
+   where a form's submit button lands, so it tucks away (companion.css,
+   .is-tucked) while any form's submit row is on screen. Only there: on a
+   desktop the class is never set. */
+const TUCK_MQ=matchMedia('(max-width:900px),(pointer:coarse)'),formFeet=new Set();
+const tuckLauncher=()=>launcher.classList.toggle('is-tucked',TUCK_MQ.matches&&formFeet.size>0);
+if('IntersectionObserver' in window){
+ const tuckIO=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)formFeet.add(e.target);else formFeet.delete(e.target);}tuckLauncher();});
+ document.querySelectorAll('.form__foot').forEach(f=>tuckIO.observe(f));
+ TUCK_MQ.addEventListener('change',tuckLauncher);
+}
 const panel=document.createElement('section');panel.id='ace-chat';panel.className='ace-chat';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','false');panel.setAttribute('aria-labelledby','ace-chat-title');panel.innerHTML='<div class="ace-chat-head"><span class="ace-chat-symbol" aria-hidden="true"><img class="ace-spade" src="assets/icons/favicon-192.png" alt=""></span><div><h2 id="ace-chat-title">Little Ace</h2><p>Your guide to Ace Spaders</p></div><button type="button" class="ace-chat-close" aria-label="Close chat">×</button></div><div class="ace-chat-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation"></div><div class="ace-chat-suggestions" aria-label="Suggested questions"><button type="button">Advisory fees</button><button type="button">About Ace</button><button type="button">Group Activities</button></div><form class="ace-chat-form"><label class="ace-sr" for="ace-question">Ask about Ace or the website</label><input id="ace-question" name="question" maxlength="600" autocomplete="off" placeholder="Ask a short, simple question…" required><button type="submit" aria-label="Send question">↑</button></form><div class="ace-chat-foot"><span>Published-site answers · questions logged anonymously</span><span class="ace-foot-actions"><button class="ace-xmas" type="button" aria-pressed="false" aria-label="Christmas mode"></button><button class="ace-park" type="button">Park Little Ace</button></span></div>';document.body.append(panel);
 const log=panel.querySelector('.ace-chat-messages'),input=panel.querySelector('input'),close=panel.querySelector('.ace-chat-close'),parkButton=panel.querySelector('.ace-park');
 
@@ -83,14 +94,14 @@ if(flashApi&&flashApi.available){
   for(const b of both)b.addEventListener('click',()=>flashApi.toggle());
   const place=()=>{
     const r=launcher.getBoundingClientRect();
-    beside.hidden=launcher.hidden||!r.width;
+    beside.hidden=launcher.hidden||launcher.classList.contains('is-tucked')||!r.width;
     if(beside.hidden)return;
     beside.style.width=beside.style.height=r.height.toFixed(1)+'px';
     beside.style.right=(document.documentElement.clientWidth-r.left+8).toFixed(1)+'px';
   };
   place();addEventListener('resize',place);addEventListener('load',place);
   if(window.ResizeObserver)new ResizeObserver(place).observe(launcher);
-  new MutationObserver(place).observe(launcher,{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(place).observe(launcher,{attributes:true,attributeFilter:['hidden','class']});
 }
 addMessage('Hi, I’m Little Ace, the guide to this site.\n\nHow to use me: type a question, or tap a suggestion.\nI’m not an AI or an LLM. I pick from answers written from this site’s pages.\nFor the best results, keep your questions short and simple, like “What does advisory cost?”\n\nFor anything personal, speak with Ace.','bot');
 
@@ -197,7 +208,12 @@ function chatLayout(){
 }
 function showChat(){
  clearTimeout(chatCloseTimer);
- loadKnowledge().catch(()=>{});previousFocus=document.activeElement;open=true;panel.hidden=false;launcher.hidden=true;pet.classList.add('is-chatting');pet.setAttribute('aria-expanded','true');launcher.setAttribute('aria-expanded','true');shadow.style.opacity='0';input.focus({preventScroll:true});log.scrollTop=log.children.length>1?log.scrollHeight:0;   // a first opening starts at the top of the welcome, not the bottom
+ loadKnowledge().catch(()=>{});previousFocus=document.activeElement;open=true;panel.hidden=false;launcher.hidden=true;pet.classList.add('is-chatting');pet.setAttribute('aria-expanded','true');launcher.setAttribute('aria-expanded','true');shadow.style.opacity='0';
+ /* On a touch screen focusing the input would throw the keyboard up over
+    half the chat before anything is asked; focus goes to the close button
+    instead, so focus still moves into the panel. */
+ if(matchMedia('(pointer:coarse)').matches)close.focus({preventScroll:true});else input.focus({preventScroll:true});
+ log.scrollTop=log.children.length>1?log.scrollHeight:0;   // a first opening starts at the top of the welcome, not the bottom
  /* Fresh schedule every time the chat opens, so the 15s cap counts from
     when he actually appears, not from some earlier session. */
  /* Only fetch the big sheet where he is actually drawn from it. Below
@@ -297,7 +313,9 @@ function logTurn(q,a,source){
 }
 function ask(q,source='typed'){q=q.trim();if(!q)return;
  if(typingEl){clearTimeout(typingTimer);typingEl.remove();typingEl=null;}
- addMessage(q,'user');input.value='';input.focus({preventScroll:true});
+ addMessage(q,'user');input.value='';
+ /* a tapped chip on a touch screen shouldn't throw the keyboard up */
+ if(source==='typed'||!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});
  if(!knowledge){showTyping();
   loadKnowledge().then(()=>{if(typingEl){typingEl.remove();typingEl=null;}answer(q,source);},
    ()=>{if(typingEl){typingEl.remove();typingEl=null;}addMessage("Little Ace couldn't load his answers. Check your connection, then ask again.",'bot');});
@@ -959,7 +977,7 @@ function scan(){surfaces=[];const sy=scrollY;for(let i=0;i<perches.length;i++){c
 /* The Ask Little Ace button, as a ledge. Added after the perch filter on
    purpose: it sits in the bottom 60px that filter keeps him out of, and it
    is where he spawns. Gone while the chat is open and the button is hidden. */
-function launcherSurface(){if(launcher.hidden)return null;const r=launcher.getBoundingClientRect();if(!r.width)return null;return {id:'launcher',left:r.left,right:r.right,y:r.top};}
+function launcherSurface(){if(launcher.hidden||launcher.classList.contains('is-tucked'))return null;const r=launcher.getBoundingClientRect();if(!r.width)return null;return {id:'launcher',left:r.left,right:r.right,y:r.top};}
 /* Three pricing cards in a row are one shelf, not three ledges. Anything on
    the same line separated by no more than a gutter is merged into a single
    surface, so he simply runs the length of it — the alternative was hopping

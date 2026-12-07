@@ -441,4 +441,19 @@ body:has(.ace-companion.is-dragging) .hero__plate{opacity:0}
   .ace-chat-suggestions{gap:8px}
   .ace-park,.ace-xmas,.ace-flash--chat{position:relative}
   .ace-park::after,.ace-xmas::after,.ace-flash--chat::after{content:"";position:absolute;inset:-10px -8px}
+  /* follow-up chips and page links inside an answer, thumb-sized too */
+  .ace-msg-suggest{gap:8px}
+  .ace-msg-suggest button{min-height:40px}
+  /* links keep their underline tight to the words: the hit area grows
+     invisibly instead, and the rows space out so the areas don't overlap */
+  .ace-message-links{gap:14px}
+  .ace-message-links a{position:relative}
+  .ace-message-links a::after{content:"";position:absolute;inset:-7px -4px}
+  /* Typing (keyboard up, little room left): the suggestion row and the
+     footer step aside so the conversation keeps the space. */
+  .ace-chat:has(.ace-chat-form input:focus) .ace-chat-suggestions,
+  .ace-chat:has(.ace-chat-form input:focus) .ace-chat-foot{display:none}
+  /* The launcher tucks away while a form's submit row is on screen (companion.js). */
+  .ace-launcher{transition:opacity .2s,transform .2s}
+  .ace-launcher.is-tucked{opacity:0;transform:translateY(12px);pointer-events:none}
 }

@@ -582,14 +582,23 @@ main:where(.page)>section .btn--ghost:hover{
   background:none;cursor:pointer;place-items:center}
 .burger__bars{display:block;width:16px}
 .burger__bars i{display:block;height:1px;background:var(--on-dark);margin:4px 0}
+/* Open menu: the two bars cross into an X (bar centres are 5px apart). */
+.burger__bars i{transition:transform var(--t-mid) var(--ease)}
+.burger[aria-expanded="true"] .burger__bars i:first-child{transform:translateY(2.5px) rotate(45deg)}
+.burger[aria-expanded="true"] .burger__bars i:last-child{transform:translateY(-2.5px) rotate(-45deg)}
 
 /* mobile nav */
 .mnav{
   position:fixed;inset:0;z-index:99;background:var(--ink-900);
   padding:6rem var(--gutter) 2.5rem;display:flex;flex-direction:column;
   justify-content:space-between;gap:var(--sp-5);
+  /* the page behind is locked, so a long menu (a group open, a short or
+     landscape phone) scrolls inside the panel */
+  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
 }
 .mnav[hidden]{display:none}
+/* while the menu is open the header is solid, so menu items scrolled up under it never show through */
+body:has(.mnav:not([hidden])) .site-head{background:var(--ink-900)}
 .mnav ul{display:grid;gap:.35rem}
 /* :not(.mnav__cta) so the panel's button keeps being a button. Without it
    this rule outranks .btn on specificity and hands the CTA the display
@@ -1724,6 +1733,16 @@ html.intro .hero__cue{opacity:0}
   .cta__grid--shot-first > .cta__shot{grid-row:1}
   .cta__grid--shot-first > .cta__copy{grid-row:2}
 }
+/* contact.html on tablets and small laptops: Back on its own row at the top
+   (it was auto-placed under everything), the shot and copy stacked beside
+   the form with no stretched gap between them. */
+@media (min-width:901px) and (max-width:1240px){
+  .cta__grid--shot-first{grid-template-rows:auto auto 1fr}
+  .cta__grid--shot-first > .hero__back{grid-column:1/-1;grid-row:1;margin-bottom:0}
+  .cta__grid--shot-first > .cta__shot{grid-row:2;margin-top:0}
+  .cta__grid--shot-first > .cta__copy{grid-row:3}
+  .cta__grid--shot-first > .form{grid-row:2 / span 2}
+}
 
 /* contact.html opens straight onto this section — no hero to absorb the
    fixed header's height the way every other page has. Matches the top
@@ -1968,9 +1987,14 @@ html.intro .hero__cue{opacity:0}
   /* margin-top:0 — the 12.13rem offset aligns the portrait with the copy
      column beside it, and there is no column beside it here. Stacked, it
      was just a dead band of black above it. */
-  .portrait{max-width:26rem;margin-top:0}
+  .portrait{width:100%;max-width:26rem;margin-top:0;margin-inline:auto}
   .also__head{grid-template-columns:1fr}
   .cta__grid{grid-template-columns:1fr}
+  /* contact.html: Back sits right above the photo, not ~96px off it */
+  .cta__grid--shot-first > .hero__back{margin-bottom:0}
+  .cta__grid--shot-first > .cta__shot{margin-top:0}
+  /* a wrapped line under a centred button is centred too */
+  .hero--page .hero__cta--or .hero__or{text-align:center}
   .foot__grid{grid-template-columns:1fr 1fr}
 }
 
@@ -1995,6 +2019,10 @@ html.intro .hero__cue{opacity:0}
   .form{grid-template-columns:1fr}
   .cta__meta>div{grid-template-columns:1fr;gap:.25rem}   /* .spec>div is already stacked at every width */
   .foot__grid{grid-template-columns:1fr}
+  /* the trays' 40px side inset on top of the page gutter squeezed the cards */
+  .tiers,.quotes{padding-inline:var(--sp-2)}
+  /* stacked buttons either side of "or" share one width */
+  .hero--page .hero__cta--or .btn{width:100%;max-width:20rem}
 }
 
 /* ═══ REDUCED MOTION ══════════════════════════════════════════ */
@@ -2449,7 +2477,14 @@ html:not([data-depth="flat"]) .hero__line--gold.ll{
   .circle__link,.hero__back,.foot__replay,.cta__meta .copy,.foot__grid a,.mnav__sub a{position:relative}
   .circle__link::after,.hero__back::after,.foot__replay::after,.cta__meta .copy::after{
     content:"";position:absolute;inset:-12px -8px}
-  .foot__grid a,.mnav__sub a{padding-block:.35rem}
+  .mnav__sub a{padding-block:.35rem}
+  /* Footer links: a ~40px tall row each. inline-block so the padding takes
+     room (an inline link's padding would overlap its neighbours); the row
+     gap it replaces goes, so the footer barely grows. .foot__new is
+     already inline-flex and keeps it. */
+  .foot__grid a{padding-block:.6rem}
+  .foot__grid a:not(.foot__new){display:inline-block}
+  .foot__nav li{margin-bottom:0}
   .field .check{padding-block:.6rem}                            /* a whole 44px row toggles the box, not just the 17px square */
 }
 @media (max-width:360px){
@@ -2521,3 +2556,52 @@ html:not([data-depth="flat"]) .hero__line--gold.ll{
   .circle--club .circle__side{grid-column:auto}
 }
 .club__btn{white-space:nowrap}
+
+/* Touch screens (phones, tablets): heroFloatLight() in main.js drifts the
+   spade light on its own, so the clip and the 2027 sticker are revealed the
+   way the cursor reveals them on desktop. The class is only set by the
+   script, so without it the still phone layout above stands. */
+.hero__stage.is-float{--r:clamp(120px,30vw,220px)}
+.hero__stage.is-float .hero__plate{
+  display:block;opacity:1;inset:0;left:0;top:0;right:auto;width:100%;height:100%;
+  object-fit:cover;object-position:62% 40%;
+  background:linear-gradient(90deg,transparent 82%,rgba(10,7,5,.9) 96%,#0a0705 100%),#0a0705;
+  -webkit-mask-image:var(--spade-mask);mask-image:var(--spade-mask);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-size:calc(var(--r) * 2) calc(var(--r) * 2);mask-size:calc(var(--r) * 2) calc(var(--r) * 2);
+  -webkit-mask-position:calc(var(--mx) - var(--r)) calc(var(--my) - var(--r));
+  mask-position:calc(var(--mx) - var(--r)) calc(var(--my) - var(--r));
+}
+.hero__stage.is-float .ad-light{
+  opacity:1;
+  -webkit-mask-image:var(--spade-mask);mask-image:var(--spade-mask);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-size:calc(var(--r) * 2) calc(var(--r) * 2);mask-size:calc(var(--r) * 2) calc(var(--r) * 2);
+  -webkit-mask-position:calc(var(--mx) - var(--r)) calc(var(--my) - var(--r));
+  mask-position:calc(var(--mx) - var(--r)) calc(var(--my) - var(--r));
+}
+/* the sticker roams the same band the light does, so they cross now and then */
+.hero__stage.is-float .ad-area{left:4%;right:4%;top:var(--band-top,14%);height:var(--band-h,46%)}
+/* an unlit sticker can't be tapped by accident */
+.hero__stage.is-float .ad-area .ad-sticker::after{pointer-events:none}
+.hero__stage.is-float .ad-light.is-lit .ad-area .ad-sticker::after{pointer-events:auto}
+/* Tablets: the clip is screened onto the dark like the desktop light, so the
+   spade reads as light rather than a dark hole. Phones keep the plain plate
+   (blending a moving mask every frame costs more there). */
+@media (min-width:621px){
+  .hero__stage.is-float .hero__plate{mix-blend-mode:screen;background:none}
+}
+/* public-speaking.html: the note after the Speaking Request form had no gap above it */
+@media (max-width:1240px),(pointer:coarse){
+  .hero__content .form + .hero__sub{margin-top:var(--sp-4)}
+  /* the date picker's inner box ran 2px taller than a text field beside it
+     (Chrome/Safari pad the date's inner field 1px top and bottom) */
+  .field input[type="date"]::-webkit-datetime-edit,
+  .field input[type="date"]::-webkit-datetime-edit-fields-wrapper{padding-block:0}
+}
+/* Four options (the Mastermind application's tiers) split 3 + 1 at tablet
+   widths; two columns give a clean 2 x 2. Other option lists keep their
+   auto-fit columns, and one-column lists (the bid form) are untouched. */
+@media (min-width:621px) and (max-width:1240px){
+  .form--apply .checks__grid:not(.checks__grid--one):has(> li:nth-child(4):last-child){grid-template-columns:repeat(2,1fr)}
+}

@@ -150,6 +150,70 @@
     sync();
   }
 
+  /* ── FLOATING LIGHT (touch) ────────────────────────────────────
+     Phones and tablets have no cursor to carry the spade light, so it
+     drifts on its own: two slow, unrelated sine waves per axis, so the
+     path never visibly repeats. The 2027 sticker drifts behind it under
+     the same mask and is only seen when the light passes over it; it only
+     takes a tap while it is lit. Stops when the hero is off screen or the
+     tab is hidden. Reduced motion keeps the still layout (no light, sticker
+     shown). */
+  function heroFloatLight() {
+    if (reduce.matches) return;
+    if (!window.matchMedia('(max-width: 900px), (hover: none)').matches) return;
+    var stage = document.querySelector('.hero__stage');
+    if (!stage) return;
+    var layer = stage.querySelector('.ad-light');
+    var seal = stage.querySelector('.ad-area .ad-sticker');
+    var head = document.querySelector('.site-head');
+    var title = stage.querySelector('.hero__h1');
+    stage.classList.add('is-float');
+    /* The band the light and the sticker keep to: from under the header to
+       just above the headline, so neither ever sits on the words. Measured,
+       not guessed, and measured again on resize and every couple of seconds
+       (fonts and the intro can move the headline after load). */
+    var band = { top: 72, h: 300 }, measured = 0;
+    function measure() {
+      var g = stage.getBoundingClientRect();
+      var top = (head ? head.getBoundingClientRect().height : 64) + 8;
+      var bottom = title ? title.getBoundingClientRect().top - g.top - 12 : g.height * 0.55;
+      band.top = top; band.h = Math.max(160, bottom - top);
+      stage.style.setProperty('--band-top', band.top.toFixed(0) + 'px');
+      stage.style.setProperty('--band-h', band.h.toFixed(0) + 'px');
+    }
+    window.addEventListener('resize', measure, { passive: true });
+    var t0 = performance.now(), raf = 0, inView = true;
+    function frame(now) {
+      raf = 0;
+      if (now - measured > 2000) { measure(); measured = now; }
+      var t = (now - t0) / 1000;
+      var w = stage.clientWidth;
+      var r = Math.min(220, Math.max(120, w * 0.3));       // the same clamp as --r in styles.css
+      /* Keep the whole visible spade in the band, not just its centre, so
+         it never slides under the header or over the headline. */
+      var pad = r * 0.62, lo = band.top + pad, hi = band.top + band.h - pad;
+      if (hi < lo) lo = hi = band.top + band.h / 2;
+      var nx = 0.5 + 0.30 * Math.sin(t * 0.23) + 0.12 * Math.sin(t * 0.61 + 1.3);
+      var ny = 0.5 + 0.34 * Math.sin(t * 0.31 + 0.7) + 0.12 * Math.sin(t * 0.83 + 2.1);
+      var x = nx * w, y = lo + ny * (hi - lo);
+      stage.style.setProperty('--mx', x.toFixed(1) + 'px');
+      stage.style.setProperty('--my', y.toFixed(1) + 'px');
+      if (layer && seal) {
+        var s = seal.getBoundingClientRect(), g = stage.getBoundingClientRect();
+        var cx = s.left + s.width / 2 - g.left, cy = s.top + s.height / 2 - g.top;
+        layer.classList.toggle('is-lit', Math.hypot(cx - x, cy - y) < r * 0.55);
+      }
+      if (inView && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+    function go() { if (!raf && inView && !document.hidden) raf = requestAnimationFrame(frame); }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { inView = es[0].isIntersecting; go(); }, { threshold: 0 }).observe(stage);
+    }
+    document.addEventListener('visibilitychange', go);
+    measure();
+    go();
+  }
+
   function heroSpotlight() {
     if (reduce.matches || !window.matchMedia('(hover: hover)').matches) return;
     if (window.matchMedia('(max-width: 900px)').matches) return;   // phones: heroVideoSmall() instead
@@ -1398,6 +1462,7 @@
     heroChoreography();
     heroSpotlight();
     heroVideoSmall();
+    heroFloatLight();
     pageSpade();
     flagshipReveal();
     navState();
