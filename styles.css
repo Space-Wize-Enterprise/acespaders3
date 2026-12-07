@@ -2291,10 +2291,25 @@ html.intro .hero__cue{opacity:0}
   @keyframes adX{from{transform:translateX(0)}to{transform:translateX(calc(100% - 9rem))}}
   @keyframes adY{from{transform:translateY(0)}to{transform:translateY(calc(100% - 9rem))}}
   /* no room beside the heading: it sits above it, to the right */
-  .ad-sticker--corner{--w:min(21rem,84vw);position:relative;top:auto;right:auto;grid-column:1/-1;justify-self:center;width:calc(100% + 3rem);max-width:21rem;min-width:0;margin:0 -1.5rem .75rem}
+  /* Three Ways Forward: the seal stays on the tray's top-right corner, as on
+     desktop, just smaller; the tray gets room on top so it clears the heading. */
+  .ad-sticker--corner{--w:clamp(12.5rem,42vw,17rem);top:-3rem;right:-.75rem}
+  .tiers:has(> .ad-sticker--corner){padding-top:clamp(4rem,14vw,6rem)}
 }
 @media (prefers-reduced-motion:reduce){
   .ad-x,.ad-y{animation:none}
+}
+/* The Three Ways Forward tray sits above the hero, so the bottom of the
+   hero (and its fade) can't cut off the top of the seal on its corner. */
+.tiers:has(> .ad-sticker--corner){z-index:3}
+/* Two columns of Reservoir tiles: the odd one left over at the end is centred. */
+@media (min-width:621px) and (max-width:1080px){
+  .also__grid > .alsotile:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc((100% - var(--sp-2)) / 2)}
+}
+/* Phones and tablets: the card and form buttons keep one standard size,
+   centred, instead of stretching across their box. */
+@media (max-width:1240px),(pointer:coarse){
+  .tier__cta,.form__foot .btn--wide{width:17rem;max-width:100%;align-self:center;justify-self:center}
 }
 
 /* The same oval again under the client logo bar: level, centred and drawn
