@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=36">
+<link rel="stylesheet" href="styles.css?v=37">
 <link rel="stylesheet" href="companion.css?v=11">
 <script>document.documentElement.classList.replace('no-js','js');try{var d=document.documentElement,s=localStorage;if(s.getItem('ace-type')==='serif')d.setAttribute('data-type','serif');if(s.getItem('ace-depth')==='flat')d.setAttribute('data-depth','flat')}catch(e){}</script>
 <script src="gate.js?v=68"></script>
@@ -245,11 +245,14 @@
           <fieldset class="checks checks--all" data-msg="Tick every box to bid.">
             <legend>Acknowledgment</legend>
             <ul class="checks__grid checks__grid--one">
-              <li><label class="check"><input type="checkbox" id="b-ack1" name="Acknowledgment 1 of 5" value="Confirmed" required><span>I understand this is a full-year 2027 representation opportunity with one spot currently available.</span></label></li>
-              <li><label class="check"><input type="checkbox" id="b-ack2" name="Acknowledgment 2 of 5" value="Confirmed" required><span>I understand the first quarterly payment is due on signing and that wrap work begins only after payment is confirmed.</span></label></li>
-              <li><label class="check"><input type="checkbox" id="b-ack3" name="Acknowledgment 3 of 5" value="Confirmed" required><span>I agree that any bids received after 2:00 pm PST on December 16, 2026 will not be considered.</span></label></li>
-              <li><label class="check"><input type="checkbox" id="b-ack4" name="Acknowledgment 4 of 5" value="Confirmed" required><span>I understand the winner will be notified by 4:30 pm PST on December 16, 2026 and that the contract must be signed and the first payment received by 4:30 pm PST on December 17, 2026, or Ace will move to the next qualified bidder.</span></label></li>
-              <li><label class="check"><input type="checkbox" id="b-ack5" name="Acknowledgment 5 of 5" value="Confirmed" required><span>I understand that design and installation timing depends on how quickly my company provides feedback and approves artwork, and that prompt communication after signing is required to have the wrap completed by December 31.</span></label></li>
+              <li><label class="check"><input type="checkbox" id="b-ack1" name="Acknowledgment 1 of 8" value="Confirmed" required><span>I understand this is a full-year 2027 opportunity with one spot currently available.</span></label></li>
+              <li><label class="check"><input type="checkbox" id="b-ack2" name="Acknowledgment 2 of 8" value="Confirmed" required><span>I understand the minimum bid is $5,000 + tax per month.</span></label></li>
+              <li><label class="check"><input type="checkbox" id="b-ack3" name="Acknowledgment 3 of 8" value="Confirmed" required><span>I understand the first quarterly payment is due on signing, that payment may be made by wire/bank transfer or by Stripe, and proof that payment has been sent (wire confirmation or Stripe receipt) is sufficient to begin wrap work.</span></label></li>
+              <li><label class="check"><input type="checkbox" id="b-ack4" name="Acknowledgment 4 of 8" value="Confirmed" required><span>I understand the first quarterly payment is due on signing and that wrap work begins only after proof of payment is confirmed.</span></label></li>
+              <li><label class="check"><input type="checkbox" id="b-ack5" name="Acknowledgment 5 of 8" value="Confirmed" required><span>I agree that any bids received after 2:00 pm PST on December 16, 2026 will not be considered.</span></label></li>
+              <li><label class="check"><input type="checkbox" id="b-ack6" name="Acknowledgment 6 of 8" value="Confirmed" required><span>I understand the winner will be notified by 4:30 pm PST on December 16, 2026 and that the contract must be signed and the first payment received by 4:30 pm PST on December 17, 2026, or Ace will move to the next qualified bidder.</span></label></li>
+              <li><label class="check"><input type="checkbox" id="b-ack7" name="Acknowledgment 7 of 8" value="Confirmed" required><span>I understand that design and installation timing depends on how quickly my company provides feedback and approves artwork, and that prompt communication after signing is required to have the wrap completed by December 31.</span></label></li>
+              <li><label class="check"><input type="checkbox" id="b-ack8" name="Acknowledgment 8 of 8" value="Confirmed" required><span>I confirm that I am the individual named above and that I am authorized to submit this bid on behalf of the company named in this form.</span></label></li>
             </ul>
             <p class="err" data-err></p>
           </fieldset>
@@ -265,7 +268,6 @@
           <p class="err" id="e-date" data-err></p>
         </div>
         <div class="form__foot">
-          <p class="hint bid__send">Your bid will be sent to info@acespaders.com as soon as you submit it. You will get a copy of your responses.</p>
           <button class="btn btn--gold" type="submit" style="justify-self:center">Bid Now</button>
           <p class="form__status" data-status role="status" aria-live="polite"></p>
         </div>
@@ -363,12 +365,12 @@
   </div>
 </footer>
 
-<script src="main.js?v=7" defer></script>
+<script src="main.js?v=8" defer></script>
 <!-- Little Ace. physics has to be parsed before companion.js runs; both
      are deferred so neither blocks the page. companion.js fetches
      knowledge.js itself when the chat first opens. -->
 <script src="physics.js?v=3" defer></script>
-<script src="companion.js?v=101" defer></script>
+<script src="companion.js?v=102" defer></script>
 </body>
 </html>
 

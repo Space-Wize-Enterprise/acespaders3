@@ -1962,6 +1962,8 @@ html.intro .hero__cue{opacity:0}
   .circle__band{grid-template-columns:1fr}
   .circle__mark{display:none}
   .circle__side{grid-column:auto}
+  .circle--club .circle__mark{display:block}
+  .circle--club .circle__side{grid-column:auto}
   .about__grid{grid-template-columns:1fr}
   /* margin-top:0 — the 12.13rem offset aligns the portrait with the copy
      column beside it, and there is no column beside it here. Stacked, it
@@ -2501,3 +2503,21 @@ html:not([data-depth="flat"]) .hero__line--gold.ll{
 .foot__seal .ad-sticker__s{filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 .foot__seal .ad-sticker__w{rotate:-7deg;width:80%}
 .foot__seal .ad-sticker__new{font-size:.82rem;letter-spacing:.07em}
+
+/* Clawed Club band: the I-AM band, smaller, with the button where the schedule sits. */
+.circle--club{padding-block:clamp(1rem,2.5vw,2rem)}
+.circle--club .circle__band{grid-template-columns:auto 1fr auto;max-width:54rem;margin-inline:auto;padding:clamp(1.25rem,2.5vw,2rem) clamp(1.5rem,3vw,2.25rem)}
+.circle--club .circle__mark img{display:block;width:clamp(3.25rem,6vw,4.75rem);height:auto;border-radius:22%;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.circle--club .circle__h{font-size:clamp(1.6rem,3vw,2.4rem)}
+.circle--club .circle__side{border:0;padding:0}
+.club__btn{background:#1B1409;border-color:#1B1409;color:#FFE0A0}
+.club__btn:hover{background:#2C2010;color:#FFF0C8}
+@media (max-width:1080px){
+  .circle--club .circle__band{grid-template-columns:auto 1fr}
+  .circle--club .circle__side{grid-column:2}
+}
+@media (max-width:900px){
+  .circle--club .circle__band{grid-template-columns:1fr;gap:var(--sp-3)}
+  .circle--club .circle__side{grid-column:auto}
+}
+.club__btn{white-space:nowrap}

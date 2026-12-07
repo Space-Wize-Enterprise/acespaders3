@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=36">
+<link rel="stylesheet" href="styles.css?v=37">
 <link rel="stylesheet" href="companion.css?v=11">
 <script>document.documentElement.classList.replace('no-js','js');try{var d=document.documentElement,s=localStorage;if(s.getItem('ace-type')==='serif')d.setAttribute('data-type','serif');if(s.getItem('ace-depth')==='flat')d.setAttribute('data-depth','flat')}catch(e){}</script>
 <script>
@@ -451,6 +451,25 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
 </section>
 
 
+<!-- Clawed Club: a smaller copy of the I-AM band, with the club's own icon. -->
+<section class="circle circle--club" aria-labelledby="club-h">
+  <div class="wrap">
+    <div class="circle__band">
+      <p class="circle__mark"><img src="assets/images/clawed-club-icon.png" alt="Clawed Club" width="512" height="512" loading="lazy" decoding="async"></p>
+
+      <div class="circle__copy">
+        <h2 class="circle__h" id="club-h">Clawed Club</h2>
+        <p>Owned and supported by Ace.</p>
+        <p>Created, manages and operated by SpaceWize and T.Q.o.H</p>
+      </div>
+
+      <div class="circle__side">
+        <a class="btn club__btn" href="https://theclawed.club" target="_blank" rel="noopener noreferrer">Learn More</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ══════════════ 7b. NETWORK ══════════════ -->
 <section class="section network" id="network" aria-labelledby="network-h">
   <div class="wrap">
@@ -722,12 +741,12 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
   </div>
 </footer>
 
-<script src="main.js?v=7" defer></script>
+<script src="main.js?v=8" defer></script>
 <!-- Little Ace. physics has to be parsed before companion.js runs; both
      are deferred so neither blocks the page. companion.js fetches
      knowledge.js itself when the chat first opens. -->
 <script src="physics.js?v=3" defer></script>
-<script src="companion.js?v=101" defer></script>
+<script src="companion.js?v=102" defer></script>
 <script src="ember-tear.js?v=1" defer></script>
 </body>
 </html>
