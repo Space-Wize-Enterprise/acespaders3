@@ -1346,6 +1346,21 @@ html.intro .hero__cue{opacity:0}
 .circle__link:hover{border-bottom-color:#281B0A}
 /* Explore and Apply side by side, wrapping to two lines when narrow. */
 .circle__copy .circle__links{display:flex;flex-wrap:wrap;gap:0 var(--sp-4);max-width:none}
+/* Stacked (1080px and narrower), the I-AM box reads: the main copy, then the
+   Twice monthly / Throughout the year schedule, then the rule, then the two
+   links. The copy wrapper steps aside (display:contents) so the schedule can
+   sit between its text and its links. */
+@media (max-width:1080px){
+  .circle:not(.circle--club) .circle__copy{display:contents}
+  .circle:not(.circle--club) .circle__band{row-gap:0}
+  .circle:not(.circle--club) .circle__band>:not(.circle__mark){grid-column:2}
+  .circle:not(.circle--club) .circle__mark{grid-row:1/span 6;align-self:start}
+  .circle:not(.circle--club) .circle__side{order:1;border-top:0;padding-top:0;margin-top:clamp(1.5rem,3vw,2.5rem)}
+  .circle:not(.circle--club) .circle__links{order:2;margin-top:clamp(1.5rem,3vw,2.5rem);border-top:1px solid #9B7332}
+}
+@media (max-width:900px){
+  .circle:not(.circle--club) .circle__band>:not(.circle__mark){grid-column:auto}
+}
 
 /* The schedule and its link share one wrapper so the band stays a single
    row of three columns — align-items:center then has one row to centre,
@@ -2474,6 +2489,14 @@ html:not([data-depth="flat"]) .hero__line--gold.ll{
 /* once the row wraps (phones, small tablets) a rule would land at the start
    of a line, so the logos stand on spacing alone there */
 @media (max-width:760px){.logos__tile + .logos__tile::before{display:none}}
+/* The clients bar stays ONE line at every width: the five logos share the
+   row equally and each keeps its size (up to 150px wide), so as the screen
+   narrows it is the space between them that shrinks. Only on the narrowest
+   phones, once that space is used up, do the logos themselves get smaller. */
+.logos--lead .logos__row{flex-wrap:nowrap;--gap:clamp(.35rem,1.6vw,2rem)}
+.logos--lead .logos__tile{flex:1 1 0;min-width:0;height:clamp(46px,9vw,92px)}
+.logos--lead .logos__link{max-width:150px;margin-inline:auto}
+@media (max-width:760px){.logos--lead .logos__tile + .logos__tile::before{display:block}}
 
 /* Good News Coffee page: the logo sits on a light panel, as it does in the logo strip */
 .gnc__panel{display:inline-block;background:#fff;padding:1.25rem 1.75rem;margin:1.5rem 0 1rem;border-radius:2px;max-width:100%}
@@ -2554,22 +2577,15 @@ html:not([data-depth="flat"]) .hero__line--gold.ll{
 .foot__seal .ad-sticker__w{rotate:-7deg;width:80%}
 .foot__seal .ad-sticker__new{font-size:.82rem;letter-spacing:.07em}
 
-/* Clawed Club band: the I-AM band, smaller, with the button where the schedule sits. */
+/* Clawed Club band: the I-AM band, smaller. The logo sits left of the words at
+   every width, and the button is centred along the bottom. */
 .circle--club{padding-block:clamp(1rem,2.5vw,2rem)}
-.circle--club .circle__band{grid-template-columns:auto 1fr auto;max-width:54rem;margin-inline:auto;padding:clamp(1.25rem,2.5vw,2rem) clamp(1.5rem,3vw,2.25rem)}
+.circle--club .circle__band{grid-template-columns:auto 1fr;row-gap:clamp(1rem,2.5vw,1.5rem);max-width:54rem;margin-inline:auto;padding:clamp(1.25rem,2.5vw,2rem) clamp(1.5rem,3vw,2.25rem)}
 .circle--club .circle__mark img{display:block;width:clamp(3.25rem,6vw,4.75rem);height:auto;border-radius:22%;box-shadow:0 6px 14px rgba(0,0,0,.35)}
 .circle--club .circle__h{font-size:clamp(1.6rem,3vw,2.4rem)}
-.circle--club .circle__side{border:0;padding:0}
+.circle--club .circle__side{border:0;padding:0;grid-column:1/-1;justify-self:center}
 .club__btn{background:#1B1409;border-color:#1B1409;color:#FFE0A0}
 .club__btn:hover{background:#2C2010;color:#FFF0C8}
-@media (max-width:1080px){
-  .circle--club .circle__band{grid-template-columns:auto 1fr}
-  .circle--club .circle__side{grid-column:2}
-}
-@media (max-width:900px){
-  .circle--club .circle__band{grid-template-columns:1fr;gap:var(--sp-3)}
-  .circle--club .circle__side{grid-column:auto}
-}
 .club__btn{white-space:nowrap}
 
 /* Touch screens (phones, tablets): heroFloatLight() in main.js drifts the
