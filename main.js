@@ -420,6 +420,7 @@
       "contact": {
         "url": "https://docs.google.com/forms/d/e/1FAIpQLScKb4OcT-icQy5Rmav2xRrlmDDfYHfk6_KmvkzAJAiTr8RuxA/formResponse",
         "email": "email",
+        "other": { "door": "Other" },   // Google's own "Other:" choice with a write-in box
         "entries": {
           "name": "entry.1613211296",
           "email": "entry.1983546655",
@@ -438,7 +439,7 @@
             "Private Working Session",
             "On-Site Assignments",
             "Public Speaking",
-            "Other"
+            "Clawed Club"
           ],
           "when": [
             "I needed to start yesterday",
@@ -718,6 +719,13 @@
           if (!v) return;
           if (list) {
             var hit = list.filter(function (o) { return normal(o) === normal(v); })[0];
+            if (!hit && cfg.other && cfg.other[name] && normal(cfg.other[name]) === normal(v)) {
+              /* Google's "Other:" choice: the box is ticked as __other_option__ and
+                 the words go in the write-in box beside it. */
+              out.append(cfg.entries[name], '__other_option__');
+              out.append(cfg.entries[name] + '.other_option_response', v);
+              return;
+            }
             if (!hit) { known = false; return; }
             v = hit;
           }
