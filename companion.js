@@ -125,6 +125,10 @@ const CHAT_FOOT_PAD=16;  // px of cell under his shoes
    measuring the canvas edge would quietly understate the gap by that much
    again once it is scaled up. */
 const CHAT_GAP=100;
+/* From this width he stands beside the open chat. Tablets (below 900px) get
+   him smaller and closer, sized to the room left of the panel; phones,
+   where the panel is nearly full width, still hide him. */
+const CHAT_MIN=601,CHAT_TABLET_SCALE=.72,CHAT_TABLET_GAP=36;
 /* The gesture is a GAZE CHANGE hidden behind a blink, which is how eyes
    actually redirect: he is looking at you, blinks, opens looking at the
    panel, holds it, blinks again and comes back to you.
@@ -196,14 +200,19 @@ function renderChat(cell){
    `pet`'s bottom edge is the canvas's bottom edge and its centre is the
    canvas's centre; the returned x/y are the transform that puts it there. */
 function chatLayout(){
-  if(innerWidth<900||panel.hidden)return null;
+  if(innerWidth<CHAT_MIN||panel.hidden)return null;
   const r=panel.getBoundingClientRect();
-  const h=r.height*CHAT_CELL_H/CHAT_FIGURE_H;   // cell height that makes the figure r.height tall
+  const big=innerWidth>=900,gap=big?CHAT_GAP:CHAT_TABLET_GAP;
+  let figH=r.height;
+  /* Tablets: a bit smaller than the panel, and never wider than the room to
+     its left (8px kept clear of the screen edge). */
+  if(!big)figH=Math.min(figH*CHAT_TABLET_SCALE,(r.left-gap-8)*CHAT_FIGURE_H/CHAT_FIGURE_W);
+  const h=figH*CHAT_CELL_H/CHAT_FIGURE_H;       // cell height that makes the figure figH tall
   const w=h*CHAT_CELL_W/CHAT_CELL_H;
   const footPad=CHAT_FOOT_PAD*h/CHAT_CELL_H;    // that padding, at display size
   const sidePad=(CHAT_CELL_W-CHAT_FIGURE_W)/2*w/CHAT_CELL_W;  // empty cell beside him
   return {w,h,
-    x:r.left-CHAT_GAP+sidePad-w/2-SPRITE_W/2,   // his shoulder CHAT_GAP left of the panel
+    x:r.left-gap+sidePad-w/2-SPRITE_W/2,   // his shoulder `gap` left of the panel
     y:r.bottom+footPad-SPRITE_H};               // his shoes on the panel's bottom edge
 }
 function showChat(){
@@ -219,7 +228,7 @@ function showChat(){
  /* Only fetch the big sheet where he is actually drawn from it. Below
     900px he stays hidden, and a phone should not pay 900KB for a picture
     it will never show. */
- if(innerWidth>=900)loadChatSheet();
+ if(innerWidth>=CHAT_MIN)loadChatSheet();
  chatGestureStart=-1;nextChatPose=clock+1.5+Math.random()*4;
  chatX=state.x-SPRITE_W/2;chatY=state.y-FEET_Y/2;   // glide starts where he is
  /* Unhide at the closed state (scale .82, opacity 0), force the browser to
@@ -237,7 +246,7 @@ function hideChat(){
  /* Hand the chat transform back to the roaming state, so he carries on
     from where he was standing rather than snapping to wherever he was
     when the chat opened. */
- if(innerWidth>=900){state.x=chatX+SPRITE_W/2;state.y=chatY+FEET_Y/2;}
+ if(innerWidth>=CHAT_MIN){state.x=chatX+SPRITE_W/2;state.y=chatY+FEET_Y/2;}
  state.x=clampX(state.x);if(state.y<0||state.y>innerHeight){state.y=innerHeight-70;state.ground=null;state.vy=0;}nextDecision=clock+1;
  /* The glide left him beside the panel, but state.ground still names
     whatever ledge he was on before the chat opened. Left alone, the roam

@@ -2597,6 +2597,11 @@ html:not([data-depth="flat"]) .hero__line--gold.ll{
 }
 /* the sticker roams the same band the light does, so they cross now and then */
 .hero__stage.is-float .ad-area{left:4%;right:4%;top:var(--band-top,14%);height:var(--band-h,46%)}
+/* The desktop "hold still while you reach for it" pause is for a mouse. On a
+   touch screen a tap leaves :hover/:focus stuck on the sticker, which froze it
+   until the next tap elsewhere, so here it never pauses. */
+.hero__stage.is-float .ad-area:hover .ad-x,.hero__stage.is-float .ad-area:hover .ad-y,
+.hero__stage.is-float .ad-area:focus-within .ad-x,.hero__stage.is-float .ad-area:focus-within .ad-y{animation-play-state:running}
 /* an unlit sticker can't be tapped by accident */
 .hero__stage.is-float .ad-area .ad-sticker::after{pointer-events:none}
 .hero__stage.is-float .ad-light.is-lit .ad-area .ad-sticker::after{pointer-events:auto}

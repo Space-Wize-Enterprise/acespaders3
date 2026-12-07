@@ -191,7 +191,10 @@
       var r = Math.min(220, Math.max(120, w * 0.3));       // the same clamp as --r in styles.css
       /* Keep the whole visible spade in the band, not just its centre, so
          it never slides under the header or over the headline. */
-      var pad = r * 0.62, lo = band.top + pad, hi = band.top + band.h - pad;
+      /* ...but in a short band (phones held sideways) that left the light
+         no room to move up and down at all, so there it may spill a
+         little past the band and always keeps half the band to roam. */
+      var pad = Math.min(r * 0.62, band.h * 0.25), lo = band.top + pad, hi = band.top + band.h - pad;
       if (hi < lo) lo = hi = band.top + band.h / 2;
       var nx = 0.5 + 0.30 * Math.sin(t * 0.23) + 0.12 * Math.sin(t * 0.61 + 1.3);
       var ny = 0.5 + 0.34 * Math.sin(t * 0.31 + 0.7) + 0.12 * Math.sin(t * 0.83 + 2.1);
