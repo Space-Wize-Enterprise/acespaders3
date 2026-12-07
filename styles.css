@@ -2490,3 +2490,11 @@ html:not([data-depth="flat"]) .hero__line--gold.ll{
 
 /* Group Activities footer: the code for the secret language, written upside down for whoever looks closely. */
 .foot__secret{margin:0;transform:rotate(180deg);font:600 .72rem/1 var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);opacity:.6;user-select:none}
+
+/* NEW seal in the footer: the gold seal, small, next to the 2027 link */
+.foot__new{display:inline-flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.foot__seal{width:4rem;height:2.9rem;aspect-ratio:auto;border-radius:0;margin:0 .7rem 0 0;display:inline-grid;position:relative;flex:none;vertical-align:middle;transition:none;isolation:isolate}
+.foot__seal:hover{scale:none}
+.foot__seal .ad-sticker__s{filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.foot__seal .ad-sticker__w{rotate:-7deg;width:80%}
+.foot__seal .ad-sticker__new{font-size:.82rem;letter-spacing:.07em}
