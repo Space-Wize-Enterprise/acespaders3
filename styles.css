@@ -1927,10 +1927,12 @@ html.intro .hero__cue{opacity:0}
   .also__grid{grid-template-columns:repeat(2,1fr)}
   .quotes{grid-template-columns:1fr;gap:var(--sp-2)}
   .quote{max-width:none}
-  /* Drop the schedule column first — the headline and its link are what
-     the band is for, and two columns keep them side by side longer. */
+  /* The schedule column moves under the headline instead of disappearing:
+     its two items sit side by side, with the gold rule above them. */
   .circle__band{grid-template-columns:auto 1fr}
-  .circle__side{display:none}
+  .circle__side{grid-column:2;border-left:0;padding-left:0;border-top:1px solid #9B7332;padding-top:var(--sp-3)}
+  .circle__schedule{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;justify-content:start;column-gap:clamp(1.5rem,5vw,3rem)}
+  .circle__schedule dd + dt{margin-top:0}
 }
 
 /* Four children: two tracks give a clean 2x2 instead of a 3-then-1 row. */
@@ -1959,6 +1961,7 @@ html.intro .hero__cue{opacity:0}
      down a full screen before it is read. */
   .circle__band{grid-template-columns:1fr}
   .circle__mark{display:none}
+  .circle__side{grid-column:auto}
   .about__grid{grid-template-columns:1fr}
   /* margin-top:0 — the 12.13rem offset aligns the portrait with the copy
      column beside it, and there is no column beside it here. Stacked, it
