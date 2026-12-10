@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clawed Club — Coming Soon</title>
+<meta name="description" content="Clawed Club is coming soon. For now, visit spacewize.dev.">
+<link rel="icon" href="assets/images/clawed-club-icon.png">
+<style>
+html,body{height:100%;margin:0}
+body{background:#0A0908;color:#EFEBE2;font:400 1.05rem/1.5 Arial,Helvetica,sans-serif;overflow:hidden}
+/* the heading, centred at the top */
+.top{position:relative;z-index:2;display:grid;justify-items:center;gap:1rem;padding:clamp(1.5rem,5vh,3rem) 1rem 0;text-align:center}
+.home{font:700 .8rem/1 Arial,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#E6B24A;text-decoration:none}
+.home:hover,.home:focus-visible{color:#F2C766}
+h1{margin:0;font:400 clamp(2.6rem,10vw,5rem)/1 Georgia,'Times New Roman',serif;color:#F2C766}
+
+/* the gremlin, bottom right, with his thought above him */
+.scene{--g:min(80vw,46vh,30rem);--edge:clamp(.5rem,3vw,3rem);position:fixed;right:var(--edge);bottom:0;width:var(--g);
+  display:flex;flex-direction:column;align-items:center}
+/* pixel art: kept sharp at any size */
+.gremlin{display:block;width:100%;height:auto;image-rendering:pixelated;
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))}
+
+/* the thought bubble, drawn like Little Ace's: a cut-corner plate with a
+   gold edge and faint scanlines, two dots trailing down to his head */
+.think{position:relative;isolation:isolate;align-self:flex-end;margin:0 0 2.4rem;width:max-content;max-width:min(300px,calc(100vw - 1.5rem - var(--edge)));
+  padding:14px 20px 15px;color:#F4F0E8;font:500 15px/1.55 ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.6)) drop-shadow(0 0 7px rgba(217,164,65,.22))}
+.think::before,.think::after{content:"";position:absolute;z-index:-1;
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.think::before{inset:0;background:#D9A441}
+.think::after{inset:1px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),#0b0a0e}
+.think p{margin:0}
+.think a{color:#F2C766;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.think a:hover,.think a:focus-visible{color:#FFE0A0}
+.dot{position:absolute;display:block;background:#D9A441}
+/* over his head: about 40% in from the gremlin's left edge */
+.dot--a{width:9px;height:9px;right:calc(var(--g) * .6 - 4px);bottom:-17px}
+.dot--b{width:5px;height:5px;right:calc(var(--g) * .6 - 16px);bottom:-29px}
+@media (prefers-reduced-motion:no-preference){
+  .think{animation:pop .5s cubic-bezier(.2,1.5,.4,1) .3s both;transform-origin:70% 100%}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+}
+/* phones held sideways: a smaller heading and gremlin so the thought clears the heading */
+@media (max-height:520px){
+  h1{font-size:clamp(2rem,7vh,2.6rem)}
+  .top{gap:.6rem;padding-top:1rem}
+  .scene{--g:min(40vh,30rem)}
+  .think{font-size:13px;padding:10px 15px 11px;max-width:min(260px,calc(100vw - 1.5rem - var(--edge)));margin-bottom:1.8rem}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="index.html">Ace Spaders</a>
+  <h1>Coming soon!</h1>
+</header>
+<main class="scene">
+  <div class="think">
+    <p>Clawed Club is coming soon. For now, visit <a href="https://spacewize.dev" target="_blank" rel="noopener noreferrer">spacewize.dev</a>.</p>
+    <span class="dot dot--a" aria-hidden="true"></span><span class="dot dot--b" aria-hidden="true"></span>
+  </div>
+  <img class="gremlin" src="assets/images/clawed-club-gremlin.png" alt="A pixel-art gremlin in a grey hoodie giving a thumbs up behind a blue laptop" width="576" height="696">
+</main>
+</body>
+</html>
