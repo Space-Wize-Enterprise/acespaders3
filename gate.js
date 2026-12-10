@@ -166,9 +166,10 @@ if(window.ACE_XMAS){const s=document.createElement('script');s.src='xmas.js?v=28
     '.ace-gate.gate--modal{background:rgba(6,5,5,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .3s ease}' +
     '.ace-gate.gate--modal.gate--ready{opacity:1}' +
     '.ace-gate.gate--modal .gate__card{background:rgba(10,9,8,.86)}' +
-    '.ace-gate .gate__close{position:absolute;top:.5rem;right:.5rem;width:40px;height:40px;display:grid;place-items:center;' +
-      'background:none;border:0;color:var(--on-dark-mute,#A29C93);font-size:1.6rem;line-height:1;cursor:pointer}' +
-    '.ace-gate .gate__close:hover,.ace-gate .gate__close:focus-visible{color:var(--gold,#D9A441)}' +
+    '.ace-gate .gate__close{position:absolute;z-index:3;top:.6rem;right:.6rem;width:44px;height:44px;display:grid;place-items:center;' +
+      'background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.55);border-radius:50%;color:#fff;font-size:1.9rem;font-weight:700;line-height:1;cursor:pointer;' +
+      'transition:background .2s ease,color .2s ease,border-color .2s ease}' +
+    '.ace-gate .gate__close:hover,.ace-gate .gate__close:focus-visible{color:#0a0908;background:var(--gold,#D9A441);border-color:var(--gold,#D9A441)}' +
     'html.waitlist-open,html.waitlist-open body{overflow:hidden}' +
     // the entrance: the box shows only the headline (they are already on the list), and only once the gates are drawn
     '.ace-gate.gate--entry form,.ace-gate.gate--entry .gate__ask{display:none}' +
@@ -201,7 +202,7 @@ if(window.ACE_XMAS){const s=document.createElement('script');s.src='xmas.js?v=28
     g.setAttribute('aria-labelledby', id + '-h ' + id + '-ask');
     g.innerHTML =
       '<div class="gate__card lit">' +
-        (modal ? '<button type="button" class="gate__close" aria-label="Close">&times;</button>' : '') +
+        '<button type="button" class="gate__close" aria-label="Close">&times;</button>' +
         '<span class="gate__mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.2c-.45 1.7-3.05 4.1-5.25 6C4.85 9.85 3.55 11.5 3.55 13.5c0 2.6 1.9 4.35 4.3 4.35 1.3 0 2.4-.5 3.1-1.5-.12 2.35-.9 4.05-2 5.05h6.1c-1.1-1-1.88-2.7-2-5.05.7 1 1.8 1.5 3.1 1.5 2.4 0 4.3-1.75 4.3-4.35 0-2-1.3-3.65-3.2-5.3-2.2-1.9-4.8-4.3-5.25-6Z"/></svg></span>' +
         '<h2 class="gate__h" id="' + id + '-h">' +
           '<span>2026 is wrapping up</span>' +
@@ -395,10 +396,19 @@ if(window.ACE_XMAS){const s=document.createElement('script');s.src='xmas.js?v=28
       onSkip: function () { rememberForVisit(); openUp({ entry: false }); }
     });
     beenHere();
+    gate.querySelector('.gate__close').addEventListener('click', function () { rememberForVisit(); openUp({ entry: false }); });
     var shown = false;
     function showCard() {
       if (shown || !gate) return; shown = true;
       gate.classList.add('gate--ready');
+      // the box leaves by itself 3 seconds after it appears, unless they have started typing an address or sending
+      var g0 = gate;
+      setTimeout(function () {
+        if (gate !== g0 || opening) return;
+        var inp = g0.querySelector('input[name=email]'), b = g0.querySelector('button[type=submit]');
+        if ((inp && inp.value.trim()) || (b && b.disabled)) return;
+        rememberForVisit(); openUp({ entry: false });
+      }, 3000);
       setTimeout(function () { if (gate) gate.classList.add('gate--settled'); }, 750);
       form.shown();
       setTimeout(form.focus, 120);
