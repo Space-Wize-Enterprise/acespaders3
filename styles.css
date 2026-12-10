@@ -1987,24 +1987,25 @@ html.intro .hero__cue{opacity:0}
   .hero[data-hero] .hero__stage{min-height:100svh;align-items:flex-end}
   .hero[data-hero] .hero__content{padding-top:6rem;padding-bottom:70px}
 
-  .tiers{grid-template-columns:1fr}
+  .tiers{grid-template-columns:minmax(0,1fr)}
+  .tiers>*,.quotes>*{min-width:0;max-width:100%}
   /* Stacked, the Three Ways Forward cards all centre their text. */
   .tier,.tier--right{text-align:center}
   .tier .tier__name,.tier .tier__price{margin-inline:auto;text-align:center;align-items:center}
   /* The spade is decoration; at one column it would push the headline
      down a full screen before it is read. */
-  .circle__band{grid-template-columns:1fr}
+  .circle__band{grid-template-columns:minmax(0,1fr)}
   .circle__mark{display:none}
   .circle__side{grid-column:auto}
   .circle--club .circle__mark{display:block}
   .circle--club .circle__side{grid-column:auto}
-  .about__grid{grid-template-columns:1fr}
+  .about__grid{grid-template-columns:minmax(0,1fr)}
   /* margin-top:0 — the 12.13rem offset aligns the portrait with the copy
      column beside it, and there is no column beside it here. Stacked, it
      was just a dead band of black above it. */
   .portrait{width:100%;max-width:26rem;margin-top:0;margin-inline:auto}
-  .also__head{grid-template-columns:1fr}
-  .cta__grid{grid-template-columns:1fr}
+  .also__head{grid-template-columns:minmax(0,1fr)}
+  .cta__grid{grid-template-columns:minmax(0,1fr)}
   /* contact.html: Back sits right above the photo, not ~96px off it */
   .cta__grid--shot-first > .hero__back{margin-bottom:0}
   .cta__grid--shot-first > .cta__shot{margin-top:0}
@@ -2026,14 +2027,14 @@ html.intro .hero__cue{opacity:0}
 @media (max-width:620px){
   .br-mobile{display:inline}
   :root{--fs-body:1rem}
-  .steps{grid-template-columns:1fr}
+  .steps{grid-template-columns:minmax(0,1fr)}
   .step{padding-left:0;border-left:0;border-top:1px solid var(--line-dark);
     padding-top:var(--sp-3)}
   .step:first-child{border-top:0;padding-top:0}
-  .also__grid{grid-template-columns:1fr}
-  .form{grid-template-columns:1fr}
+  .also__grid{grid-template-columns:minmax(0,1fr)}
+  .form{grid-template-columns:minmax(0,1fr)}
   .cta__meta>div{grid-template-columns:1fr;gap:.25rem}   /* .spec>div is already stacked at every width */
-  .foot__grid{grid-template-columns:1fr}
+  .foot__grid{grid-template-columns:minmax(0,1fr)}
   /* the trays' 40px side inset on top of the page gutter squeezed the cards */
   .tiers,.quotes{padding-inline:var(--sp-2)}
   /* stacked buttons either side of "or" share one width */
