@@ -401,14 +401,18 @@ if(window.ACE_XMAS){const s=document.createElement('script');s.src='xmas.js?v=28
     function showCard() {
       if (shown || !gate) return; shown = true;
       gate.classList.add('gate--ready');
-      // the box leaves by itself 3 seconds after it appears, unless they have started typing an address or sending
-      var g0 = gate;
+      // the box leaves by itself 4.5 seconds after it appears, unless they have put the cursor over it, tapped it,
+      // or started typing an address or sending
+      var g0 = gate, keep = false, c0 = g0.querySelector('.gate__card');
+      ['pointerenter', 'pointerdown', 'touchstart', 'mouseover'].forEach(function (t) {
+        c0.addEventListener(t, function (e) { if (e.isTrusted && !(e.target.closest && e.target.closest('.gate__close'))) keep = true; }, { passive: true });
+      });
       setTimeout(function () {
-        if (gate !== g0 || opening) return;
+        if (keep || gate !== g0 || opening) return;
         var inp = g0.querySelector('input[name=email]'), b = g0.querySelector('button[type=submit]');
         if ((inp && inp.value.trim()) || (b && b.disabled)) return;
         rememberForVisit(); openUp({ entry: false });
-      }, 3000);
+      }, 4500);
       setTimeout(function () { if (gate) gate.classList.add('gate--settled'); }, 750);
       form.shown();
       setTimeout(form.focus, 120);
