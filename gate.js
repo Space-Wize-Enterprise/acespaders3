@@ -106,7 +106,7 @@ if(window.ACE_XMAS){const s=document.createElement('script');s.src='xmas.js?v=28
   /* ── styles (in the head, so the lock holds before the body exists) ── */
   var css = document.createElement('style');
   css.textContent =
-    'html.gate-locked,html.gate-locked body{overflow:hidden!important}' +
+    // the page behind the gate still scrolls (wheel, touch and keys chain through the overlay), so it never feels broken
     'html.gate-locked{scrollbar-gutter:stable}' +              // locking must not widen the page (styles.css reserves it too)
     '.ace-gate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;' +
       'padding:max(1.25rem,env(safe-area-inset-top)) max(1.25rem,env(safe-area-inset-right)) max(1.25rem,env(safe-area-inset-bottom)) max(1.25rem,env(safe-area-inset-left));' +

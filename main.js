@@ -1401,8 +1401,8 @@
       cancelAnimationFrame(raf);
       removeEventListener('click', skip, true);
       removeEventListener('keydown', skip, true);
-      removeEventListener('wheel', hold, { passive: false });
-      removeEventListener('touchmove', hold, { passive: false });
+      removeEventListener('wheel', skip, { passive: true });
+      removeEventListener('touchmove', skip, { passive: true });
       root.classList.remove('intro', 'intro-lock');
       anims.forEach(function (a) { a.cancel(); });
       [].slice.call(asset.querySelectorAll('.hero__forge')).forEach(function (l) { l.style.opacity = ''; l.removeAttribute('data-heat-lock'); });   // every letter, including any a translation added (lang.js forgeWord): a letter cloned during the intro carries the lock and is not in the list above
@@ -1421,13 +1421,11 @@
       if (e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey)) return;
       finish();
     }
-    // The lock: overflow:hidden covers the wheel and the scrollbar; these
-    // cover touch and keys on browsers that still scroll a hidden root.
-    function hold(e) { e.preventDefault(); }
+    // Scrolling is never locked: a wheel or touch scroll just skips the intro, like a click or key.
     addEventListener('click', skip, true);
     addEventListener('keydown', skip, true);
-    addEventListener('wheel', hold, { passive: false });
-    addEventListener('touchmove', hold, { passive: false });
+    addEventListener('wheel', skip, { passive: true });
+    addEventListener('touchmove', skip, { passive: true });
     }
   }
 

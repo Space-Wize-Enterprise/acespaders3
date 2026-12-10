@@ -1038,7 +1038,7 @@ body:has(.mnav:not([hidden])) .site-head{background:var(--ink-900)}
 }
 @keyframes emberBreath{0%{opacity:.55;transform:translate(-50%,-50%) scale(.92)}100%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
 html.intro .hero-intro{display:block}
-html.intro-lock{overflow:hidden;scrollbar-gutter:stable}
+html.intro-lock{scrollbar-gutter:stable}
 
 html.intro .hero__meet,
 html.intro .hero__asset,
