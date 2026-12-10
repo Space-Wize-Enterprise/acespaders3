@@ -499,7 +499,9 @@ if(window.ACE_XMAS){const s=document.createElement('script');s.src='xmas.js?v=28
     if (replay) root.classList.add('gate-locked');
     var detail = { entry: !replay };                     // a replay is not an entrance: the home headline shines after it
     var card = gate.querySelector('.gate__card');
-    if (REDUCED) { gate.classList.add('gate--ready'); setTimeout(function () { openUp(detail); }, 1400); return; }
+    gate.querySelector('.gate__close').addEventListener('click', function () { openUp(detail); });
+    // the headline stays on screen about 4.5 seconds before the gates open
+    if (REDUCED) { gate.classList.add('gate--ready'); setTimeout(function () { openUp(detail); }, 4500); return; }
     var host = document.createElement('div'); host.className = 'gate__scene'; gate.insertBefore(host, card);
     var settled = false;
     function giveUp() { if (settled) return; settled = true; scene = null; openUp(detail); }
@@ -511,7 +513,7 @@ if(window.ACE_XMAS){const s=document.createElement('script');s.src='xmas.js?v=28
         if (!gate) return;
         gate.classList.add('gate--scene');
         setTimeout(function () { if (gate) gate.classList.add('gate--ready'); }, 250);
-        setTimeout(function () { openUp(detail); }, 1900);
+        setTimeout(function () { openUp(detail); }, 4750);
       }); });
     }, giveUp);
   }
