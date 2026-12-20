@@ -566,6 +566,22 @@
     };
     var sending = false;
 
+    /* Quiet bot checks, nothing a person ever sees. A spam bot that fills in
+       the page fills every box it finds, including this one, which is
+       off-screen and skipped by the keyboard and screen readers; and it sends
+       within a second or two of the page loading, which no real person does.
+       Either way the form looks sent, but nothing goes to Google. */
+    var openedAt = Date.now();
+    var trap = document.createElement('div');
+    trap.setAttribute('aria-hidden', 'true');
+    trap.style.cssText = 'position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden';
+    trap.innerHTML = '<label>Website <input type="text" name="website_url" tabindex="-1" autocomplete="off"></label>';
+    form.appendChild(trap);
+    var trapInput = trap.querySelector('input');
+    function looksLikeBot() {
+      return !!trapInput.value || Date.now() - openedAt < 3000;
+    }
+
     function fieldOf(input) { return input.closest('.field'); }
     function errOf(input) {
       var f = fieldOf(input);
@@ -628,7 +644,7 @@
       return any;
     }
 
-    var fields = [].slice.call(form.querySelectorAll('input, select, textarea'));
+    var fields = [].slice.call(form.querySelectorAll('input, select, textarea')).filter(function (f) { return f !== trapInput; });
     fields.forEach(function (f) {
       if (f.type === 'checkbox' && f.required) {
         f.addEventListener('change', function () {
@@ -713,6 +729,11 @@
       var cfg = GOOGLE_FORMS[form.getAttribute('data-google')];
       if (!cfg) { offerMail(subject, body); return; }
       if (sending) return;
+      if (looksLikeBot()) {
+        form.reset();
+        if (status) status.textContent = form.getAttribute('data-sent') || 'Your application is sent.';
+        return;
+      }
 
       var d = new FormData(form), out = new URLSearchParams(), known = true;
       Object.keys(cfg.entries).forEach(function (name) {
@@ -736,7 +757,6 @@
         });
       });
       out.append('emailAddress', String(d.get(cfg.email) || '').trim());
-      out.append('emailReceipt', 'true');
       out.append('fvv', '1');
       out.append('pageHistory', '0');
 
