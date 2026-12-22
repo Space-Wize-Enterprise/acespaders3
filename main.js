@@ -441,8 +441,7 @@
             "Premium Pickup & Transport",
             "Private Working Session",
             "On-Site Assignments",
-            "Public Speaking",
-            "Clawed Club"
+            "Public Speaking"
           ],
           "when": [
             "I needed to start yesterday",

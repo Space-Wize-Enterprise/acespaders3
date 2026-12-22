@@ -593,13 +593,15 @@ const joinList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.len
    on the site for now. Their answers stay in the bank, but he never gives them out: anything about them gets one neutral line,
    and no chip offers them. Set HIDDEN_TOPICS to false to bring them back. (Node tests: ACE_SHOW_HIDDEN=1 tests the full bank.) */
 const HIDDEN_TOPICS=!(typeof process!=='undefined'&&process.env&&process.env.ACE_SHOW_HIDDEN);
-const HIDDEN_IDS=new Set(['CYBERTRUCK','transport','TRANSPORT_BOOKING','TRANSPORT_DRESS','TRANSPORT_TOO_BUSY','SPEAKING','speaking','SPEAKING_BOOKING','SPEAKING_WORKSHOP','SPEAKING_REQUEST_SENT','PLATO','TESTIMONIALS']);
-const HIDDEN_TEXT=/cybertruck|speaking request|public speaking|keynote|as a speaker|allegory/i,HIDDEN_CHIP=/truck|transport|pickup|airport|speak|\btalks?\b at|keynote|plato|allegory|testimonial|reviews|reservoir/i;
+const HIDDEN_IDS=new Set(['CYBERTRUCK','transport','TRANSPORT_BOOKING','TRANSPORT_DRESS','TRANSPORT_TOO_BUSY','SPEAKING','speaking','SPEAKING_BOOKING','SPEAKING_WORKSHOP','SPEAKING_REQUEST_SENT','PLATO','TESTIMONIALS','CLAWED_CLUB']);
+const HIDDEN_TEXT=/cybertruck|speaking request|public speaking|keynote|as a speaker|allegory|clawed/i,HIDDEN_CHIP=/truck|transport|pickup|airport|speak|\btalks?\b at|keynote|plato|allegory|testimonial|reviews|reservoir|clawed/i;
 /* The Reservoir and the testimonials are hidden too: links to them go, and so does any sentence that mentions them. */
 const HIDDEN_LINE=/testimonial|golden ones|reservoir/i,HIDDEN_LINK=/#(also|results|network)$/;
 function hush(r){
  if(!HIDDEN_TOPICS||!r)return r;
- if(HIDDEN_IDS.has(r.id)||HIDDEN_TEXT.test(r.text||'')||(r.links||[]).some(l=>/premium-pickup-transport|public-speaking/.test(l[1])))
+ // a list of the groups just drops the hidden one
+ if(r.id!=='CLAWED_CLUB'&&/Clawed Club/.test(r.text||''))r=Object.assign({},r,{text:r.text.replace(/(,| and)? (the )?Clawed Club(?=[,.]| and)/g,'')});
+ if(HIDDEN_IDS.has(r.id)||HIDDEN_TEXT.test(r.text||'')||(r.links||[]).some(l=>/premium-pickup-transport|public-speaking|clawed-club/.test(l[1])))
   r=Object.assign({},r,{text:"That isn't something I can help with right now. Send a note through the contact form and Ace's Assistant will get back to you.",links:[['Contact form','contact.html']],suggest:['What does Ace do?','Where do I start?','How much does it cost?']});
  if(r.id==='MARKETING')r=Object.assign({},r,{text:"Marketing isn't listed as its own service on the site right now. Describe what you're working on through the contact form, and Ace's Assistant will tell you what's possible."});
  if(r.id==='EXAMPLES'||r.id==='personal')r=Object.assign({},r,{text:(r.text||'').replace('business scaling, and on-location scouting everywhere','growing a business, and checking places in person everywhere').replace(' (Health Mindset Adjustments)','').replace(' (Situational Mindset Adjustments)','')});
