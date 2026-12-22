@@ -1481,6 +1481,36 @@
   document.addEventListener('ace:gate-open', heroShine);
 
   /* ── boot ──────────────────────────────────────────────────── */
+  /* ── THE ABOUT PHOTO: 3D TILT ──────────────────────────────────
+     Leans toward the pointer and lifts. The pointer is measured against the
+     photo's own resting place, not its tilted outline, so it never flickers
+     at the edges. Mouse only; reduced motion leaves it flat. */
+  function portraitTilt() {
+    var p = document.querySelector('.about__grid .portrait');
+    if (!p || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var MAX = 9, x = -1, y = -1, queued = false;       // degrees at the edges
+    function place() {
+      queued = false;
+      var g = p.offsetParent.getBoundingClientRect();
+      var u = (x - g.left - p.offsetLeft) / p.offsetWidth, v = (y - g.top - p.offsetTop) / p.offsetHeight;
+      var on = !reduce.matches && x >= 0 && u >= 0 && u <= 1 && v >= 0 && v <= 1;
+      p.classList.toggle('is-up', on);
+      if (!on) return;
+      p.style.setProperty('--ry', ((u - .5) * 2 * MAX).toFixed(2) + 'deg');
+      p.style.setProperty('--rx', ((.5 - v) * 2 * MAX).toFixed(2) + 'deg');
+      p.style.setProperty('--mx', (u * 100).toFixed(1) + '%');
+      p.style.setProperty('--my', (v * 100).toFixed(1) + '%');
+    }
+    function ask() { if (!queued) { queued = true; requestAnimationFrame(place); } }
+    if (!reduce.matches) p.classList.add('can-tilt');
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      x = e.clientX; y = e.clientY; ask();
+    }, { passive: true });
+    window.addEventListener('scroll', ask, { passive: true });
+    document.documentElement.addEventListener('mouseleave', function () { x = y = -1; ask(); });
+  }
+
   /* ── THE FOOTER'S "SEE ACE COMMANDS" ───────────────────────────
      Opens a list of Little Ace's Shift codes under the footer line. Keep it
      in step with the keydown handler in companion.js (search SHIFT CODES).
@@ -1543,6 +1573,7 @@
     preselectDoor();
     copyEmail();
     aceCommands();
+    portraitTilt();
     edgeLight();
     footLight();         // first: navGlass's steel loop must see its ACE
     navGlass();          // before liquidLight: both tag elements for it
