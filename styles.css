@@ -1443,7 +1443,7 @@ html.intro .hero__cue{opacity:0}
    --on-light remap), just body copy with no image or card grid. */
 .network{background:transparent;color:var(--on-light)}
 /* Halved from the --sp-sec default; pairs with .also's halved top padding
-   to halve the gap into "Also available". */
+   to halve the gap into the next section. */
 .network{padding-bottom:clamp(1.5rem,3vw,3rem)}
 /* For Readers now follows the Reservoir tiles instead of the About section, so it needs room above the quote. */
 .network{padding-top:clamp(3rem,6vw,5.5rem)}
@@ -1458,7 +1458,7 @@ html.intro .hero__cue{opacity:0}
 .network__sub{margin-top:var(--sp-2);font-size:clamp(1.2rem,2vw,1.75rem);color:var(--gold)}
 .network__copy{max-width:68ch}
 .network__copy p{color:var(--on-light-mute);margin-bottom:var(--sp-3)}
-/* ═══ 8. SECONDARY / ALSO AVAILABLE ═══════════════════════════ */
+/* ═══ 8. SECONDARY ═══════════════════════════ */
 .also{background:transparent;padding-top:clamp(1.5rem,3vw,3rem);padding-bottom:clamp(1.5rem,3vw,3rem)}
 .also__head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,24rem);
   gap:var(--sp-4);align-items:end;margin-bottom:clamp(2.5rem,5vw,3.5rem)}
