@@ -1481,6 +1481,53 @@
   document.addEventListener('ace:gate-open', heroShine);
 
   /* ── boot ──────────────────────────────────────────────────── */
+  /* ── THE FOOTER'S "SEE ACE COMMANDS" ───────────────────────────
+     Opens a list of Little Ace's Shift codes under the footer line. Keep it
+     in step with the keydown handler in companion.js (search SHIFT CODES).
+     Phones have no Shift key, so touch screens get his tap codes instead. */
+  function aceCommands() {
+    var btn = document.querySelector('[data-ace-cmds]');
+    var base = btn && btn.closest('.foot__base');
+    if (!base) return;
+    var touch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    var list = touch ? [
+      ['Tap 2 times', 'Powers up in gold and fires a beam across the page.'],
+      ['Tap 3 times', 'Powers up and floats into the air.'],
+      ['Tap 4 times', 'Calls in a shield and hammer, with lightning.'],
+      ['Tap 5 times', 'Pulls a sword from the ground and becomes a hero.']
+    ] : [
+      ['Shift + ACE', 'Powers up in gold and fires a beam across the page.'],
+      ['Shift + FLY', 'Powers up and floats into the air.'],
+      ['Shift + THOR', 'Calls in a shield and hammer, with lightning.'],
+      ['Shift + NAVI', 'Pulls a sword from the ground and becomes a hero.'],
+      ['Shift + SANTA', 'Flies across the page in a sleigh.'],
+      ['Shift + JOY', 'Leaps up laughing and turns white.'],
+      ['Shift + LAPTOP', 'Sits on a ledge and gets some work done.'],
+      ['Shift + SLIP', 'Slips and lands in the snow. Christmas mode only.']
+    ];
+    var box = document.createElement('div');
+    box.className = 'foot__cmds';
+    box.id = 'ace-cmds';
+    box.hidden = true;
+    var lead = document.createElement('p');
+    lead.className = 'foot__cmds-lead';
+    lead.textContent = touch ? 'Tap Little Ace quickly.' : 'Hold Shift and type the word. Little Ace does the rest.';
+    box.appendChild(lead);
+    var dl = document.createElement('dl');
+    list.forEach(function (c) {
+      var row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = c[0]; dd.textContent = c[1];
+      row.appendChild(dt); row.appendChild(dd); dl.appendChild(row);
+    });
+    box.appendChild(dl);
+    base.after(box);
+    btn.addEventListener('click', function () {
+      box.hidden = !box.hidden;
+      btn.setAttribute('aria-expanded', String(!box.hidden));
+      if (!box.hidden) box.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
+    });
+  }
+
   function init() {
     var y = document.querySelector('[data-year]');
     if (y) y.textContent = new Date().getFullYear();
@@ -1495,6 +1542,7 @@
     applicationForm();
     preselectDoor();
     copyEmail();
+    aceCommands();
     edgeLight();
     footLight();         // first: navGlass's steel loop must see its ACE
     navGlass();          // before liquidLight: both tag elements for it

@@ -78,8 +78,11 @@ if(window.ACE_XMAS){const s=document.createElement('script');s.src='xmas.js?v=28
   if (/[?&]gate=reset\b/.test(q)) forget();
   var forceShow = /[?&]gate=show\b/.test(q);
 
-  var locked = !joined();
-  var entry = !locked && !REDUCED && (forceShow || !enteredThisVisit());
+  /* The gate is hidden (owner, 2026-12-21): nobody is stopped at the door and no entrance plays. Set GATE_HIDDEN to false
+     to bring it all back. The waitlist box on the event pages is separate and still works. ?gate=show previews the entrance. */
+  var GATE_HIDDEN = true;
+  var locked = !GATE_HIDDEN && !joined();
+  var entry = !locked && !REDUCED && (forceShow || (!GATE_HIDDEN && !enteredThisVisit()));
   if (locked || entry) root.classList.add('gate-locked');
   if (entry) { root.classList.add('gate-entry'); markEntered(); }     // main.js holds the home intro until the gates open
 

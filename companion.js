@@ -23,7 +23,7 @@ const physics=window.AcePhysics;if(!physics)return;
 let knowledge=window.AceKnowledge||null,knowledgeLoad=null;
 function loadKnowledge(){
  if(knowledge)return Promise.resolve(knowledge);
- if(!knowledgeLoad)knowledgeLoad=new Promise((res,rej)=>{const s=document.createElement('script');s.src='knowledge.js?v=13';
+ if(!knowledgeLoad)knowledgeLoad=new Promise((res,rej)=>{const s=document.createElement('script');s.src='knowledge.js?v=14';
   s.onload=()=>{knowledge=window.AceKnowledge||null;knowledge?res(knowledge):rej();};s.onerror=()=>{knowledgeLoad=null;s.remove();rej();};document.head.append(s);});
  return knowledgeLoad;}
 
@@ -103,7 +103,7 @@ if(flashApi&&flashApi.available){
   if(window.ResizeObserver)new ResizeObserver(place).observe(launcher);
   new MutationObserver(place).observe(launcher,{attributes:true,attributeFilter:['hidden','class']});
 }
-addMessage('Hi, I’m Little Ace, the guide to this site.\n\nHow to use me: type a question, or tap a suggestion.\nI’m not an AI or an LLM. I pick from answers written from this site’s pages.\nFor the best results, keep your questions short and simple, like “What does advisory cost?”\n\nFor anything personal, speak with Ace.','bot');
+addMessage('Hi, I’m Little Ace, the guide to this site.\n\nHow to use it: type a question, or tap a suggestion.\nI’m not an AI or an LLM. I pick from answers written from this site’s pages.\nFor the best results, keep your questions short and simple, like “What does advisory cost?”\n\nFor anything personal, speak with Ace.','bot');
 
 /* px/s^-1-ish ease rate he glides toward the chat-stand spot at, and the
    the rest between one play of the idle gesture ending and the next
@@ -750,16 +750,12 @@ const THOUGHTS=[
   {t:'Want Ace in your corner every month? Ask about Ongoing Private Advisory.',href:'advisory.html'},
   {t:'Mastermind members get monthly meetings and, depending on the tier, direct time with Ace.',href:'mastermind-membership.html'},
   'I’ve been running for hours and I’m still here.',
-  {t:'Airport run? Investor meeting? Ace can get you there on time, in your style.',href:'premium-pickup-transport.html'},
-  {t:'Ace talks resilience, personal development and networking. Book him for your room.',href:'public-speaking.html'},
   {t:'Who keeps shovelling snow onto this website?',xmas:true},
   'Please stop throwing me. …Okay, one more.',
   {t:'Two roads and no idea which one to take? A Private Working Session is $500 CAD.',href:'private-working-session.html'},
   {t:'Got something that needs fixing? Start the Conversation with Ace.',href:'contact.html'},
   {t:'There’s a private, application-only group called the Invested Aces Mastermind. Join them.',href:'mastermind-membership.html'},
   {t:'Personal or business? Ace doesn’t make you pick. Ongoing Private Advisory from Ace is currently undervalued.',href:'advisory.html'},
-  {t:'Need an arrival that carries some weight? Ace drives. Premium Pickup & Transport.',href:'premium-pickup-transport.html'},
-  {t:'Need a speaker with a memorable presence? Book Ace before it\'s too late.',href:'public-speaking.html'},
   {t:'You can apply to the Invested Aces Mastermind right here.',href:'mastermind-application.html'},
   {t:'Need the unfiltered report on a team, a location or an opportunity? Ask about On-Site Assignments.',href:'contact.html'},
   {t:'Not sure where to start? Everything starts with a 30-minute assessment call.',href:'contact.html'},

@@ -1464,6 +1464,8 @@ html.intro .hero__cue{opacity:0}
   gap:var(--sp-4);align-items:end;margin-bottom:clamp(2.5rem,5vw,3.5rem)}
 
 .also__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2)}
+/* three across: a tile left alone on the last row sits in the middle */
+@media (min-width:1101px){.also__grid > .alsotile:last-child:nth-child(3n+1){grid-column:2}}
 /* 70% opaque rather than solid, so the spade reveal passing behind the grid
    shows faintly through the tiles instead of vanishing under them. The
    alpha is on the fill, not on the tile: `opacity` would take the heading
@@ -1601,6 +1603,9 @@ html.intro .hero__cue{opacity:0}
                0 10px 18px -12px rgba(20,18,15,.5);
   }
 }
+/* The Three Ways Forward tray stays put (owner, 2026-12-21): only the cards and buttons in it lift. The client
+   cards have no tray at all, so there too it is only each card that lifts. */
+@media (hover:hover){.formats .tiers:hover{transform:none}}
 /* Must stay AFTER the lifts above, not before: these selectors tie on
    specificity with the :hover rules, so source order is the only thing
    deciding it. Placed earlier, the lift silently wins and reduced motion
@@ -1938,6 +1943,14 @@ html.intro .hero__cue{opacity:0}
   transition:color .2s ease,text-decoration-color .2s ease}
 .foot__replay:hover,.foot__replay:focus-visible{color:#D9A441;text-decoration-color:#D9A441}
 .foot__replay:focus-visible{outline:2px solid #D9A441;outline-offset:4px}
+/* the list "See Ace commands" opens (built by aceCommands() in main.js) */
+.foot__cmds{padding:var(--sp-3) 0 11rem;font-size:.875rem;line-height:1.5;color:#A29C93}
+.foot__cmds[hidden]{display:none}
+.foot__cmds-lead{margin:0 0 var(--sp-2)}
+.foot__cmds dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:.6rem var(--sp-4)}
+.foot__cmds dl>div{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:.75rem;align-items:baseline}
+.foot__cmds dt{font-family:var(--f-util);font-weight:700;color:#D9A441;white-space:nowrap}
+.foot__cmds dd{margin:0}
 
 /* ═══ CINEMATIC MODE ══════════════════════════════════════════
    Pinned hero only where it can be done well: real pointer,
@@ -2015,15 +2028,9 @@ html.intro .hero__cue{opacity:0}
 }
 
 .br-mobile{display:none}   /* a line break that only exists on phones */
-.about__tag--m{display:none}
 /* Footnote asterisks (advisory, mastermind membership) are a little smaller on
    phones, where full-size ones crowd the words they mark. */
 @media (max-width:900px){.ast{font-size:.75em}}
-/* Stacked (tablet and phone): the about title moves from above the portrait to below it. */
-@media (max-width:900px){
-  .about>.wrap:first-child{display:none}
-  .about__tag--m{display:block}
-}
 @media (max-width:620px){
   .br-mobile{display:inline}
   :root{--fs-body:1rem}
@@ -2333,7 +2340,7 @@ html.intro .hero__cue{opacity:0}
 .ad-sticker.ad-sticker--band{--w:min(36rem,92vw);position:relative;top:auto;right:auto;rotate:none;width:var(--w);max-width:100%;height:10rem;aspect-ratio:auto;margin:var(--sp-4) auto 0}
 .ad-sticker--band .ad-sticker__t{font-size:clamp(.9rem,3.9vw,1.25rem)}
 .logos.logos--lead{padding-bottom:0}
-.logos--lead ~ .about{padding-top:var(--sp-4)}
+.logos--lead ~ .about{padding-top:clamp(2.75rem,6vw,5rem)}
 /* The hero seal again, small, inside the top right corner of the
    Representation tile, its lettering tilted the other way from the hero's. */
 .ad-sticker.ad-sticker--tile{--w:5.25rem;position:absolute;z-index:3;top:.5rem;right:.5rem}
@@ -2448,6 +2455,36 @@ html:not([data-depth="flat"]) .hero__line--gold.ll{
   .quote:nth-child(odd):hover{outline-color:rgba(217,164,65,.5)}
   .tier:not(.tier--lead):hover,.quote:nth-child(even):hover{outline-color:rgba(122,86,16,.55)}
 }
+
+/* ═══ CLIENT CARDS ══════════════════════════════════════════════
+   Ace's clients, one playing card each: the same box as the middle card of
+   Three Ways Forward (.tier--lead gives the fill, frame, spades and edge
+   light), with the name in gold and the logo under it. The whole card is the
+   link. Logos drawn in dark ink (--plate) stand on a small cream plate. */
+.clients{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2)}
+.client{padding:0}
+.client__link{display:flex;flex-direction:column;flex:1;align-items:center;padding:2.1rem 1.15rem 2.2rem;color:inherit;text-decoration:none}
+.client__link:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.client__name{display:grid;place-items:center;min-height:2.4em;font-size:clamp(.84rem,calc(1.1vw + 2.6px),1.05rem);line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+.client__logo{display:grid;place-items:center;width:100%;height:112px;margin-top:1.2rem}
+.client__logo img{display:block;max-width:100%;object-fit:contain}
+.client__logo--round img{width:auto;height:106px}
+.client__logo--mark img{width:auto;height:100px}
+.client__logo--plate img{box-sizing:border-box;width:100%;height:82px;padding:12px 13px;background:#F6F2EA;border-radius:3px}
+/* Too narrow for five: still one line, but a row to swipe, with the next card showing at the edge. */
+@media (max-width:1000px){
+  .clients{display:flex;gap:.75rem;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:var(--clients-edge);
+    --clients-edge:clamp(1.25rem,5vw,4rem);margin:-22px calc(50% - 50vw) -26px;padding:28px var(--clients-edge) 36px;scrollbar-width:none}
+  .clients::-webkit-scrollbar{display:none}
+  .client{flex:0 0 clamp(160px,24vw,200px);scroll-snap-align:start}
+  .client__link{padding:1.9rem .8rem 2rem}
+  .client__name{font-size:clamp(.84rem,2.1vw,.98rem)}
+  .client__logo{height:92px;margin-top:.9rem}
+  .client__logo--round img{height:88px}
+  .client__logo--mark img{height:82px}
+  .client__logo--plate img{height:66px;padding:9px 10px}
+}
+@media (max-width:380px){.client{flex-basis:146px}.client__link{padding-inline:.6rem}.client__name{font-size:.8rem}}
 
 /* ═══ OFFICE PHOTO MAT ══════════════════════════════════════════
    The gold ring that runs round each box sits on the photo's own edge,

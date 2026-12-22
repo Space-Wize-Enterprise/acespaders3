@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="lang.js?v=132"></script>
+<script src="lang.js?v=133"></script>
 <link rel="icon" href="assets/icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=43">
+<link rel="stylesheet" href="styles.css?v=44">
 <link rel="stylesheet" href="companion.css?v=13">
 <script>document.documentElement.classList.replace('no-js','js');try{var d=document.documentElement,s=localStorage;if(s.getItem('ace-type')==='serif')d.setAttribute('data-type','serif');if(s.getItem('ace-depth')==='flat')d.setAttribute('data-depth','flat')}catch(e){}</script>
 <script>
@@ -66,7 +66,7 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
   setTimeout(function(){d.classList.remove('intro','intro-lock');},22000);
 }catch(e){}})();
 </script>
-<script src="gate.js?v=68"></script>
+<script src="gate.js?v=69"></script>
 </head>
 <body>
 <div class="hero-intro" aria-hidden="true"><i></i></div>
@@ -102,11 +102,9 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
           <a href="index.html#about">About</a>
           <ul class="nav__sub">
             <li><a href="professional-representation.html">Professional Representation</a></li>
-            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
             <li><a href="advisory.html">Ongoing Private Advisory</a></li>
             <li><a href="private-working-session.html">Private Working Session</a></li>
             <li><a href="#" class="js-ace-ask" data-ace-topic="onsite">On-Site Assignments</a></li>
-            <li><a href="public-speaking.html">Public Speaking</a></li>
             <li><a href="clawed-club.html">Clawed Club</a></li>
             <li><a href="index.html#about">Ace Spaders</a></li>
           </ul>
@@ -138,11 +136,9 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
                 aria-controls="msub-about" data-mtoggle>About</button>
         <ul class="mnav__sub" id="msub-about" hidden>
           <li><a href="professional-representation.html">Professional Representation</a></li>
-          <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
           <li><a href="advisory.html">Ongoing Private Advisory</a></li>
           <li><a href="private-working-session.html">Private Working Session</a></li>
           <li><a href="#" class="js-ace-ask" data-ace-topic="onsite">On-Site Assignments</a></li>
-          <li><a href="public-speaking.html">Public Speaking</a></li>
           <li><a href="clawed-club.html">Clawed Club</a></li>
           <li><a href="index.html#about">Ace Spaders</a></li>
         </ul>
@@ -186,7 +182,7 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
         <span class="hero__line"><span class="hero__meet">Meet Your</span> <span class="hero__asset">ASSET</span></span>
         <span class="hero__line hero__line--gold ll">Ace Spaders</span>
       </h1>
-      <p class="hero__h3">Ace Success Strategist, Evaluator &amp; Transformationalist</p>
+      <p class="hero__h3"><span class="steel steel--head">Ace Success Strategist, Evaluator &amp; Transformationalist</span></p>
 
       <div class="hero__cta">
         <a class="btn btn--gold" href="private-working-session.html">Request a Working Session</a>
@@ -295,15 +291,25 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
 <!-- ══════════════ 10. LOGO STRIP ══════════════
      Add a logo: drop the file in assets/images/logos/ and copy an <li>.
      Good News Coffee is a temporary placeholder mark. -->
-<section class="logos logos--lead" aria-label="Businesses">
+<section class="logos logos--lead" id="clients" aria-label="Businesses">
   <div class="wrap">
     <h2 class="h3 about__tag logos__h ll">See some of Ace's Clients Here</h2>
-    <ul class="logos__row lit">
-      <li class="logos__tile"><a class="logos__link" href="https://deorogroup.ca" target="_blank" rel="noopener noreferrer" aria-label="Deoro Property Maintenance Ltd. (opens in a new tab)"><img src="assets/images/logos/deoro.png" alt="Deoro Property Maintenance Ltd." width="560" height="160" loading="lazy"></a></li>
-      <li class="logos__tile"><a class="logos__link" href="https://spacewize.dev" target="_blank" rel="noopener noreferrer" aria-label="Space Wize Enterprise (opens in a new tab)"><img src="assets/images/logos/space-wize-circle.webp" alt="Space Wize Enterprise" width="320" height="320" loading="lazy"></a></li>
-      <li class="logos__tile"><a class="logos__link" href="https://canuteach.me" target="_blank" rel="noopener noreferrer" aria-label="Computer U-Teach (opens in a new tab)"><img src="assets/images/logos/it-works.png" alt="IT Works Computer Support" width="240" height="240" loading="lazy"></a></li>
-      <li class="logos__tile"><a class="logos__link" href="https://www.makelifebetter.today" target="_blank" rel="noopener noreferrer" aria-label="Make Life Better Events Inc. (opens in a new tab)"><img src="assets/images/logos/make-life-better.png" alt="Make Life Better Events Inc." width="320" height="316" loading="lazy"></a></li>
-      <li class="logos__tile"><a class="logos__link" href="good-news-coffee.html" aria-label="Good News Coffee"><img src="assets/images/logos/good-news-coffee.svg" alt="Good News Coffee" width="300" height="120" loading="lazy"></a></li>
+    <ul class="clients">
+      <li class="tier tier--lead client"><a class="client__link" href="https://deorogroup.ca" target="_blank" rel="noopener noreferrer" aria-label="Deoro Property Maintenance Ltd. (opens in a new tab)">
+        <h3 class="tier__name client__name ll">Deoro Property Maintenance Ltd.</h3>
+        <span class="client__logo client__logo--plate"><img src="assets/images/logos/deoro.png" alt="" width="560" height="160" loading="lazy"></span></a></li>
+      <li class="tier tier--lead client"><a class="client__link" href="https://spacewize.dev" target="_blank" rel="noopener noreferrer" aria-label="Space Wize Enterprise (opens in a new tab)">
+        <h3 class="tier__name client__name ll">Space Wize Enterprise</h3>
+        <span class="client__logo client__logo--round"><img src="assets/images/logos/space-wize-circle.webp" alt="" width="320" height="320" loading="lazy"></span></a></li>
+      <li class="tier tier--lead client"><a class="client__link" href="https://spacewize.github.io/Computer-U-Teach/" target="_blank" rel="noopener noreferrer" aria-label="Computer U-Teach (opens in a new tab)">
+        <h3 class="tier__name client__name ll">Computer U-Teach</h3>
+        <span class="client__logo client__logo--mark"><img src="assets/images/logos/computer-u-teach.svg" alt="" width="504" height="408" loading="lazy"></span></a></li>
+      <li class="tier tier--lead client"><a class="client__link" href="https://www.makelifebetter.today" target="_blank" rel="noopener noreferrer" aria-label="Make Life Better Events Inc. (opens in a new tab)">
+        <h3 class="tier__name client__name ll">Make Life Better Events Inc.</h3>
+        <span class="client__logo client__logo--round"><img src="assets/images/logos/make-life-better.png" alt="" width="320" height="316" loading="lazy"></span></a></li>
+      <li class="tier tier--lead client"><a class="client__link" href="good-news-coffee.html">
+        <h3 class="tier__name client__name ll">Good News Coffee</h3>
+        <span class="client__logo client__logo--plate"><img src="assets/images/logos/good-news-coffee.svg" alt="" width="300" height="120" loading="lazy"></span></a></li>
     </ul>
   </div>
 </section>
@@ -323,18 +329,12 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
 
 <!-- ══════════════ 7. ABOUT ══════════════ -->
 <section class="section about" id="about" aria-labelledby="about-h">
-  <div class="wrap">
-    <h3 class="h3 about__tag ll">Ace Success Strategist, Evaluator &amp; Transformationalist</h3>
-  </div>
   <div class="wrap about__grid">
     <figure class="portrait">
       <div class="portrait__art" style="--plate-src:url('assets/images/about-portrait.webp')"><span class="portrait__walk" aria-hidden="true"></span></div>
       <div class="grain" aria-hidden="true"></div>
       <figcaption class="portrait__cap">Matthew Ferguson AKA "Ace Spaders"</figcaption>
     </figure>
-
-    <!-- Phones only: the same title, sitting under the picture instead of above it. -->
-    <h3 class="h3 about__tag about__tag--m ll">Ace Success Strategist, Evaluator &amp; Transformationalist</h3>
 
     <div class="about__copy">
       <p class="eyebrow eyebrow--gold ll"><svg class="eyebrow__spade" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spade"></use></svg> THE ASSET IN YOUR CORNER</p>
@@ -362,7 +362,8 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
 </section>
 
 <!-- ══════════════ 8. SECONDARY — MOTION #4: hover only ══════════════ -->
-<section class="section also" id="also" aria-labelledby="also-h">
+<!-- Hidden by the owner 2026-12-21. To bring it back, remove hidden and style="display:none". -->
+<section class="section also" id="also" hidden style="display:none" aria-labelledby="also-h">
   <div class="wrap">
     <div class="also__head">
       <div>
@@ -373,10 +374,6 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
     <ul class="also__grid" data-xmas-rows>
   <li class="alsotile"><a class="alsotile__link" href="#contact"><span class="alsotile__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-compass"></use></svg></span>
         <h3>Advisory</h3><p>An insightful look at your situation and a straightforward approach to addressing or improving it.</p></a></li>
-      <li class="alsotile"><a class="alsotile__link" href="public-speaking.html"><span class="alsotile__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-megaphone"></use></svg></span>
-        <h3>Public Speaking</h3><p>Engaging keynotes and masterclasses on resilience, personal development, and the benefits of networking, or on a topic of your choosing.</p></a></li>
-      <li class="alsotile"><a class="alsotile__link" href="premium-pickup-transport.html"><span class="alsotile__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-car"></use></svg></span>
-        <h3>Premium Pickup & Transport</h3><p>When you need someone professional and reliable to take you, your client, or delivery where it needs to go in style.</p></a></li>
       <li class="alsotile"><a class="alsotile__link" href="#contact"><span class="alsotile__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target"></use></svg></span>
         <h3>Business Scaling</h3><p>An assessment of your systems, hiring and strategy for companies in need of growth, or growth management.</p></a></li>
       <li class="alsotile"><a class="alsotile__link" href="#contact"><span class="alsotile__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"></use></svg></span>
@@ -416,7 +413,8 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
 </section>
 
 <!-- ══════════════ 7b. NETWORK ══════════════ -->
-<section class="section network" id="network" aria-labelledby="network-h">
+<!-- For Readers: hidden by the owner 2026-12-21. To bring it back, remove hidden and style="display:none". -->
+<section class="section network" id="network" hidden style="display:none" aria-labelledby="network-h">
   <div class="wrap">
     <div class="network__head">
       <h2 class="h2" id="network-h">For Readers</h2>
@@ -438,7 +436,8 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
 
 
 <!-- ══════════════ 9. RESULTS / TESTIMONIALS ══════════════ -->
-<section class="section results" id="results" aria-labelledby="results-h">
+<!-- Hidden by the owner 2026-12-21. To bring it back, remove hidden and style="display:none". -->
+<section class="section results" id="results" hidden style="display:none" aria-labelledby="results-h">
   <div class="wrap">
     <div class="results__head">
       <p class="eyebrow eyebrow--gold ll"><svg class="eyebrow__spade" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spade"></use></svg> The Golden Ones</p>
@@ -557,10 +556,8 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
             <li><label class="check"><input type="checkbox" name="door" value="Ongoing Private Advisory" aria-describedby="hint-door e-door"><span>Ongoing Private Advisory</span></label></li>
             <li><label class="check"><input type="checkbox" name="door" value="Professional Representation"><span>Professional Representation</span></label></li>
             <li><label class="check"><input type="checkbox" name="door" value="The Invested Aces Mastermind"><span>The Invested Aces Mastermind</span></label></li>
-            <li><label class="check"><input type="checkbox" name="door" value="Premium Pickup &amp; Transport"><span>Premium Pickup &amp; Transport</span></label></li>
             <li><label class="check"><input type="checkbox" name="door" value="Private Working Session"><span>Private Working Session</span></label></li>
             <li><label class="check"><input type="checkbox" name="door" value="On-Site Assignments"><span>On-Site Assignments</span></label></li>
-            <li><label class="check"><input type="checkbox" name="door" value="Public Speaking"><span>Public Speaking</span></label></li>
             <li><label class="check"><input type="checkbox" name="door" value="Clawed Club"><span>Clawed Club</span></label></li>
             <li><label class="check"><input type="checkbox" name="door" value="Other"><span>Other</span></label></li>
           </ul>
@@ -640,8 +637,6 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
         <nav class="foot__nav" aria-label="Also available">
           <p class="foot__h">Also available</p>
           <ul>
-            <li><a href="premium-pickup-transport.html">Premium Pickup &amp; Transport</a></li>
-            <li><a href="public-speaking.html">Public Speaking</a></li>
             <li><a href="clawed-club.html">Clawed Club</a></li>
           </ul>
         </nav>
@@ -663,7 +658,7 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
             <li><a href="https://deorogroup.ca" target="_blank" rel="noopener noreferrer">Deoro Property Maintenance Ltd</a></li>
             <li><a href="https://www.makelifebetter.today" target="_blank" rel="noopener noreferrer">Make Life Better Events Inc</a></li>
             <li><a href="https://spacewize.dev" target="_blank" rel="noopener noreferrer">Space Wize Enterprise</a></li>
-            <li><a href="https://canuteach.me" target="_blank" rel="noopener noreferrer">Computer U-Teach</a></li>
+            <li><a href="https://spacewize.github.io/Computer-U-Teach/" target="_blank" rel="noopener noreferrer">Computer U-Teach</a></li>
             <li><a href="good-news-coffee.html">Good News Coffee</a></li>
           </ul>
         </nav>
@@ -679,17 +674,17 @@ addEventListener('pageshow',function(e){if(e.persisted&&!location.hash)location.
 
     <div class="foot__base">
       <p>© <span data-year>2026</span> Ace Spaders. All rights reserved.</p>
-      <button type="button" class="foot__replay" data-gate-replay>See the gate again</button>
+      <button type="button" class="foot__replay" data-ace-cmds aria-expanded="false" aria-controls="ace-cmds">See Ace commands</button>
     </div>
   </div>
 </footer>
 
-<script src="main.js?v=13" defer></script>
+<script src="main.js?v=14" defer></script>
 <!-- Little Ace. physics has to be parsed before companion.js runs; both
      are deferred so neither blocks the page. companion.js fetches
      knowledge.js itself when the chat first opens. -->
 <script src="physics.js?v=3" defer></script>
-<script src="companion.js?v=111" defer></script>
+<script src="companion.js?v=112" defer></script>
 <script src="ember-tear.js?v=1" defer></script>
 </body>
 </html>
